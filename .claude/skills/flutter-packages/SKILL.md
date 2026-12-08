@@ -163,7 +163,7 @@ Known debt, do not copy: `package_info_plus` is called directly in
    `forbiddenImportPrefixes` (no `allow` entry) so it cannot come back.
 8. Update docs that name A (READMEs, skills). Verify.
 
-Suggested commits (local, Portuguese, one scope each):
+Suggested commits (local, English, atomic, one scope each):
 `test(storage): adiciona teste de contrato do PreferencesStorage` →
 `build(deps): adiciona <b>` → `refactor(storage): troca <a> por <b> no PreferencesStorage` →
 `build(deps): remove <a>` → `docs(readme): atualiza tecnologias`.

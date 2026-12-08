@@ -98,7 +98,7 @@ Read exit codes from the commands themselves, not through a pipe: the shell
 is zsh, where `${PIPESTATUS[0]}` is empty
 (`verify_before_commit.py` does it for you).
 
-Commit locally, in Portuguese, following `git-commit-conventions`, in an
+Commit locally, in English, atomic, following `git-commit-conventions`, in an
 order where each commit compiles:
 
 1. `feat(<feature>): ...` covers `lib/features/<feature>`, its unit, Bloc and

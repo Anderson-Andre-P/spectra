@@ -101,7 +101,7 @@ code/native files**; fix those. It exits 0 while **Template mentions in docs**
 and **Open to-dos** remain: docs are fine when the human chose to keep them,
 and the to-dos go in the final report.
 
-Commit (local, Portuguese, one scope each; follow `git-commit-conventions`)
+Commit (local, English, atomic, one scope each; follow `git-commit-conventions`)
 **right after each step**, once analyze and tests pass: the rename (imports
 and `name:` only compile together), then the examples removal, then docs.
 Step 3 deletes files step 2 rewrote, so committing everything at the end
