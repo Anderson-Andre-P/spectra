@@ -190,6 +190,9 @@ abstract final class AppSizes {
   static double get dayCell => 44.w;
   static double get goalDay => 44.r;
 
+  /// Height of the area chart inside a chart card.
+  static double get areaChart => 88.h;
+
   /// Goal line across a bar chart.
   static const double chartGoalLine = 2;
 
