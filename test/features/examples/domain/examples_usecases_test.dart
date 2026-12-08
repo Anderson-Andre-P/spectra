@@ -1,13 +1,13 @@
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/error/failure.dart';
-import 'package:flutter_app_template/core/error/result.dart';
-import 'package:flutter_app_template/core/usecase/usecase.dart';
-import 'package:flutter_app_template/features/examples/domain/entities/activity.dart';
-import 'package:flutter_app_template/features/examples/domain/entities/transfer.dart';
-import 'package:flutter_app_template/features/examples/domain/repositories/activity_repository.dart';
-import 'package:flutter_app_template/features/examples/domain/usecases/get_activities.dart';
-import 'package:flutter_app_template/features/examples/domain/usecases/get_activity.dart';
-import 'package:flutter_app_template/features/examples/domain/usecases/send_transfer.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/error/failure.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/features/examples/domain/entities/activity.dart';
+import 'package:spectra/features/examples/domain/entities/transfer.dart';
+import 'package:spectra/features/examples/domain/repositories/activity_repository.dart';
+import 'package:spectra/features/examples/domain/usecases/get_activities.dart';
+import 'package:spectra/features/examples/domain/usecases/get_activity.dart';
+import 'package:spectra/features/examples/domain/usecases/send_transfer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_app_template/core/widgets/app_visibility_listener.dart';
+import 'package:spectra/core/widgets/app_visibility_listener.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';

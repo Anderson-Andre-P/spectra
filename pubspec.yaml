@@ -1,5 +1,5 @@
-name: flutter_app_template
-description: "Modelo de app Flutter com Clean Architecture, Bloc e design system claro/escuro."
+name: spectra
+description: Spectra: hardware, sistema e sensores do seu celular em detalhe.
 publish_to: 'none'
 version: 0.1.0+1
 

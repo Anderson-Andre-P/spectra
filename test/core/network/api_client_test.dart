@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:flutter_app_template/core/config/env_config.dart';
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/error/failure.dart';
-import 'package:flutter_app_template/core/error/failure_mapper.dart';
-import 'package:flutter_app_template/core/network/api_client.dart';
-import 'package:flutter_app_template/core/storage/secure/secure_storage.dart';
+import 'package:spectra/core/config/env_config.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/error/failure.dart';
+import 'package:spectra/core/error/failure_mapper.dart';
+import 'package:spectra/core/network/api_client.dart';
+import 'package:spectra/core/storage/secure/secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

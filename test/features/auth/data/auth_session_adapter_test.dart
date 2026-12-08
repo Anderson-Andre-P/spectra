@@ -1,9 +1,9 @@
-import 'package:flutter_app_template/core/logging/app_logger.dart';
-import 'package:flutter_app_template/core/session/session_port.dart';
-import 'package:flutter_app_template/features/auth/data/auth_session_adapter.dart';
-import 'package:flutter_app_template/features/auth/data/fake_auth_repository.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/get_current_session.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/sign_out.dart';
+import 'package:spectra/core/logging/app_logger.dart';
+import 'package:spectra/core/session/session_port.dart';
+import 'package:spectra/features/auth/data/auth_session_adapter.dart';
+import 'package:spectra/features/auth/data/fake_auth_repository.dart';
+import 'package:spectra/features/auth/domain/usecases/get_current_session.dart';
+import 'package:spectra/features/auth/domain/usecases/sign_out.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

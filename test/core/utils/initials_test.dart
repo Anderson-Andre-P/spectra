@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/utils/initials.dart';
+import 'package:spectra/core/utils/initials.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

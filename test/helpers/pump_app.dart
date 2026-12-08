@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/theme/app_theme.dart';
+import 'package:spectra/core/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pumps [child] inside a themed [MaterialApp] + [Scaffold].

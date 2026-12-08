@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/constants/strings/common_strings.dart';
-import 'package:flutter_app_template/core/widgets/app_drag_handle.dart';
-import 'package:flutter_app_template/core/widgets/app_media_placeholder.dart';
-import 'package:flutter_app_template/core/widgets/app_viewer.dart';
+import 'package:spectra/core/constants/strings/common_strings.dart';
+import 'package:spectra/core/widgets/app_drag_handle.dart';
+import 'package:spectra/core/widgets/app_media_placeholder.dart';
+import 'package:spectra/core/widgets/app_viewer.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 

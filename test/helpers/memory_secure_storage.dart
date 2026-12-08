@@ -1,5 +1,5 @@
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/storage/secure/secure_storage.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/storage/secure/secure_storage.dart';
 
 /// In-memory [SecureStorage]; [failReads] makes every read throw.
 class MemorySecureStorage implements SecureStorage {

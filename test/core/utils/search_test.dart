@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/utils/search.dart';
+import 'package:spectra/core/utils/search.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

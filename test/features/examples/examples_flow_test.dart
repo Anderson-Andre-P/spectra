@@ -1,31 +1,31 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/app/app.dart';
-import 'package:flutter_app_template/app/navigation/app_router.dart';
-import 'package:flutter_app_template/core/config/env_config.dart';
-import 'package:flutter_app_template/core/constants/keys/storage_keys.dart';
-import 'package:flutter_app_template/core/di/injection_container.dart';
-import 'package:flutter_app_template/core/session/session_bloc.dart';
-import 'package:flutter_app_template/core/widgets/app_bottom_nav.dart';
-import 'package:flutter_app_template/features/examples/presentation/examples_strings.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/activity_detail_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/activity_list_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/dashboard_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/bottom_nav_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/cards_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/charts_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/chat_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/controls_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/forms_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/navigation_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/modals_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/sheets_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/states_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/toasts_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/widgets_demo_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/transfer_page.dart';
-import 'package:flutter_app_template/features/examples/presentation/pages/transfer_success_page.dart';
-import 'package:flutter_app_template/features/home/presentation/home_demo.dart';
-import 'package:flutter_app_template/features/home/presentation/pages/home_page.dart';
+import 'package:spectra/app/app.dart';
+import 'package:spectra/app/navigation/app_router.dart';
+import 'package:spectra/core/config/env_config.dart';
+import 'package:spectra/core/constants/keys/storage_keys.dart';
+import 'package:spectra/core/di/injection_container.dart';
+import 'package:spectra/core/session/session_bloc.dart';
+import 'package:spectra/core/widgets/app_bottom_nav.dart';
+import 'package:spectra/features/examples/presentation/examples_strings.dart';
+import 'package:spectra/features/examples/presentation/pages/activity_detail_page.dart';
+import 'package:spectra/features/examples/presentation/pages/activity_list_page.dart';
+import 'package:spectra/features/examples/presentation/pages/dashboard_page.dart';
+import 'package:spectra/features/examples/presentation/pages/bottom_nav_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/cards_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/charts_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/chat_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/controls_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/forms_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/navigation_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/modals_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/sheets_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/states_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/toasts_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/widgets_demo_page.dart';
+import 'package:spectra/features/examples/presentation/pages/transfer_page.dart';
+import 'package:spectra/features/examples/presentation/pages/transfer_success_page.dart';
+import 'package:spectra/features/home/presentation/home_demo.dart';
+import 'package:spectra/features/home/presentation/pages/home_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,8 +36,8 @@ import '../../helpers/phone_screen.dart';
 Future<void> _start(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   PackageInfo.setMockInitialValues(
-    appName: 'App Template',
-    packageName: 'com.example.app_template',
+    appName: 'Spectra',
+    packageName: 'app.spectra',
     version: '0.1.0',
     buildNumber: '1',
     buildSignature: '',

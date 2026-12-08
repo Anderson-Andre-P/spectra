@@ -13,7 +13,7 @@ import '../core/theme/mode/theme_mode_bloc.dart';
 class App extends StatelessWidget {
   const App({super.key, required this.router});
 
-  static const title = 'App Template';
+  static const title = 'Spectra';
   static const locale = Locale('pt', 'BR');
 
   final GoRouter router;

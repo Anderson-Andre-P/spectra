@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/theme/app_theme.dart';
-import 'package:flutter_app_template/core/widgets/app_bottom_sheet.dart';
+import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/widgets/app_bottom_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<BuildContext> _host(WidgetTester tester, {bool dark = false}) async {

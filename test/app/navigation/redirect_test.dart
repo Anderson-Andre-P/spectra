@@ -1,6 +1,6 @@
-import 'package:flutter_app_template/app/navigation/app_router.dart';
-import 'package:flutter_app_template/app/navigation/app_routes.dart';
-import 'package:flutter_app_template/core/session/session_bloc.dart';
+import 'package:spectra/app/navigation/app_router.dart';
+import 'package:spectra/app/navigation/app_routes.dart';
+import 'package:spectra/core/session/session_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

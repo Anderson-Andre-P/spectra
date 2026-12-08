@@ -1,6 +1,6 @@
-import 'package:flutter_app_template/core/constants/keys/storage_keys.dart';
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/features/auth/data/fake_auth_repository.dart';
+import 'package:spectra/core/constants/keys/storage_keys.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/features/auth/data/fake_auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/memory_secure_storage.dart';

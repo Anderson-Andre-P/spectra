@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/utils/formatters.dart';
+import 'package:spectra/core/utils/formatters.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

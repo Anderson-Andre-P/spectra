@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/theme/app_colors.dart';
-import 'package:flutter_app_template/core/theme/app_tokens.dart';
-import 'package:flutter_app_template/core/widgets/app_segmented_control.dart';
+import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
+import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';

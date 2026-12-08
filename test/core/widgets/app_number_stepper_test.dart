@@ -1,5 +1,5 @@
-import 'package:flutter_app_template/core/constants/strings/common_strings.dart';
-import 'package:flutter_app_template/core/widgets/app_number_stepper.dart';
+import 'package:spectra/core/constants/strings/common_strings.dart';
+import 'package:spectra/core/widgets/app_number_stepper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/storage/prefs/preferences_storage.dart';
+import 'package:spectra/core/storage/prefs/preferences_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

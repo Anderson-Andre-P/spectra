@@ -1,5 +1,5 @@
-import 'package:flutter_app_template/features/examples/data/fake_activity_repository.dart';
-import 'package:flutter_app_template/features/examples/domain/entities/transfer.dart';
+import 'package:spectra/features/examples/data/fake_activity_repository.dart';
+import 'package:spectra/features/examples/domain/entities/transfer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

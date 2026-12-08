@@ -1,10 +1,10 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/session/session_bloc.dart';
-import 'package:flutter_app_template/core/theme/app_theme.dart';
-import 'package:flutter_app_template/features/auth/application/sign_up/sign_up_bloc.dart';
-import 'package:flutter_app_template/features/auth/presentation/auth_strings.dart';
-import 'package:flutter_app_template/features/auth/presentation/pages/sign_up_page.dart';
+import 'package:spectra/core/session/session_bloc.dart';
+import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/features/auth/application/sign_up/sign_up_bloc.dart';
+import 'package:spectra/features/auth/presentation/auth_strings.dart';
+import 'package:spectra/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

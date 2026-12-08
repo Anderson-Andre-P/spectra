@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/config/env_config.dart';
+import 'package:spectra/core/config/env_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

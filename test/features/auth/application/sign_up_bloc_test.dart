@@ -1,9 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_app_template/core/error/result.dart';
-import 'package:flutter_app_template/features/auth/application/form_status.dart';
-import 'package:flutter_app_template/features/auth/application/sign_up/sign_up_bloc.dart';
-import 'package:flutter_app_template/features/auth/domain/entities/user.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/sign_up.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/features/auth/application/form_status.dart';
+import 'package:spectra/features/auth/application/sign_up/sign_up_bloc.dart';
+import 'package:spectra/features/auth/domain/entities/user.dart';
+import 'package:spectra/features/auth/domain/usecases/sign_up.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

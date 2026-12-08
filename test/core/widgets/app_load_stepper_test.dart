@@ -1,4 +1,4 @@
-import 'package:flutter_app_template/core/widgets/app_load_stepper.dart';
+import 'package:spectra/core/widgets/app_load_stepper.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';

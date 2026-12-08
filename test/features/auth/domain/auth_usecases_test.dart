@@ -1,14 +1,14 @@
-import 'package:flutter_app_template/core/error/app_exception.dart';
-import 'package:flutter_app_template/core/error/failure.dart';
-import 'package:flutter_app_template/core/error/result.dart';
-import 'package:flutter_app_template/core/logging/app_logger.dart';
-import 'package:flutter_app_template/core/usecase/usecase.dart';
-import 'package:flutter_app_template/features/auth/domain/entities/user.dart';
-import 'package:flutter_app_template/features/auth/domain/repositories/auth_repository.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/get_current_session.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/sign_in.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/sign_out.dart';
-import 'package:flutter_app_template/features/auth/domain/usecases/sign_up.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/error/failure.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/logging/app_logger.dart';
+import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/features/auth/domain/entities/user.dart';
+import 'package:spectra/features/auth/domain/repositories/auth_repository.dart';
+import 'package:spectra/features/auth/domain/usecases/get_current_session.dart';
+import 'package:spectra/features/auth/domain/usecases/sign_in.dart';
+import 'package:spectra/features/auth/domain/usecases/sign_out.dart';
+import 'package:spectra/features/auth/domain/usecases/sign_up.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

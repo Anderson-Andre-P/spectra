@@ -1,5 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_app_template/features/examples/application/demo_selection_bloc.dart';
+import 'package:spectra/features/examples/application/demo_selection_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

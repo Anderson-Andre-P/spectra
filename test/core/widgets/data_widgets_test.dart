@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/theme/app_tokens.dart';
-import 'package:flutter_app_template/core/widgets/app_bar_chart.dart';
-import 'package:flutter_app_template/core/widgets/app_icon_box.dart';
-import 'package:flutter_app_template/core/widgets/app_info_card.dart';
-import 'package:flutter_app_template/core/widgets/app_progress_bar.dart';
-import 'package:flutter_app_template/core/widgets/app_search_field.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
+import 'package:spectra/core/widgets/app_bar_chart.dart';
+import 'package:spectra/core/widgets/app_icon_box.dart';
+import 'package:spectra/core/widgets/app_info_card.dart';
+import 'package:spectra/core/widgets/app_progress_bar.dart';
+import 'package:spectra/core/widgets/app_search_field.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 

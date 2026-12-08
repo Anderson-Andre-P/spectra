@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter_app_template/core/theme/app_colors.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// WCAG 2.1 contrast ratio between two opaque colours.

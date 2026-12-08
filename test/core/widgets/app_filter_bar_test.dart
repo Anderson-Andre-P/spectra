@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_app_template/core/constants/strings/common_strings.dart';
-import 'package:flutter_app_template/core/widgets/app_filter_bar.dart';
-import 'package:flutter_app_template/core/widgets/app_search_field.dart';
+import 'package:spectra/core/constants/strings/common_strings.dart';
+import 'package:spectra/core/widgets/app_filter_bar.dart';
+import 'package:spectra/core/widgets/app_search_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
