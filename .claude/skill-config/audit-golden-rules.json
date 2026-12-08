@@ -1,0 +1,66 @@
+{
+  "forbiddenImportPrefixes": [
+    "package:flutter_secure_storage/",
+    "package:http/",
+    "package:logger/",
+    "package:sentry_flutter/",
+    "package:shared_preferences/"
+  ],
+  "decimalFieldNames": [
+    "amount",
+    "price",
+    "total",
+    "quantity",
+    "balance"
+  ],
+  "allow": [
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/network/api_client.dart",
+      "contains": "package:http/",
+      "reason": "the HTTP client lives only in ApiClient, which maps its errors to AppException (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/di/injection_container.dart",
+      "contains": "package:http/",
+      "reason": "the composition root builds the http.Client handed to ApiClient (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/storage/prefs/preferences_storage.dart",
+      "contains": "package:shared_preferences/",
+      "reason": "shared_preferences lives only behind PreferencesStorage (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/di/injection_container.dart",
+      "contains": "package:shared_preferences/",
+      "reason": "the composition root loads SharedPreferences for PreferencesStorage (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/storage/secure/secure_storage.dart",
+      "contains": "package:flutter_secure_storage/",
+      "reason": "flutter_secure_storage lives only behind SecureStorage (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/di/injection_container.dart",
+      "contains": "package:flutter_secure_storage/",
+      "reason": "the composition root builds FlutterSecureStorage for SecureStorage (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/logging/debug_app_logger.dart",
+      "contains": "package:logger/",
+      "reason": "logger lives only behind AppLogger (DebugAppLogger) (flutter-packages: one adapter per package)"
+    },
+    {
+      "rule": "no-forbidden-import",
+      "file": "core/monitoring/monitoring.dart",
+      "contains": "package:sentry_flutter/",
+      "reason": "Sentry lives only in Monitoring (flutter-packages: one adapter per package)"
+    }
+  ]
+}

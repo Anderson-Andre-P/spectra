@@ -1,0 +1,10 @@
+{
+  "template": {
+    "package": "flutter_app_template",
+    "appId": "com.example.app_template",
+    "displayName": "App Template",
+    "developmentTeam": "5C8J88RP8K",
+    "remote": "Anderson-Andre-P/flutter_app_template"
+  },
+  "examplesPaths": ["lib/features/examples", "test/features/examples"]
+}
