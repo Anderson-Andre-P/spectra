@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Typed, null-tolerant reads over a map from the native side. A wrong type
 /// is treated as a missing value, never as an error: the platform may send
 /// an int where a double was expected.
@@ -15,6 +17,9 @@ extension type const MapReader(Map<String, Object?> _m) {
   };
 
   bool? boolean(String key) => _m[key] is bool ? _m[key]! as bool : null;
+
+  Uint8List? bytes(String key) =>
+      _m[key] is Uint8List ? _m[key]! as Uint8List : null;
 
   List<String> strings(String key) => switch (_m[key]) {
     final List<Object?> l => [for (final e in l) ?(e is String ? e : null)],
