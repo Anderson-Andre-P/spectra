@@ -4,6 +4,8 @@
 /// constant. Example: `static const emptyState = '$_base/empty_state.svg';` for
 /// `assets/vectors/empty_state.svg`. Never write an asset path inside a widget.
 abstract final class AppVectors {
-  // ignore: unused_field
   static const _base = 'assets/vectors';
+
+  /// White spectrum mark, drawn to sit on the primary colour.
+  static const spectraMark = '$_base/spectra_mark.svg';
 }
