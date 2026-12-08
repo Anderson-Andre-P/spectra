@@ -18,7 +18,7 @@ Short cross-tool summary for AI coding agents. Claude Code reads `CLAUDE.md`
   design size): widgets write `AppSpacing.lg`, never `16.w`.
 - **JSON:** hand-written `fromJson`/`toJson`, no code generation.
 - **Language:** code and docs in English, UI copy in pt-BR, commits in
-  Portuguese (`tipo(escopo): mensagem`), never an attribution trailer.
+  English, atomic (`type(scope): message`), never an attribution trailer.
 - **Done means:** `bash scripts/analyze.sh` and `bash scripts/test.sh` pass,
   `check-layers` and `audit-golden-rules` report nothing new.
 - **Never:** push, create branches, run emulators/devices, or add a

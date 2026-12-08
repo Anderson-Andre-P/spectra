@@ -77,7 +77,7 @@ because they must hold even when a skill is not loaded.
 7. **Never invent a dependency version.** Only what is in `pubspec.yaml`.
    Adding a dependency requires asking the human first.
 8. **Everything in English** — code, comments, agent docs. User-facing copy is
-   pt-BR. Commit messages in Portuguese.
+   pt-BR. Commit messages in English, one atomic change each.
 9. **Before claiming work done:** `bash scripts/analyze.sh` clean,
    `bash scripts/test.sh` green, `check-layers` and `audit-golden-rules`
    report nothing new.
