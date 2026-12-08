@@ -1,12 +1,10 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/env_config.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
-import '../network/api_client.dart';
 import '../storage/prefs/preferences_storage.dart';
 import '../storage/secure/secure_storage.dart';
 import '../theme/mode/theme_mode_bloc.dart';
@@ -32,9 +30,5 @@ Future<void> setupDependencies(
       secureStorage ?? const FlutterSecureStorageImpl(FlutterSecureStorage()),
     )
     ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs))
-    ..registerLazySingleton<http.Client>(http.Client.new)
-    ..registerLazySingleton(
-      () => ApiClient(client: sl(), config: sl(), storage: sl()),
-    )
     ..registerLazySingleton(() => ThemeModeBloc(sl()));
 }
