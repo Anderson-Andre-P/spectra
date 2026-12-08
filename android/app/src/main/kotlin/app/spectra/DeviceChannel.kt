@@ -1,0 +1,83 @@
+package app.spectra
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import app.spectra.device.AppsCollector
+import app.spectra.device.BatteryCollector
+import app.spectra.device.CameraCollector
+import app.spectra.device.CpuCollector
+import app.spectra.device.DeviceInfoCollector
+import app.spectra.device.DisplayCollector
+import app.spectra.device.GpuCollector
+import app.spectra.device.MemoryCollector
+import app.spectra.device.NetworkCollector
+import app.spectra.device.SensorsCollector
+import app.spectra.device.StorageCollector
+import app.spectra.device.SystemCollector
+import app.spectra.device.TestsCollector
+import app.spectra.device.ThermalCollector
+import app.spectra.device.WirelessCollector
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
+
+/** Registers the `app.spectra/device` method channel and `app.spectra/sensors` stream. */
+class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
+    private val app = context.applicationContext
+    private val main = Handler(Looper.getMainLooper())
+    private val worker = Executors.newSingleThreadExecutor()
+    private val heavyWorker = Executors.newSingleThreadExecutor()
+
+    private val readers: Map<String, () -> Map<String, Any?>> = run {
+        val cpu = CpuCollector()
+        mapOf(
+            "cpu" to { cpu.read() },
+            "gpu" to { GpuCollector(app).read() },
+            "memory" to { MemoryCollector(app).read() },
+            "storage" to { StorageCollector(app).read() },
+            "battery" to { BatteryCollector(app).read() },
+            "display" to { DisplayCollector(app).read() },
+            "camera" to { CameraCollector(app).read() },
+            "thermal" to { ThermalCollector(app).read() },
+            "sensors" to { SensorsCollector(app).read() },
+            "device" to { DeviceInfoCollector(app).read() },
+            "system" to { SystemCollector(app).read() },
+            "network" to { NetworkCollector(app).read() },
+            "wireless" to { WirelessCollector(app).read() },
+            "apps" to { AppsCollector(app).read() },
+            "tests" to { TestsCollector(app).read() },
+        )
+    }
+    private val heavy = setOf("gpu", "camera", "apps")
+
+    fun register(engine: FlutterEngine) {
+        val messenger = engine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "app.spectra/device").setMethodCallHandler(this)
+        EventChannel(messenger, "app.spectra/sensors").setStreamHandler(SensorStream(app))
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method != "read") {
+            result.notImplemented()
+            return
+        }
+        val section = call.argument<String>("section")
+        val reader = section?.let { readers[it] }
+        if (reader == null) {
+            result.error("unknown_section", "Unknown section: $section", null)
+            return
+        }
+        val executor = if (section in heavy) heavyWorker else worker
+        executor.execute {
+            val data: Map<String, Any?> = try {
+                reader()
+            } catch (_: Throwable) {
+                emptyMap()
+            }
+            main.post { result.success(data) }
+        }
+    }
+}
