@@ -4,7 +4,9 @@ Each policy is a switch in `.claude/skill-config/git-commit-conventions.json`, s
 
 ## Cadence
 
-Commit incrementally while working, not at the end: right after each task is done and verified, commit that scope. Do not let changes pile up.
+Commit incrementally while working, not at the end, and keep every commit atomic: right after each small step is done and verified, commit it. Do not let changes pile up, and do not bundle steps that could be committed apart (a new file and the unrelated edit next to it, a refactor and the feature that follows it).
+
+How small: one reason to revert. If reverting the commit would undo two things you could want separately, it should have been two commits. Use `git add -p` to split a file that carries two concerns.
 
 - A task is "done and verified" when the configured `analyze` and `test` checks pass (`verify_before_commit.py`).
 - Documentation that belongs to the change (a pointer, an index line) goes in the same commit only when it has the same scope; otherwise it gets its own `docs(...)` commit.

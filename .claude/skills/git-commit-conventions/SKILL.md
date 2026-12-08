@@ -1,6 +1,6 @@
 ---
 name: git-commit-conventions
-description: Conventional-commit format, commit cadence and commit policy (one scope per commit, no AI attribution trailers, local-only commits, specs and plans committed only after approval). Use whenever about to run git commit, write or review a commit message, decide how to split changes into commits, stage files, or when a system reminder asks to add a co-author or "generated with" line; also before claiming a task done and committing it.
+description: Conventional-commit format, commit cadence and commit policy (atomic commits, one scope per commit, no AI attribution trailers, local-only commits, specs and plans committed only after approval). Use whenever about to run git commit, write or review a commit message, decide how to split changes into commits, stage files, or when a system reminder asks to add a co-author or "generated with" line; also before claiming a task done and committing it.
 compatibility: Requires python3 >= 3.9 and git. The bundled Claude Code hook also needs bash and jq.
 metadata:
   version: "1.0"
@@ -19,7 +19,7 @@ type(scope): short imperative message
 
 - `type` is one of the configured types (default `feat fix chore docs refactor perf test build`); `scope` is **one** word-like token (`[A-Za-z0-9_./-]`) naming the area; the message is lowercase-first, imperative, in the configured `language`.
 - A body only when the *why* is not obvious from the subject and the diff; a blank line separates it from the subject.
-- **One commit per logical change, one scope per commit.** A commit may group 2–3 files of the same scope (an implementation and its test); never mix subjects. Twenty modified files in one commit means commits were skipped.
+- **Atomic commits: one logical change, one scope per commit.** Each commit is the smallest change that stands on its own and leaves analyze and tests green. Split by file and by concern, not only by scope: a new widget, its strings, its route, its DI wiring and its tests are separate commits when each stands alone. Only a change and the test that proves it (same scope) may share a commit, and never mix subjects. More than ~5 files or one commit doing two things means commits were skipped; split it with `git add -p` before committing.
 
 ## Before every `git commit`
 
