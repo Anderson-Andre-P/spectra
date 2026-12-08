@@ -1,0 +1,106 @@
+import 'package:get_it/get_it.dart';
+
+import '../../core/platform/device_channel.dart';
+import '../../core/usecase/usecase.dart';
+import 'application/section_bloc.dart';
+import 'application/sensors_bloc.dart';
+import 'application/tab_bloc.dart';
+import 'data/device_repository_impl.dart';
+import 'domain/entities/battery_info.dart';
+import 'domain/entities/camera_info.dart';
+import 'domain/entities/capability_tests.dart';
+import 'domain/entities/cpu_info.dart';
+import 'domain/entities/device_info.dart';
+import 'domain/entities/device_overview.dart';
+import 'domain/entities/display_info.dart';
+import 'domain/entities/gpu_info.dart';
+import 'domain/entities/installed_app.dart';
+import 'domain/entities/memory_info.dart';
+import 'domain/entities/network_info.dart';
+import 'domain/entities/sensors_info.dart';
+import 'domain/entities/storage_info.dart';
+import 'domain/entities/system_info.dart';
+import 'domain/entities/thermal_info.dart';
+import 'domain/entities/wireless_info.dart';
+import 'domain/repositories/device_repository.dart';
+import 'domain/usecases/read_overview.dart';
+import 'domain/usecases/read_section.dart';
+import 'domain/usecases/watch_sensors.dart';
+
+/// How often each live section is read while its screen is seen.
+const _fast = Duration(seconds: 2);
+const _slow = Duration(seconds: 5);
+const _rare = Duration(seconds: 30);
+
+/// Points kept for a chart: 30 reads of 2 s are one minute; the thermal
+/// chart reads every 5 s and keeps ten minutes.
+const _minute = 30;
+const _tenMinutes = 120;
+
+void registerDeviceFeature(GetIt sl) {
+  sl
+    ..registerLazySingleton<DeviceChannel>(PlatformDeviceChannel.new)
+    ..registerLazySingleton<DeviceRepository>(() => DeviceRepositoryImpl(sl()))
+    ..registerLazySingleton(() => ReadOverview(sl()))
+    ..registerLazySingleton(() => WatchSensors(sl()));
+
+  _live<DeviceOverview>(sl, (_) => sl<ReadOverview>(), interval: _fast);
+  _live<CpuInfo>(
+    sl,
+    (r) => ReadSection(r.cpu),
+    interval: _fast,
+    sample: (c) => c.usage,
+    limit: _minute,
+  );
+  _live<GpuInfo>(
+    sl,
+    (r) => ReadSection(r.gpu),
+    interval: _fast,
+    sample: (g) => g.usagePercent,
+    limit: _minute,
+  );
+  _live<MemoryInfo>(sl, (r) => ReadSection(r.memory), interval: _fast);
+  _live<StorageInfo>(sl, (r) => ReadSection(r.storage));
+  _live<BatteryInfo>(sl, (r) => ReadSection(r.battery), interval: _slow);
+  _live<DisplayInfo>(sl, (r) => ReadSection(r.display));
+  _live<CameraInfo>(sl, (r) => ReadSection(r.camera));
+  _live<ThermalInfo>(
+    sl,
+    (r) => ReadSection(r.thermal),
+    interval: _slow,
+    sample: (t) => t.cpuTemperatureC,
+    limit: _tenMinutes,
+  );
+  _live<DeviceInfo>(sl, (r) => ReadSection(r.device));
+  _live<SystemInfo>(sl, (r) => ReadSection(r.system), interval: _rare);
+  _live<NetworkInfo>(sl, (r) => ReadSection(r.network), interval: _slow);
+  _live<WirelessInfo>(sl, (r) => ReadSection(r.wireless), interval: _rare);
+  _live<List<InstalledApp>>(sl, (r) => ReadSection(r.apps));
+  _live<CapabilityTests>(sl, (r) => ReadSection(r.tests));
+
+  sl
+    ..registerFactory(
+      () => SensorsBloc(
+        ReadSection<SensorsInfo>(sl<DeviceRepository>().sensors),
+        sl(),
+      ),
+    )
+    ..registerFactory(TabBloc.new);
+}
+
+/// Registers a factory of [SectionBloc<T>]: the usecase is built from the
+/// repository, so each screen gets its own bloc over the shared channel.
+void _live<T>(
+  GetIt sl,
+  UseCase<T, NoParams> Function(DeviceRepository repository) usecase, {
+  Duration? interval,
+  double? Function(T data)? sample,
+  int limit = _minute,
+}) => sl.registerFactory(
+  () => SectionBloc<T>(
+    usecase(sl()),
+    interval: interval,
+    sample: sample,
+    historyLimit: limit,
+  ),
+);

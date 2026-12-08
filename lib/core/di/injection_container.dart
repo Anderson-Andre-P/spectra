@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../features/device/device_feature.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
@@ -19,4 +20,6 @@ Future<void> setupDependencies() async {
     ..registerSingleton<AppLogger>(const DebugAppLogger())
     ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs))
     ..registerLazySingleton(() => ThemeModeBloc(sl()));
+
+  registerDeviceFeature(sl);
 }
