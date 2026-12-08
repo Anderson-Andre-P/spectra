@@ -72,6 +72,9 @@ abstract final class AppRadius {
 
 /// Fixed component sizes from the design system.
 abstract final class AppSizes {
+  /// The brand mark on the splash.
+  static double get splashMark => 96.r;
+
   /// Isolated call to action, onboarding.
   static double get buttonXl => 58.h;
 
@@ -261,6 +264,9 @@ abstract final class AppDurations {
   static const Duration toast = Duration(milliseconds: 200);
   static const Duration accordion = Duration(milliseconds: 160);
   static const Duration toggle = Duration(milliseconds: 180);
+
+  /// Minimum time the splash stays up so the mark is seen, not flashed.
+  static const Duration splash = Duration(milliseconds: 1200);
 
   /// One sweep of the skeleton shimmer, looped.
   static const Duration shimmer = Duration(milliseconds: 1200);
