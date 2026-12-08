@@ -8,5 +8,6 @@ Failure mapExceptionToFailure(Object error) => switch (error) {
   UnauthorizedException() => const UnauthorizedFailure(),
   ServerException(:final statusCode) => ServerFailure(statusCode: statusCode),
   StorageException() => const StorageFailure(),
+  UnavailableException() => const UnavailableFailure(),
   _ => const UnexpectedFailure(),
 };

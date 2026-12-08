@@ -57,3 +57,10 @@ final class StorageFailure extends Failure {
     super.message = 'Não foi possível acessar os dados do aparelho.',
   ]);
 }
+
+/// The device or the operating system does not expose this reading.
+final class UnavailableFailure extends Failure {
+  const UnavailableFailure([
+    super.message = 'Este dado não está disponível neste aparelho.',
+  ]);
+}

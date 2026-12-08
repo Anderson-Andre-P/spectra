@@ -43,3 +43,9 @@ final class UnauthorizedException extends AppException {
 final class StorageException extends AppException {
   const StorageException(super.message, {super.cause, super.stackTrace});
 }
+
+/// The platform has no source for this reading (iOS, a missing sensor, a
+/// restricted file).
+final class UnavailableException extends AppException {
+  const UnavailableException(super.message, {super.cause, super.stackTrace});
+}
