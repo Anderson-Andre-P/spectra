@@ -41,7 +41,6 @@ dependencies:
 
   # Observabilidade
   logger: ^2.8.0
-  sentry_flutter: ^9.19.0
 
 dev_dependencies:
   flutter_test:
