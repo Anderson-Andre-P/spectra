@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../home_strings.dart';
 
-/// Signed-in area: the current tab plus the bottom navigation.
+/// The tabbed area: the current tab plus the bottom navigation.
 class HomeShell extends StatelessWidget {
   const HomeShell({
     super.key,
@@ -24,10 +24,6 @@ class HomeShell extends StatelessWidget {
       onTap: onTabSelected,
       items: const [
         AppBottomNavItem(icon: Icons.home_outlined, label: HomeStrings.tabHome),
-        AppBottomNavItem(
-          icon: Icons.settings_outlined,
-          label: HomeStrings.tabSettings,
-        ),
       ],
     ),
   );

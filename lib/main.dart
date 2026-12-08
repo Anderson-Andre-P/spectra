@@ -5,7 +5,6 @@ import 'app/navigation/app_router.dart';
 import 'core/config/env_config.dart';
 import 'core/di/injection_container.dart';
 import 'core/monitoring/monitoring.dart';
-import 'core/session/session_bloc.dart';
 import 'core/theme/mode/theme_mode_bloc.dart';
 
 Future<void> main() async {
@@ -14,8 +13,7 @@ Future<void> main() async {
   await setupDependencies(config);
 
   sl<ThemeModeBloc>().add(const ThemeModeStarted());
-  final session = sl<SessionBloc>()..add(const SessionChecked());
-  final router = AppRouter.create(session);
+  final router = AppRouter.create();
 
   await Monitoring.run(config, () async => runApp(App(router: router)));
 }
