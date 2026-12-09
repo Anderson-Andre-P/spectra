@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spectra/app/app.dart';
 import 'package:spectra/app/navigation/app_router.dart';
 import 'package:spectra/app/navigation/app_routes.dart';
@@ -45,9 +44,8 @@ class _FakeChannel implements DeviceChannel {
 }
 
 Future<GoRouter> _start(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
   await sl.reset();
-  await setupDependencies();
+  setupDependencies();
   sl
     ..unregister<DeviceChannel>()
     ..registerSingleton<DeviceChannel>(_FakeChannel());

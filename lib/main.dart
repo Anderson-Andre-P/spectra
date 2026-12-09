@@ -4,9 +4,9 @@ import 'app/app.dart';
 import 'app/navigation/app_router.dart';
 import 'core/di/injection_container.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await setupDependencies();
+  setupDependencies();
 
   runApp(App(router: AppRouter.create()));
 }

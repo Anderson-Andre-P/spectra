@@ -1,10 +1,8 @@
 import 'package:get_it/get_it.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/device/device_feature.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
-import '../storage/prefs/preferences_storage.dart';
 
 /// The service locator. Only the composition root (this file, `lib/app` and
 /// `main.dart`) reads it; widgets get blocs through `BlocProvider`.
@@ -12,12 +10,8 @@ final GetIt sl = GetIt.instance;
 
 /// Registers core services, then each feature (`register<Feature>Feature`).
 /// The only place in `core/` allowed to import `features/`.
-Future<void> setupDependencies() async {
-  final prefs = await SharedPreferences.getInstance();
-
-  sl
-    ..registerSingleton<AppLogger>(const DebugAppLogger())
-    ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs));
+void setupDependencies() {
+  sl.registerSingleton<AppLogger>(const DebugAppLogger());
 
   registerDeviceFeature(sl);
 }
