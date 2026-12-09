@@ -68,11 +68,14 @@ final class TestsOverview extends Equatable {
   }
 
   /// The next available test after [after], in enum order. Volume down is
-  /// skipped because it shares the volume up screen.
+  /// skipped while volume up is available, because they share one screen.
   DeviceTest? nextAvailable(DeviceTest after) {
     for (var i = after.index + 1; i < DeviceTest.values.length; i++) {
       final t = DeviceTest.values[i];
-      if (t == DeviceTest.volumeDown) continue;
+      if (t == DeviceTest.volumeDown &&
+          capabilities.isAvailable(DeviceTest.volumeUp)) {
+        continue;
+      }
       if (capabilities.isAvailable(t)) return t;
     }
     return null;

@@ -107,6 +107,15 @@ void main() {
       expect(o.nextAvailable(DeviceTest.volumeUp), isNull);
     });
 
+    test('volume down is reachable when volume up is missing', () {
+      const o = TestsOverview(
+        runs: {},
+        capabilities: TestCapabilities(unavailable: {DeviceTest.volumeUp}),
+      );
+      expect(o.nextAvailable(DeviceTest.fingerprint), DeviceTest.volumeDown);
+      expect(o.nextAvailable(DeviceTest.volumeDown), isNull);
+    });
+
     test('summary counts only available tests', () {
       final o = TestsOverview(
         runs: {
