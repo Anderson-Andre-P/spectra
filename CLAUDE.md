@@ -4,18 +4,19 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-**Flutter App Template** — the starting point for new Flutter apps (Android +
-iOS). It ships the whole foundation so a new app only writes its screens:
-feature-first Clean Architecture, Bloc, DI, typed errors, logging, optional
-Sentry, secure + preference storage, an HTTP client, go_router with a
-session-aware redirect, a light/dark design system (tokens + widgets +
-dialogs + snackbars) and example screens (splash, sign in, sign up, a home
-grid of seventeen demos — six screens and eleven component catalogues: widgets,
-bottom bar, modals, bottom sheets, toasts, charts, controls, forms, navigation,
-chat and media, cards — and settings) running on **fake repositories — there is no backend**.
+**Spectra** — an Android + iOS app that shows what is inside the phone:
+hardware (CPU and its cores, GPU, memory, storage, battery, display, cameras,
+thermal), live sensors and system (software, device, network, wireless, apps,
+capability checks). Built from the Flutter app template: feature-first Clean
+Architecture, Bloc, DI, typed errors, a light/dark design system (tokens +
+widgets) and go_router.
 
-No flavors: one `lib/main.dart`, optional config via `--dart-define`
-(`API_BASE_URL`, `SENTRY_DSN`) or `--dart-define-from-file=.env.json`.
+Readings are **real**: `core/platform/device_channel.dart` talks to a Kotlin
+channel (`android/.../DeviceChannel.kt`, contract in
+`docs/native-contract.md`); a value the phone cannot give is `null` and the UI
+shows "—". iOS has no native side yet and shows the unavailable state. The app
+opens on a branded splash (`features/splash`), then four tabs: Início,
+Hardware, Sensores, Sistema. No backend, no login, no flavors.
 
 ## Skills
 
@@ -45,8 +46,7 @@ because they must hold even when a skill is not loaded.
 ## Golden rules
 
 1. **Dependency flow.** `domain` imports only the Dart SDK, `package:equatable`
-   and pure-Dart `core/` files (`core/error`, `core/usecase`,
-   `core/utils`, `core/logging/app_logger.dart`, `core/session/session_port.dart`)
+   and pure-Dart `core/` files (`core/error`, `core/usecase`, `core/utils`)
    — never `data`, Flutter or a plugin. `data` implements `domain`
    interfaces. `presentation` depends on `domain` and `application`, never
    on `data`. No feature imports another feature, and features never import
@@ -93,11 +93,8 @@ because they must hold even when a skill is not loaded.
    `setupDependencies` in `lib/core/di/injection_container.dart`.
 3. Add the path to `lib/app/navigation/app_routes.dart` and a `GoRoute` in
    `app_router.dart` (create the page's Bloc there with `BlocProvider`, pass
-   navigation in as callbacks). Public routes go in `AppRoutes.public`.
+   navigation in as callbacks).
 4. Tests mirror `lib/` under `test/`.
-
-To use a real backend, implement `AuthRepository` with `ApiClient` and
-register it in `registerAuthFeature` instead of `FakeAuthRepository`.
 
 ## Guardrails
 
@@ -115,7 +112,7 @@ attribution trailers and PRs into anything but `prAllowedBases`. The rest:
 
 ```bash
 flutter pub get
-bash scripts/run.sh                 # flutter run (+ .env.json if present) — human only
+bash scripts/run.sh                 # flutter run — human only
 bash scripts/analyze.sh             # format check + analyze
 bash scripts/test.sh                # tests + per-feature summary
 bash scripts/build.sh apk           # apk | appbundle | ipa
@@ -128,15 +125,17 @@ python3 tool/validate_skills.py
 
 ```
 lib/
-  main.dart            bootstrap: config, DI, Sentry (optional), router, runApp
-  app/                 App (theme, pt-BR, blocs) + navigation/ (routes, redirect)
-  core/                config/ constants/ di/ error/ logging/ monitoring/ network/
-                       session/ storage/ theme/ usecase/ utils/ widgets/
+  main.dart            bootstrap: DI, router, runApp
+  app/                 App (theme, pt-BR) + navigation/ (routes, router)
+  core/                constants/ di/ error/ platform/ theme/ usecase/ utils/ widgets/
   features/
-    auth/              splash, sign in, sign up (fake repository)
-    examples/          disposable demo screens on fake data (see README)
-    home/              shell with bottom nav + grid linking the demos
-    settings/          settings tab: account menu, theme mode, version, sign out
-assets/                images/ vectors/ audios/ fonts/
+    splash/            branded splash, then the tabs
+    home/              shell with the bottom navigation (four tabs)
+    device/            everything the phone reports: domain (entities, repository,
+                       usecases), data (channel models), application (blocs),
+                       presentation (overview, hardware, sensors and system pages)
+android/.../app/spectra/  Kotlin collectors behind the device channel
+assets/                images/ (icon + splash sources) vectors/ fonts/
+docs/native-contract.md   the channel contract between Dart and Kotlin
 scripts/  tool/  .claude/  .githooks/
 ```
