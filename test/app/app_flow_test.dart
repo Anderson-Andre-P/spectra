@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show LicensePage;
 import 'package:go_router/go_router.dart';
 import 'package:spectra/app/app.dart';
 import 'package:spectra/app/navigation/app_router.dart';
@@ -21,7 +22,9 @@ import 'package:spectra/features/settings/application/preferences_bloc.dart';
 import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
 import 'package:spectra/features/settings/domain/usecases/save_language.dart';
 import 'package:spectra/features/settings/domain/usecases/save_theme.dart';
+import 'package:spectra/features/settings/presentation/about_strings_pt.dart';
 import 'package:spectra/features/settings/presentation/help_strings_pt.dart';
+import 'package:spectra/features/settings/presentation/pages/about_page.dart';
 import 'package:spectra/features/settings/presentation/pages/help_page.dart';
 import 'package:spectra/features/settings/presentation/pages/settings_page.dart';
 import 'package:spectra/features/settings/presentation/settings_strings_pt.dart';
@@ -47,6 +50,7 @@ class _FakeChannel implements DeviceChannel {
       'total': 3,
       'available': ['light'],
     },
+    'app' => {'versionName': '1.0.0', 'versionCode': 1},
     'system' => {'androidVersion': '15', 'apiLevel': 35},
     _ => throw const UnavailableException('not faked'),
   };
@@ -191,6 +195,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(const HelpStringsPt().emptyTitle), findsOneWidget);
 
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  testWidgets('settings opens About with the native version and licenses', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(const SettingsStringsPt().about));
+    await tester.pumpAndSettle();
+    expect(find.byType(AboutPage), findsOneWidget);
+    expect(find.text('Spectra v1.0.0'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text(const AboutStringsPt().licenses),
+      200,
+    );
+    await tester.tap(find.text(const AboutStringsPt().licenses));
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
+
+    // The license page is on top: its back button is the last one.
+    await tester.tap(find.byTooltip('Voltar').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);

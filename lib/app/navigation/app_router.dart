@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart' show showLicensePage;
 
 import '../../core/constants/contact.dart';
 import '../../core/di/injection_container.dart';
@@ -38,12 +39,16 @@ import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
+import '../../features/settings/application/about_bloc.dart';
 import '../../features/settings/application/help_bloc.dart';
+import '../../features/settings/presentation/about_strings.dart';
 import '../../features/settings/presentation/help_strings.dart';
+import '../../features/settings/presentation/pages/about_page.dart';
 import '../../features/settings/presentation/pages/help_page.dart';
 import '../../features/settings/presentation/pages/privacy_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/pages/terms_page.dart';
+import '../../features/settings/domain/usecases/read_app_info.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import 'app_routes.dart';
 
@@ -147,6 +152,20 @@ abstract final class AppRouter {
               subject: Contact.emailSubject,
             ),
             onOpenSite: () => sl<ExternalLinks>().open(Contact.site),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.about,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              AboutBloc(sl<ReadAppInfo>())..add(const AboutStarted()),
+          child: AboutPage(
+            onBack: context.pop,
+            onOpenLicenses: () => showLicensePage(
+              context: context,
+              applicationName: AboutStrings.appName,
+            ),
           ),
         ),
       ),
