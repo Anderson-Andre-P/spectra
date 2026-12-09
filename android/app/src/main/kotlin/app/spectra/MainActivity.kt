@@ -23,12 +23,12 @@ class MainActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    /** Volume keys go to the test while it listens; otherwise they set the volume. */
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
-        volumeKeys?.onKeyDown(keyCode, event) == true || super.onKeyDown(keyCode, event)
-
-    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
-        volumeKeys?.onKeyUp(keyCode) == true || super.onKeyUp(keyCode, event)
+    /**
+     * Volume keys go to the test while it listens, before Flutter's key
+     * handling; otherwise they set the volume.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        volumeKeys?.dispatch(event) == true || super.dispatchKeyEvent(event)
 
     /** Never leave the torch on, a tone playing or the volume keys captured. */
     override fun onPause() {
@@ -37,7 +37,17 @@ class MainActivity : FlutterActivity() {
         super.onPause()
     }
 
+    /**
+     * The fingerprint prompt closes on stop, not on pause: showing it may
+     * pause the Activity on some phones.
+     */
+    override fun onStop() {
+        hardwareTests?.cancelPrompt()
+        super.onStop()
+    }
+
     override fun onDestroy() {
+        hardwareTests?.cancelPrompt()
         hardwareTests?.release()
         volumeKeys?.release()
         super.onDestroy()

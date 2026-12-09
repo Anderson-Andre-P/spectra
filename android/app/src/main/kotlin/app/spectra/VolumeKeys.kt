@@ -6,9 +6,9 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 
 /**
- * The `app.spectra/keys` stream: while Dart listens, [MainActivity] hands its
- * volume key events here, they are consumed (the volume does not change) and
- * each press emits `'up'` or `'down'` once. With no listener the keys pass
+ * The `app.spectra/keys` stream: [MainActivity] hands its key events here
+ * from `dispatchKeyEvent`. While Dart listens, the volume keys are consumed
+ * (the volume does not change) and each press emits `'up'` or `'down'` once. With no listener the keys pass
  * through and the volume works normally. See `docs/native-contract.md`.
  *
  * Main thread only: the channel and the key events both arrive there.
@@ -46,17 +46,24 @@ class VolumeKeys : EventChannel.StreamHandler {
         sink = null
     }
 
-    /** From `onKeyDown`: true when the key was consumed. */
-    fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    /**
+     * From `dispatchKeyEvent`, before Flutter sees the event: true when it
+     * was consumed. While listened, the down and up of a volume key are
+     * consumed (the volume bar never shows) and a down emits once; repeats
+     * of a held key are consumed but not sent.
+     */
+    fun dispatch(event: KeyEvent): Boolean {
         val events = sink ?: return false
-        val name = nameOf(keyCode) ?: return false
-        // Holding the key repeats it; the press counts once.
-        if (event.repeatCount == 0) safe { events.success(name) }
-        return true
+        val name = nameOf(event.keyCode) ?: return false
+        return when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (event.repeatCount == 0) safe { events.success(name) }
+                true
+            }
+            KeyEvent.ACTION_UP -> true
+            else -> false
+        }
     }
-
-    /** From `onKeyUp`: consumed while listened, so the volume stays put. */
-    fun onKeyUp(keyCode: Int): Boolean = sink != null && nameOf(keyCode) != null
 
     private fun nameOf(keyCode: Int): String? = when (keyCode) {
         KeyEvent.KEYCODE_VOLUME_UP -> "up"

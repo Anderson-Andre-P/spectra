@@ -250,17 +250,20 @@ Interactive tests use their own channels; the Dart side is
   errors with `unavailable`; a recording stopped by the Activity pausing or
   by `discardRecording` errors with `interrupted`. `playRecording` without
   a recording errors with `unavailable`.
-- `EventChannel('app.spectra/keys')`: while listened, `MainActivity.onKeyDown`
-  consumes the volume keys (the volume does not change, `onKeyUp` is
-  consumed too) and emits `'up'` or `'down'` once per press (key repeats are
-  consumed but not sent). Cancelling releases them. Releasing on pause
+- `EventChannel('app.spectra/keys')`: while listened,
+  `MainActivity.dispatchKeyEvent` consumes the `ACTION_DOWN` and `ACTION_UP`
+  of the volume keys before Flutter sees them (the volume does not change)
+  and emits `'up'` or `'down'` on each down (key repeats are consumed but
+  not sent). Cancelling releases them. Releasing on pause
   leaves the stream open but silent; Dart listens again to capture again.
 - Gating: a missing native side never errors on an EventChannel, so callers
   gate the streams on the `tests` capabilities.
-- Lifecycle: native releases the torch and volume-key capture, stops the
-  tone, vibration, recording and playback, and closes a showing fingerprint
-  prompt (answering `canceled`) when the Activity pauses or is
-  destroyed and when the engine detaches. Dart also calls the stop methods
+- Lifecycle: native releases the torch and volume-key capture and stops the
+  tone, vibration, recording and playback when the Activity pauses or is
+  destroyed and when the engine detaches. A showing fingerprint prompt is
+  closed (answering `canceled`) when the Activity stops or is destroyed and
+  when the engine detaches, not on pause: on some phones the prompt itself
+  pauses the Activity. Dart also calls the stop methods
   (`setTorch false`, `stopTone`, `discardRecording`, stream cancel) when a
   test is left.
 

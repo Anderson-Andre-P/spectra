@@ -72,7 +72,7 @@ class FingerprintPrompt(private val activity: Activity) {
 
     /**
      * Closes a prompt that is showing and answers its call with `canceled`;
-     * never throws. Called when the Activity pauses or is destroyed and when
+     * never throws. Called when the Activity stops or is destroyed and when
      * the engine detaches.
      */
     fun cancel() {

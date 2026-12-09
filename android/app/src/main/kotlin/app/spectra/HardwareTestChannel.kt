@@ -26,13 +26,16 @@ import kotlin.math.sin
 /**
  * Registers the `app.spectra/tests` method channel: the output side of the
  * hardware tests (torch, tone, vibration, Bluetooth settings, playback of the
- * microphone test, the fingerprint prompt), and the `app.spectra/recording` stream ([MicRecorder]). See
- * `docs/native-contract.md`. Calls arrive and answer on the main thread.
+ * microphone test, the fingerprint prompt), and the `app.spectra/recording`
+ * stream ([MicRecorder]). See `docs/native-contract.md`. Calls arrive and
+ * answer on the main thread.
  *
  * Whatever is started here is stopped by [release], which [MainActivity]
  * calls when it pauses or is destroyed and when the engine is cleaned up, so
  * the phone is never left with the torch on, a tone playing, vibrating,
- * recording, playing back or with a fingerprint prompt open.
+ * recording or playing back. A fingerprint prompt is closed by
+ * [cancelPrompt] when the Activity stops instead: showing the prompt may
+ * pause the Activity on some phones.
  */
 class HardwareTestChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val app = activity.applicationContext
@@ -67,6 +70,7 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
 
     /** Engine teardown: stops everything and detaches the handler. */
     fun unregister() {
+        cancelPrompt()
         release()
         mic.dispose()
         channel?.setMethodCallHandler(null)
@@ -129,11 +133,18 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
     }
 
     /**
-     * Stops the tone, the vibration, the recording and the playback, turns
-     * the torch off and closes a fingerprint prompt (`canceled`); never throws.
+     * Closes a fingerprint prompt that is showing (its call answers
+     * `canceled`); never throws.
+     */
+    fun cancelPrompt() {
+        safe { fingerprint.cancel() }
+    }
+
+    /**
+     * Stops the tone, the vibration, the recording and the playback and turns
+     * the torch off; never throws.
      */
     fun release() {
-        safe { fingerprint.cancel() }
         safe { mic.release() }
         safe { stopTone() }
         safe { setTorch(false) }
