@@ -103,7 +103,6 @@ class TestScaffold extends StatelessWidget {
                           run: run,
                           state: state,
                           body: resultBody(run),
-                          onLeave: onLeave,
                         ),
                       ),
                     ],
@@ -189,14 +188,12 @@ class _Result extends StatelessWidget {
     required this.run,
     required this.state,
     required this.body,
-    required this.onLeave,
   });
 
   final DeviceTest test;
   final TestRun run;
   final TestSessionState state;
   final String body;
-  final void Function(DeviceTest? next) onLeave;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +211,9 @@ class _Result extends StatelessWidget {
       repeatLabel: s.retry,
       onRepeat: () => context.read<TestSessionBloc>().add(const TestRepeated()),
       nextLabel: next == null ? s.finish : s.nextTest,
-      onNext: () => onLeave(next),
+      // Through the session's one-time `left`, so a double tap leaves once.
+      onNext: () =>
+          context.read<TestSessionBloc>().add(const TestNextRequested()),
     );
   }
 }

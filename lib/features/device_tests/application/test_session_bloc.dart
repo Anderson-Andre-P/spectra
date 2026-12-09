@@ -59,6 +59,12 @@ final class TestRepeated extends TestSessionEvent {
   const TestRepeated();
 }
 
+/// "Próximo teste" or "Concluir" on the result: leave once, saving
+/// nothing more.
+final class TestNextRequested extends TestSessionEvent {
+  const TestNextRequested();
+}
+
 enum TestPhase {
   running,
   result,
@@ -125,6 +131,7 @@ class TestSessionBloc extends Bloc<TestSessionEvent, TestSessionState> {
         TestSkipped() => _onSkipped(emit),
         TestMarkedNotTested() => _onMarkedNotTested(),
         TestRepeated() => _onRepeated(emit),
+        TestNextRequested() => _onNextRequested(emit),
       },
       transformer: (events, mapper) => events.asyncExpand(mapper),
     );
@@ -195,6 +202,11 @@ class TestSessionBloc extends Bloc<TestSessionEvent, TestSessionState> {
     // never turns a pass into "Não testado".
     if (state.phase != TestPhase.result) return;
     emit(state.copyWith(phase: TestPhase.running, run: () => null));
+  }
+
+  Future<void> _onNextRequested(Emitter<TestSessionState> emit) async {
+    if (state.phase != TestPhase.result) return;
+    emit(state.copyWith(phase: TestPhase.left, run: () => null));
   }
 
   /// Saves [run]. A failed save is not shown: the result stays on screen

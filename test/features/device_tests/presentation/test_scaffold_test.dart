@@ -306,6 +306,26 @@ void main() {
       expect(calls.left, [null]);
     });
 
+    testWidgets('a double tap on Próximo teste leaves once', (tester) async {
+      final (_, calls) = await _pump(tester);
+      await tester.tap(find.text(_s.failed));
+      await tester.pump();
+      await tester.tap(find.text(_s.nextTest));
+      await tester.tap(find.text(_s.nextTest));
+      await tester.pump();
+      await tester.pump();
+      expect(calls.left, [DeviceTest.multitouch]);
+    });
+
+    testWidgets('a double tap on Pular leaves once', (tester) async {
+      final (_, calls) = await _pump(tester);
+      await tester.tap(find.text(_s.skip));
+      await tester.tap(find.text(_s.skip), warnIfMissed: false);
+      await tester.pump();
+      await tester.pump();
+      expect(calls.left, [DeviceTest.multitouch]);
+    });
+
     testWidgets('Repetir returns to the live area', (tester) async {
       await _pump(tester);
       await tester.tap(find.text(_s.failed));

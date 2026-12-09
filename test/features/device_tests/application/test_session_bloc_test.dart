@@ -323,6 +323,34 @@ void main() {
     );
   });
 
+  group('TestNextRequested', () {
+    blocTest<TestSessionBloc, TestSessionState>(
+      'leaves once from the result, saving nothing more',
+      build: () => build([DeviceTest.display]),
+      act: (b) async {
+        b.add(const TestFinished(TestResult.passed));
+        await Future<void>.delayed(Duration.zero);
+        b
+          ..add(const TestNextRequested())
+          ..add(const TestNextRequested());
+      },
+      skip: 1,
+      expect: () => [
+        isA<TestSessionState>()
+            .having((s) => s.phase, 'phase', TestPhase.left)
+            .having((s) => s.next, 'next', DeviceTest.touchscreen),
+      ],
+      verify: (_) => expect(results.saved, hasLength(1)),
+    );
+
+    blocTest<TestSessionBloc, TestSessionState>(
+      'is ignored while the test runs',
+      build: () => build([DeviceTest.display]),
+      act: (b) => b.add(const TestNextRequested()),
+      expect: () => const <TestSessionState>[],
+    );
+  });
+
   group('TestMarkedNotTested', () {
     blocTest<TestSessionBloc, TestSessionState>(
       'saves skipped and stays running',
