@@ -229,6 +229,61 @@ void main() {
       expect(await channel.headphones().toList(), [true]);
     });
 
+    test('overlapping subscriptions share one native listener', () async {
+      var listens = 0;
+      var cancels = 0;
+      late MockStreamHandlerEventSink sink;
+      messenger.setMockStreamHandler(
+        headphones,
+        MockStreamHandler.inline(
+          onListen: (_, events) {
+            listens++;
+            sink = events..success(false);
+          },
+          onCancel: (_) => cancels++,
+        ),
+      );
+      final older = <bool>[];
+      final newer = <bool>[];
+      final olderSub = channel.headphones().listen(older.add);
+      await Future<void>.delayed(Duration.zero);
+      final newerSub = channel.headphones().listen(newer.add);
+      await Future<void>.delayed(Duration.zero);
+      expect(newer, [false], reason: 'a late subscriber gets the last value');
+
+      sink.success(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(older, [false, true]);
+      expect(newer, [false, true]);
+
+      await olderSub.cancel();
+      expect(cancels, 0, reason: 'the newer subscriber still listens');
+      sink.success(false);
+      await Future<void>.delayed(Duration.zero);
+      expect(newer, [false, true, false]);
+
+      await newerSub.cancel();
+      expect(listens, 1);
+      expect(cancels, 1);
+    });
+
+    test('listens to native again after the last subscriber left', () async {
+      var listens = 0;
+      messenger.setMockStreamHandler(
+        headphones,
+        MockStreamHandler.inline(
+          onListen: (_, events) {
+            listens++;
+            events.success(listens.isOdd);
+          },
+        ),
+      );
+      final first = await channel.headphones().first;
+      final second = await channel.headphones().first;
+      expect([first, second], [true, false]);
+      expect(listens, 2);
+    });
+
     test('without a native side emits false once and closes', () async {
       expect(await channel.headphones().toList(), [false]);
     });

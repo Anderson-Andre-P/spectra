@@ -128,59 +128,116 @@ final class PlatformHardwareTestChannel implements HardwareTestChannel {
         throw UnavailableException('No volume key stream', cause: e);
       });
 
-  /// The event-channel protocol by hand: `receiveBroadcastStream` only
-  /// reports a missing native side, and here that must read as `false`.
+  /// One native listener is shared by every subscription; see
+  /// [_HeadphonesListener].
   @override
-  Stream<bool> headphones() {
-    final name = headphonesChannel.name;
-    final codec = headphonesChannel.codec;
-    final messenger = headphonesChannel.binaryMessenger;
-    final control = MethodChannel(name, codec, messenger);
-    late final StreamController<bool> controller;
+  Stream<bool> headphones() => _HeadphonesListener.watch(headphonesChannel);
+}
 
-    UnavailableException unavailable(PlatformException e, StackTrace s) =>
-        UnavailableException(
-          e.message ?? 'No headphones stream',
-          cause: e,
-          stackTrace: s,
-        );
-
-    controller = StreamController<bool>(
-      onListen: () async {
-        messenger.setMessageHandler(name, (reply) async {
-          if (reply == null) {
-            await controller.close();
-            return null;
-          }
-          try {
-            final connected = codec.decodeEnvelope(reply);
-            if (connected is bool) controller.add(connected);
-          } on PlatformException catch (e, s) {
-            controller.addError(unavailable(e, s));
-          }
-          return null;
-        });
-        try {
-          await control.invokeMethod<void>('listen');
-        } on MissingPluginException {
-          messenger.setMessageHandler(name, null);
-          controller.add(false);
-          await controller.close();
-        } on PlatformException catch (e, s) {
-          controller.addError(unavailable(e, s));
-        }
-      },
-      onCancel: () async {
-        messenger.setMessageHandler(name, null);
-        try {
-          await control.invokeMethod<void>('cancel');
-        } on MissingPluginException {
-          // Nothing to cancel.
-        } on PlatformException {
-          // Native already stopped.
-        }
-      },
+/// The `headphones` event channel, shared by every subscription: the first
+/// subscriber starts the native listener, a later one gets the last value
+/// at once and then the changes, and native is cancelled only when the last
+/// one leaves. A test page that replaces another one (Próximo teste)
+/// subscribes before the old page cancels, so a listener per subscription
+/// would let the old cancel silence the new one.
+///
+/// The event-channel protocol is spoken by hand because
+/// `receiveBroadcastStream` only reports a missing native side, and here
+/// that must read as a single `false`.
+final class _HeadphonesListener {
+  _HeadphonesListener(this._channel) {
+    _controller = StreamController<bool>.broadcast(
+      onListen: _start,
+      onCancel: _stop,
     );
-    return controller.stream;
   }
+
+  /// The listener in use per channel name, while it has subscribers.
+  static final _active = <String, _HeadphonesListener>{};
+
+  static Stream<bool> watch(EventChannel channel) => Stream<bool>.multi((out) {
+    final shared = _active.putIfAbsent(
+      channel.name,
+      () => _HeadphonesListener(channel),
+    );
+    final latest = shared._latest;
+    if (latest != null) out.add(latest);
+    final sub = shared._controller.stream.listen(
+      out.add,
+      onError: out.addError,
+      onDone: out.close,
+    );
+    out.onCancel = sub.cancel;
+  });
+
+  final EventChannel _channel;
+  late final StreamController<bool> _controller;
+  bool? _latest;
+
+  String get _name => _channel.name;
+  BinaryMessenger get _messenger => _channel.binaryMessenger;
+  MethodChannel get _control =>
+      MethodChannel(_name, _channel.codec, _messenger);
+  bool get _current => identical(_active[_name], this);
+
+  Future<void> _start() async {
+    _messenger.setMessageHandler(_name, (reply) async {
+      if (!_current) return null;
+      if (reply == null) {
+        await _end();
+        return null;
+      }
+      try {
+        final connected = _channel.codec.decodeEnvelope(reply);
+        if (connected is bool) _add(connected);
+      } on Object catch (e, s) {
+        _controller.addError(_unavailable(e, s));
+      }
+      return null;
+    });
+    try {
+      await _control.invokeMethod<void>('listen');
+    } on MissingPluginException {
+      _add(false);
+      await _end();
+    } on PlatformException catch (e, s) {
+      _controller.addError(_unavailable(e, s));
+    }
+  }
+
+  /// The last subscriber left: stop native, unless the stream already ended.
+  Future<void> _stop() async {
+    if (!_current) return;
+    _active.remove(_name);
+    _messenger.setMessageHandler(_name, null);
+    try {
+      await _control.invokeMethod<void>('cancel');
+    } on MissingPluginException {
+      // Nothing to cancel.
+    } on PlatformException {
+      // Native already stopped.
+    }
+  }
+
+  void _add(bool connected) {
+    _latest = connected;
+    _controller.add(connected);
+  }
+
+  /// Native ended the stream (or is missing): close every subscription.
+  Future<void> _end() async {
+    if (!_current) return;
+    _active.remove(_name);
+    _messenger.setMessageHandler(_name, null);
+    await _controller.close();
+  }
+
+  static UnavailableException _unavailable(Object e, StackTrace s) =>
+      UnavailableException(
+        e is PlatformException
+            ? e.message ?? 'No headphones stream'
+            : 'No headphones stream',
+        cause: e,
+        stackTrace: s,
+      );
 }
