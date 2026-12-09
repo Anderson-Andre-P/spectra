@@ -114,6 +114,14 @@ abstract final class AppTypography {
   static TextStyle get testAction =>
       _base.copyWith(fontSize: 15.sp, fontWeight: FontWeight.w700);
 
+  /// Group label of the tests list (frame 36): the chart-title metrics —
+  /// render in CAPS.
+  static TextStyle get testGroup => chartTitle;
+
+  /// Title of the Home shortcut to the tests (frame 37).
+  static TextStyle get testShortcutTitle =>
+      _base.copyWith(fontSize: 14.sp, fontWeight: FontWeight.w600);
+
   // Chart card ("Cartão de gráfico"). Each line is as tall as the frame's
   // text box (Inter's auto line height, rounded), so the card measures the
   // same 196 on every font.

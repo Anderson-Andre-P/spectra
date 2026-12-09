@@ -334,6 +334,16 @@ abstract final class AppSizes {
   static double get testRow => 60.r;
   static double get testRowChevron => 18.r;
 
+  /// What sits between a tests-list card's edge and its rows: the card's 1
+  /// border plus its 1 padding.
+  static const double testCardInset = 2;
+
+  /// The Home shortcut to the tests (frame 37): the glyph in its icon box,
+  /// its chevron and the primary outline around it.
+  static double get testShortcutGlyph => 22.r;
+  static double get testShortcutChevron => 20.r;
+  static const double testShortcutBorder = 2;
+
   /// Round icon of a running test, the round icon of a result, and the
   /// glyph inside either.
   static double get testHero => 140.r;
