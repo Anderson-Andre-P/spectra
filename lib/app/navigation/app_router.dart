@@ -36,7 +36,9 @@ import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
+import '../../features/settings/presentation/pages/privacy_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/settings/presentation/pages/terms_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import 'app_routes.dart';
 
@@ -127,6 +129,20 @@ abstract final class AppRouter {
           onOpenTerms: () => context.push(AppRoutes.terms),
           onOpenPrivacy: () => context.push(AppRoutes.privacy),
           onOpenAbout: () => context.push(AppRoutes.about),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.terms,
+        builder: (context, state) => TermsPage(
+          onBack: context.pop,
+          onOpenHelp: () => context.push(AppRoutes.help),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => PrivacyPage(
+          onBack: context.pop,
+          onOpenHelp: () => context.push(AppRoutes.help),
         ),
       ),
     ],
