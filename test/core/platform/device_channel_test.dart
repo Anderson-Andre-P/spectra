@@ -105,4 +105,22 @@ void main() {
     await channel.setHistoryEnabled(true);
     expect(await channel.historyEnabled(), isFalse);
   });
+
+  test('a native error on any history method is unavailable', () async {
+    messenger.setMockMethodCallHandler(
+      method,
+      (_) async => throw PlatformException(code: 'boom'),
+    );
+    expect(
+      channel.history(DateTime(2026)),
+      throwsA(isA<UnavailableException>()),
+    );
+    expect(channel.startHistory(), throwsA(isA<UnavailableException>()));
+    expect(channel.stopHistory(), throwsA(isA<UnavailableException>()));
+    expect(channel.historyEnabled(), throwsA(isA<UnavailableException>()));
+    expect(
+      channel.setHistoryEnabled(true),
+      throwsA(isA<UnavailableException>()),
+    );
+  });
 }

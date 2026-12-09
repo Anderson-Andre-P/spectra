@@ -81,8 +81,12 @@ final class PlatformDeviceChannel implements DeviceChannel {
       ];
     } on MissingPluginException {
       return const [];
-    } on PlatformException {
-      return const [];
+    } on PlatformException catch (e, s) {
+      throw UnavailableException(
+        e.message ?? 'history',
+        cause: e,
+        stackTrace: s,
+      );
     }
   }
 
@@ -91,8 +95,8 @@ final class PlatformDeviceChannel implements DeviceChannel {
       await method.invokeMethod<bool>(name, arguments);
     } on MissingPluginException {
       // No native side (iOS): nothing to do.
-    } on PlatformException {
-      // The native side refused; the history is a best-effort feature.
+    } on PlatformException catch (e, s) {
+      throw UnavailableException(e.message ?? name, cause: e, stackTrace: s);
     }
   }
 
@@ -108,8 +112,12 @@ final class PlatformDeviceChannel implements DeviceChannel {
       return await method.invokeMethod<bool>('historyEnabled') ?? false;
     } on MissingPluginException {
       return false;
-    } on PlatformException {
-      return false;
+    } on PlatformException catch (e, s) {
+      throw UnavailableException(
+        e.message ?? 'historyEnabled',
+        cause: e,
+        stackTrace: s,
+      );
     }
   }
 
