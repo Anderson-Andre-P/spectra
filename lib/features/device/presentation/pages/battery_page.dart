@@ -17,23 +17,25 @@ class BatteryPage extends StatelessWidget {
   final VoidCallback onBack;
 
   /// The charging state in words.
-  static String statusLabel(String? status) => switch (status) {
-    'charging' => DeviceStrings.charging,
-    'discharging' => DeviceStrings.discharging,
-    'full' => DeviceStrings.full,
-    'not_charging' => DeviceStrings.notCharging,
-    _ => DeviceStrings.unknown,
-  };
+  static String statusLabel(DeviceStrings s, String? status) =>
+      switch (status) {
+        'charging' => s.charging,
+        'discharging' => s.discharging,
+        'full' => s.full,
+        'not_charging' => s.notCharging,
+        _ => s.unknown,
+      };
 
-  static String healthLabel(String? health) => switch (health) {
-    'good' => DeviceStrings.healthGood,
-    'overheat' => DeviceStrings.healthOverheat,
-    'dead' => DeviceStrings.healthDead,
-    'over_voltage' => DeviceStrings.healthOverVoltage,
-    'failure' => DeviceStrings.healthFailure,
-    'cold' => DeviceStrings.healthCold,
-    _ => DeviceStrings.unknown,
-  };
+  static String healthLabel(DeviceStrings s, String? health) =>
+      switch (health) {
+        'good' => s.healthGood,
+        'overheat' => s.healthOverheat,
+        'dead' => s.healthDead,
+        'over_voltage' => s.healthOverVoltage,
+        'failure' => s.healthFailure,
+        'cold' => s.healthCold,
+        _ => s.unknown,
+      };
 
   static String _milliamps(int? microamps) => microamps == null
       ? DeviceStrings.unavailable
@@ -44,85 +46,82 @@ class BatteryPage extends StatelessWidget {
       : '${formatDecimal(mah, digits: 0)} mAh';
 
   @override
-  Widget build(BuildContext context) => DetailPage<BatteryInfo>(
-    title: DeviceStrings.battery,
-    onBack: onBack,
-    builder: (context, b, history) {
-      final level = b.levelPercent;
-      final temp = b.temperatureC;
-      final healthPercent = b.healthPercent;
-      final voltage = b.voltageMv;
-      final power = b.powerWatts;
-      return [
-        StatRow(
-          children: [
-            AppStatCard(
-              label: DeviceStrings.level,
-              value: level == null
-                  ? DeviceStrings.unavailable
-                  : formatDecimal(level, digits: 0),
-              unit: level == null ? null : '%',
-              caption: statusLabel(b.status),
-              progress: level == null ? null : level / 100,
-              tone: AppTone.success,
-            ),
-            AppStatCard(
-              label: DeviceStrings.temperature,
-              value: temp == null
-                  ? DeviceStrings.unavailable
-                  : formatDecimal(temp),
-              unit: temp == null ? null : '°C',
-              caption: healthLabel(b.health),
-              progress: temp == null
-                  ? null
-                  : (temp / 60).clamp(0, 1).toDouble(),
-              tone: AppTone.alert,
-            ),
-          ],
-        ),
-        AppInfoRows(
-          rows: [
-            AppInfoRow(
-              DeviceStrings.health,
-              DeviceStrings.healthValue(
-                healthLabel(b.health),
-                healthPercent == null
-                    ? null
-                    : DeviceFormat.percent(healthPercent),
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<BatteryInfo>(
+      title: s.battery,
+      onBack: onBack,
+      builder: (context, b, history) {
+        final level = b.levelPercent;
+        final temp = b.temperatureC;
+        final healthPercent = b.healthPercent;
+        final voltage = b.voltageMv;
+        final power = b.powerWatts;
+        return [
+          StatRow(
+            children: [
+              AppStatCard(
+                label: s.level,
+                value: level == null
+                    ? DeviceStrings.unavailable
+                    : formatDecimal(level, digits: 0),
+                unit: level == null ? null : '%',
+                caption: statusLabel(s, b.status),
+                progress: level == null ? null : level / 100,
+                tone: AppTone.success,
               ),
-            ),
-            AppInfoRow(
-              DeviceStrings.voltage,
-              voltage == null
-                  ? DeviceStrings.unavailable
-                  : '${formatDecimal(voltage / 1000, digits: 2)} V',
-            ),
-            AppInfoRow(DeviceStrings.current, _milliamps(b.currentUa)),
-            AppInfoRow(
-              DeviceStrings.power,
-              power == null
-                  ? DeviceStrings.unavailable
-                  : '${formatDecimal(power)} W',
-            ),
-            AppInfoRow(
-              DeviceStrings.currentCapacity,
-              _milliampHours(b.currentCapacityMah),
-            ),
-            AppInfoRow(
-              DeviceStrings.designCapacity,
-              _milliampHours(b.designCapacityMah),
-            ),
-            AppInfoRow(
-              DeviceStrings.technology,
-              DeviceFormat.text(b.technology),
-            ),
-            AppInfoRow(
-              DeviceStrings.cycles,
-              b.cycleCount?.toString() ?? DeviceStrings.unavailable,
-            ),
-          ],
-        ),
-      ];
-    },
-  );
+              AppStatCard(
+                label: s.temperature,
+                value: temp == null
+                    ? DeviceStrings.unavailable
+                    : formatDecimal(temp),
+                unit: temp == null ? null : '°C',
+                caption: healthLabel(s, b.health),
+                progress: temp == null
+                    ? null
+                    : (temp / 60).clamp(0, 1).toDouble(),
+                tone: AppTone.alert,
+              ),
+            ],
+          ),
+          AppInfoRows(
+            rows: [
+              AppInfoRow(
+                s.health,
+                s.healthValue(
+                  healthLabel(s, b.health),
+                  healthPercent == null
+                      ? null
+                      : DeviceFormat.percent(healthPercent),
+                ),
+              ),
+              AppInfoRow(
+                s.voltage,
+                voltage == null
+                    ? DeviceStrings.unavailable
+                    : '${formatDecimal(voltage / 1000, digits: 2)} V',
+              ),
+              AppInfoRow(s.current, _milliamps(b.currentUa)),
+              AppInfoRow(
+                s.power,
+                power == null
+                    ? DeviceStrings.unavailable
+                    : '${formatDecimal(power)} W',
+              ),
+              AppInfoRow(
+                s.currentCapacity,
+                _milliampHours(b.currentCapacityMah),
+              ),
+              AppInfoRow(s.designCapacity, _milliampHours(b.designCapacityMah)),
+              AppInfoRow(s.technology, DeviceFormat.text(b.technology)),
+              AppInfoRow(
+                s.cycles,
+                b.cycleCount?.toString() ?? DeviceStrings.unavailable,
+              ),
+            ],
+          ),
+        ];
+      },
+    );
+  }
 }

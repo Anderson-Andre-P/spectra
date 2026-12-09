@@ -3,7 +3,7 @@ import 'package:spectra/core/widgets/app_area_chart_card.dart';
 import 'package:spectra/core/widgets/app_stat_card.dart';
 import 'package:spectra/core/widgets/app_tone.dart';
 import 'package:spectra/features/device/domain/entities/thermal_info.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/thermal_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -41,8 +41,8 @@ void main() {
     expect(find.byType(AppStatCard), findsNWidgets(4));
     expect(find.text('41 °C', findRichText: true), findsWidgets);
     expect(find.byType(AppAreaChartCard), findsOneWidget);
-    expect(find.text(DeviceStrings.thermalNone), findsOneWidget);
-    expect(find.text(DeviceStrings.inactive), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().thermalNone), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().inactive), findsOneWidget);
     expect(find.text('27'), findsOneWidget);
   });
 }

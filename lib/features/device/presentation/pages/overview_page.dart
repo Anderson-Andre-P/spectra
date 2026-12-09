@@ -19,36 +19,34 @@ class OverviewPage extends StatelessWidget {
   const OverviewPage({super.key});
 
   /// `Pixel 8 Pro · Android 15 · ligado há 3 d 14 h`.
-  static String subtitle(DeviceOverview o) {
+  static String subtitle(DeviceStrings s, DeviceOverview o) {
     final uptime = o.system?.uptime;
-    return DeviceStrings.homeSubtitle(
+    return s.homeSubtitle(
       o.device?.model ?? DeviceStrings.unavailable,
-      DeviceStrings.android(
-        o.system?.androidVersion ?? DeviceStrings.unavailable,
-      ),
+      s.android(o.system?.androidVersion ?? DeviceStrings.unavailable),
       uptime == null ? null : formatUptime(uptime),
     );
   }
 
   /// `Google · husky · Tensor G3 · 9 núcleos`.
-  static String heroDetails(DeviceOverview o) {
+  static String heroDetails(DeviceStrings s, DeviceOverview o) {
     final count = o.cpu?.coreCount ?? o.cpu?.cores.length;
     return [
       o.device?.manufacturerName,
       o.device?.codename,
       o.cpu?.chipset,
-      count == null ? null : DeviceStrings.cores(count),
+      count == null ? null : s.cores(count),
     ].whereType<String>().join(' · ');
   }
 
-  static List<String> heroChips(DeviceOverview o) {
+  static List<String> heroChips(DeviceStrings s, DeviceOverview o) {
     final android = o.system?.androidVersion;
     final api = o.system?.apiLevel;
     final ram = o.memory?.totalBytes;
     return [
-      ?(android == null ? null : DeviceStrings.android(android)),
-      ?(api == null ? null : DeviceStrings.api(api)),
-      ?(ram == null ? null : DeviceStrings.ram(formatMarketedBytes(ram))),
+      ?(android == null ? null : s.android(android)),
+      ?(api == null ? null : s.api(api)),
+      ?(ram == null ? null : s.ram(formatMarketedBytes(ram))),
     ];
   }
 
@@ -73,6 +71,7 @@ class OverviewPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
     final c = context.colors;
     return Scaffold(
       body: SafeArea(
@@ -106,34 +105,32 @@ class OverviewPage extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.xxs),
                 Text(
-                  subtitle(o),
+                  subtitle(s, o),
                   style: AppTypography.caption.copyWith(color: c.textMuted),
                 ),
                 SizedBox(height: AppSpacing.lg),
                 DeviceHeroCard(
                   name: o.device?.model ?? DeviceStrings.unavailable,
-                  details: heroDetails(o),
-                  chips: heroChips(o),
+                  details: heroDetails(s, o),
+                  chips: heroChips(s, o),
                 ),
                 SizedBox(height: AppSpacing.md),
                 StatRow(
                   children: [
                     _stat(
-                      label: DeviceStrings.cpu,
+                      label: s.cpu,
                       value: cpu,
                       unit: '%',
                       caption: o.cpu?.chipset,
                       progress: cpu == null ? null : cpu / 100,
                     ),
                     AppStatCard(
-                      label: DeviceStrings.ramLabel,
+                      label: s.ramLabel,
                       value: ram?.$1 ?? DeviceStrings.unavailable,
                       unit: ram?.$2,
                       caption: mem?.totalBytes == null
                           ? null
-                          : DeviceStrings.ofTotal(
-                              formatMarketedBytes(mem!.totalBytes!),
-                            ),
+                          : s.ofTotal(formatMarketedBytes(mem!.totalBytes!)),
                       progress: mem?.usedRatio,
                       tone: AppTone.success,
                     ),
@@ -143,20 +140,20 @@ class OverviewPage extends StatelessWidget {
                 StatRow(
                   children: [
                     _stat(
-                      label: DeviceStrings.battery,
+                      label: s.battery,
                       value: battery,
                       unit: '%',
                       caption: o.battery == null
                           ? null
-                          : BatteryPage.statusLabel(o.battery!.status),
+                          : BatteryPage.statusLabel(s, o.battery!.status),
                       progress: battery == null ? null : battery / 100,
                       tone: AppTone.success,
                     ),
                     _stat(
-                      label: DeviceStrings.temperature,
+                      label: s.temperature,
                       value: temp,
                       unit: '°C',
-                      caption: DeviceStrings.cpu,
+                      caption: s.cpu,
                       progress: temp == null ? null : (temp / 80).clamp(0, 1),
                       tone: temp == null
                           ? AppTone.neutral
@@ -168,18 +165,18 @@ class OverviewPage extends StatelessWidget {
                 StatRow(
                   children: [
                     AppStatCard(
-                      label: DeviceStrings.storage,
+                      label: s.storage,
                       value: used?.$1 ?? DeviceStrings.unavailable,
                       unit: used?.$2,
                       caption: storage?.totalBytes == null
                           ? null
-                          : DeviceStrings.ofTotal(
+                          : s.ofTotal(
                               formatMarketedBytes(storage!.totalBytes!),
                             ),
                       progress: storage?.usedRatio,
                     ),
                     _stat(
-                      label: DeviceStrings.gpu,
+                      label: s.gpu,
                       value: gpu,
                       unit: '%',
                       caption: o.gpu?.renderer,

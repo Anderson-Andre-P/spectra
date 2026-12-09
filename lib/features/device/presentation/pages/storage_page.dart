@@ -20,59 +20,56 @@ class StoragePage extends StatelessWidget {
       bytes == null ? null : splitBytes(bytes);
 
   @override
-  Widget build(BuildContext context) => DetailPage<StorageInfo>(
-    title: DeviceStrings.storage,
-    onBack: onBack,
-    builder: (context, s, history) {
-      final used = _quantity(s.usedBytes);
-      final free = _quantity(s.freeBytes);
-      final total = s.totalBytes;
-      final ratio = s.usedRatio;
-      return [
-        StatRow(
-          children: [
-            AppStatCard(
-              label: DeviceStrings.used,
-              value: used?.$1 ?? DeviceStrings.unavailable,
-              unit: used?.$2,
-              caption: total == null
-                  ? null
-                  : DeviceStrings.ofTotal(formatMarketedBytes(total)),
-              progress: ratio,
-            ),
-            AppStatCard(
-              label: DeviceStrings.free,
-              value: free?.$1 ?? DeviceStrings.unavailable,
-              unit: free?.$2,
-              caption: ratio == null
-                  ? null
-                  : DeviceStrings.percentAvailable(
-                      DeviceFormat.percent((1 - ratio) * 100),
-                    ),
-              progress: ratio == null ? null : 1 - ratio,
-              tone: AppTone.success,
-            ),
-          ],
-        ),
-        AppInfoRows(
-          rows: [
-            AppInfoRow(DeviceStrings.type, DeviceFormat.text(s.type)),
-            AppInfoRow(
-              DeviceStrings.fileSystem,
-              DeviceFormat.text(s.fileSystem),
-            ),
-            AppInfoRow(
-              DeviceStrings.encryption,
-              DeviceFormat.text(s.encryption),
-            ),
-            AppInfoRow(DeviceStrings.sdCard, switch (s.hasSdCard) {
-              true => DeviceStrings.yes,
-              false => DeviceStrings.notAvailable,
-              null => DeviceStrings.unavailable,
-            }),
-          ],
-        ),
-      ];
-    },
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<StorageInfo>(
+      title: s.storage,
+      onBack: onBack,
+      builder: (context, info, history) {
+        final used = _quantity(info.usedBytes);
+        final free = _quantity(info.freeBytes);
+        final total = info.totalBytes;
+        final ratio = info.usedRatio;
+        return [
+          StatRow(
+            children: [
+              AppStatCard(
+                label: s.used,
+                value: used?.$1 ?? DeviceStrings.unavailable,
+                unit: used?.$2,
+                caption: total == null
+                    ? null
+                    : s.ofTotal(formatMarketedBytes(total)),
+                progress: ratio,
+              ),
+              AppStatCard(
+                label: s.free,
+                value: free?.$1 ?? DeviceStrings.unavailable,
+                unit: free?.$2,
+                caption: ratio == null
+                    ? null
+                    : s.percentAvailable(
+                        DeviceFormat.percent((1 - ratio) * 100),
+                      ),
+                progress: ratio == null ? null : 1 - ratio,
+                tone: AppTone.success,
+              ),
+            ],
+          ),
+          AppInfoRows(
+            rows: [
+              AppInfoRow(s.type, DeviceFormat.text(info.type)),
+              AppInfoRow(s.fileSystem, DeviceFormat.text(info.fileSystem)),
+              AppInfoRow(s.encryption, DeviceFormat.text(info.encryption)),
+              AppInfoRow(s.sdCard, switch (info.hasSdCard) {
+                true => s.yes,
+                false => s.notAvailable,
+                null => DeviceStrings.unavailable,
+              }),
+            ],
+          ),
+        ];
+      },
+    );
+  }
 }

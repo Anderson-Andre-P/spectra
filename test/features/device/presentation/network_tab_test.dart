@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/features/device/domain/entities/network_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/network_tab.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -9,9 +10,18 @@ import '../../../helpers/pump_section.dart';
 
 void main() {
   test('words the signal and the wifi standard', () {
-    expect(NetworkTab.signalLabel(3), DeviceStrings.signalExcellent);
-    expect(NetworkTab.signalLabel(0), DeviceStrings.signalPoor);
-    expect(NetworkTab.signalLabel(null), DeviceStrings.unavailable);
+    expect(
+      NetworkTab.signalLabel(const DeviceStringsPt(), 3),
+      const DeviceStringsPt().signalExcellent,
+    );
+    expect(
+      NetworkTab.signalLabel(const DeviceStringsPt(), 0),
+      const DeviceStringsPt().signalPoor,
+    );
+    expect(
+      NetworkTab.signalLabel(const DeviceStringsPt(), null),
+      DeviceStrings.unavailable,
+    );
     expect(NetworkTab.standardLabel('wifi7'), 'Wi-Fi 7 (802.11be)');
     expect(NetworkTab.standardLabel('x'), DeviceStrings.unavailable);
   });
@@ -54,6 +64,6 @@ void main() {
       const Scaffold(body: NetworkTab()),
       dark: dark,
     );
-    expect(find.text(DeviceStrings.notConnected), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().notConnected), findsOneWidget);
   });
 }

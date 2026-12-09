@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:spectra/features/device/domain/entities/camera_info.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/camera_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -14,12 +14,16 @@ void main() {
   test('summarises a lens', () {
     expect(
       CameraPage.lensSummary(
+        const DeviceStringsPt(),
         const CameraLens(id: '0', megapixels: 50, aperture: 1.68, hasOis: true),
       ),
       '50 MP · f/1,68 · OIS',
     );
     expect(
-      CameraPage.lensSummary(const CameraLens(id: '1', megapixels: 5.2)),
+      CameraPage.lensSummary(
+        const DeviceStringsPt(),
+        const CameraLens(id: '1', megapixels: 5.2),
+      ),
       '5,2 MP',
     );
   });
@@ -50,11 +54,11 @@ void main() {
       CameraPage(onBack: () {}),
       dark: dark,
     );
-    expect(find.text(DeviceStrings.main), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().main), findsOneWidget);
     expect(find.text('50 MP · f/1,68 · OIS'), findsOneWidget);
-    expect(find.text(DeviceStrings.back(2)), findsOneWidget);
-    expect(find.text(DeviceStrings.front), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().back(2)), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().front), findsOneWidget);
     expect(find.text('8K a 30 fps'), findsOneWidget);
-    expect(find.text(DeviceStrings.level3), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().level3), findsOneWidget);
   });
 }

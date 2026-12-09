@@ -40,42 +40,45 @@ class CpuPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => DetailPage<CpuInfo>(
-    title: DeviceStrings.cpu,
-    onBack: onBack,
-    builder: (context, cpu, history) => [
-      AppInfoRows(
-        rows: [
-          AppInfoRow(DeviceStrings.chipset, DeviceFormat.text(cpu.chipset)),
-          AppInfoRow(DeviceStrings.architecture, switch (cpu.is64Bit) {
-            true => DeviceStrings.bit64,
-            false => DeviceStrings.bit32,
-            null => DeviceStrings.unavailable,
-          }),
-          AppInfoRow(DeviceStrings.coresLabel, coreLayout(cpu)),
-          AppInfoRow(DeviceStrings.governor, DeviceFormat.text(cpu.governor)),
-          AppInfoRow(DeviceStrings.frequency, frequencyRange(cpu)),
-          AppInfoRow(DeviceStrings.abis, DeviceFormat.list(cpu.abis)),
-        ],
-      ),
-      AppAreaChartCard(
-        title: DeviceStrings.cpuUsageChart,
-        valueLabel: DeviceFormat.percent(cpu.usage),
-        values: history,
-        minY: 0,
-        maxY: 100,
-      ),
-      if (cpu.cores.isNotEmpty)
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: AppListTile(
-            leading: const AppIconBox(icon: Icons.show_chart),
-            title: DeviceStrings.perCoreFrequency,
-            subtitle: DeviceStrings.seeAllCores(cpu.cores.length),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: onOpenCores,
-          ),
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<CpuInfo>(
+      title: s.cpu,
+      onBack: onBack,
+      builder: (context, cpu, history) => [
+        AppInfoRows(
+          rows: [
+            AppInfoRow(s.chipset, DeviceFormat.text(cpu.chipset)),
+            AppInfoRow(s.architecture, switch (cpu.is64Bit) {
+              true => s.bit64,
+              false => s.bit32,
+              null => DeviceStrings.unavailable,
+            }),
+            AppInfoRow(s.coresLabel, coreLayout(cpu)),
+            AppInfoRow(s.governor, DeviceFormat.text(cpu.governor)),
+            AppInfoRow(s.frequency, frequencyRange(cpu)),
+            AppInfoRow(s.abis, DeviceFormat.list(cpu.abis)),
+          ],
         ),
-    ],
-  );
+        AppAreaChartCard(
+          title: s.cpuUsageChart,
+          valueLabel: DeviceFormat.percent(cpu.usage),
+          values: history,
+          minY: 0,
+          maxY: 100,
+        ),
+        if (cpu.cores.isNotEmpty)
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: AppListTile(
+              leading: const AppIconBox(icon: Icons.show_chart),
+              title: s.perCoreFrequency,
+              subtitle: s.seeAllCores(cpu.cores.length),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onOpenCores,
+            ),
+          ),
+      ],
+    );
+  }
 }

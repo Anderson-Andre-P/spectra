@@ -1,269 +1,274 @@
-/// User-facing copy of the device feature (pt-BR).
-abstract final class DeviceStrings {
+import 'package:flutter/widgets.dart';
+
+import '../../../core/l10n/app_language.dart';
+import 'device_strings_pt.dart';
+
+/// User-facing copy of the device feature, one implementation per language.
+/// Non-words (the dash and the app name) stay constants.
+abstract class DeviceStrings {
+  const DeviceStrings();
+
+  static DeviceStrings of(BuildContext context) =>
+      switch (AppLanguage.of(context)) {
+        AppLanguage.ptBr => const DeviceStringsPt(),
+        AppLanguage.enUs => const DeviceStringsPt(),
+        AppLanguage.es => const DeviceStringsPt(),
+      };
+
   // Shared
   static const unavailable = '—';
-  static const yes = 'Sim';
-  static const no = 'Não';
-  static const supported = 'Compatível';
-  static const notSupported = 'Não compatível';
-  static const enabled = 'Ativado';
-  static const disabled = 'Desativado';
-  static const retry = 'Tentar de novo';
-  static const errorTitle = 'Não foi possível ler';
-  static const noReading = 'Sem leitura';
+  String get yes;
+  String get no;
+  String get supported;
+  String get notSupported;
+  String get enabled;
+  String get disabled;
+  String get retry;
+  String get errorTitle;
+  String get noReading;
 
   // Home
   static const appName = 'Spectra';
-  static const yourDevice = 'Seu aparelho';
-  static String ram(String size) => '$size de RAM';
-  static String api(int level) => 'API $level';
-  static String android(String version) => 'Android $version';
-  static String cores(int n) => n == 1 ? '1 núcleo' : '$n núcleos';
-  static String homeSubtitle(String model, String android, String? uptime) =>
-      uptime == null
-      ? '$model · $android'
-      : '$model · $android · ligado há $uptime';
-  static const cpu = 'CPU';
-  static const gpu = 'GPU';
-  static const ramLabel = 'RAM';
-  static const battery = 'Bateria';
-  static const temperature = 'Temperatura';
-  static const storage = 'Armazenamento';
-  static String ofTotal(String total) => 'de $total';
+  String get yourDevice;
+  String ram(String size);
+  String api(int level);
+  String android(String version);
+  String cores(int n);
+  String homeSubtitle(String model, String android, String? uptime);
+  String get cpu;
+  String get gpu;
+  String get ramLabel;
+  String get battery;
+  String get temperature;
+  String get storage;
+  String ofTotal(String total);
 
   // Hardware list
-  static const hardwareTitle = 'Hardware';
-  static const memory = 'Memória';
-  static const display = 'Tela';
-  static const camera = 'Câmera';
-  static const thermal = 'Térmico';
+  String get hardwareTitle;
+  String get memory;
+  String get display;
+  String get camera;
+  String get thermal;
 
   // Detail titles
-  static const cpuCores = 'Núcleos da CPU';
-  static const sensors = 'Sensores';
-  static const systemTitle = 'Sistema';
+  String get cpuCores;
+  String get sensors;
+  String get systemTitle;
 
   // CPU
-  static const chipset = 'Chipset';
-  static const architecture = 'Arquitetura';
-  static const coresLabel = 'Núcleos';
-  static const governor = 'Governor';
-  static const frequency = 'Frequência';
-  static const abis = 'ABIs';
-  static const cpuUsageChart = 'Uso da CPU · 60 s';
-  static const perCoreFrequency = 'Frequência por núcleo';
-  static String seeAllCores(int n) => 'Ver os $n núcleos ao vivo';
-  static const bit64 = '64 bits';
-  static const bit32 = '32 bits';
-  static String coreName(int index, String? model) =>
-      model == null ? 'Núcleo $index' : 'Núcleo $index · $model';
-  static const coreOffline = 'Desligado';
+  String get chipset;
+  String get architecture;
+  String get coresLabel;
+  String get governor;
+  String get frequency;
+  String get abis;
+  String get cpuUsageChart;
+  String get perCoreFrequency;
+  String seeAllCores(int n);
+  String get bit64;
+  String get bit32;
+  String coreName(int index, String? model);
+  String get coreOffline;
 
   // GPU
-  static const usage = 'Uso';
-  static const renderer = 'Renderizador';
-  static const vendor = 'Fabricante';
-  static const openGl = 'OpenGL ES';
-  static const vulkan = 'Vulkan';
-  static const glExtensions = 'Extensões GL';
-  static const gpuUsageChart = 'Uso da GPU · 60 s';
-  static String maxFrequency(String value) => 'máx. $value';
+  String get usage;
+  String get renderer;
+  String get vendor;
+  String get openGl;
+  String get vulkan;
+  String get glExtensions;
+  String get gpuUsageChart;
+  String maxFrequency(String value);
 
   // Memory
-  static const swap = 'Swap';
-  static const totalRam = 'RAM total';
-  static const inUse = 'Em uso';
-  static const cached = 'Em cache';
-  static const available = 'Disponível';
-  static const perAppLimit = 'Limite por app';
-  static const type = 'Tipo';
-  static const speed = 'Velocidade';
-  static const jvmHeap = 'Heap da JVM';
+  String get swap;
+  String get totalRam;
+  String get inUse;
+  String get cached;
+  String get available;
+  String get perAppLimit;
+  String get type;
+  String get speed;
+  String get jvmHeap;
 
   // Storage
-  static const used = 'Usado';
-  static const free = 'Livre';
-  static String percentAvailable(String percent) => '$percent disponível';
-  static const fileSystem = 'Sistema de arquivos';
-  static const encryption = 'Criptografia';
-  static const sdCard = 'Cartão SD';
-  static const notAvailable = 'Indisponível';
+  String get used;
+  String get free;
+  String percentAvailable(String percent);
+  String get fileSystem;
+  String get encryption;
+  String get sdCard;
+  String get notAvailable;
 
   // Battery
-  static const level = 'Nível';
-  static const health = 'Saúde';
-  static const voltage = 'Tensão';
-  static const current = 'Corrente';
-  static const power = 'Potência';
-  static const currentCapacity = 'Capacidade atual';
-  static const designCapacity = 'Capacidade de projeto';
-  static const technology = 'Tecnologia';
-  static const cycles = 'Ciclos';
-  static const charging = 'Carregando';
-  static const discharging = 'Descarregando';
-  static const full = 'Cheia';
-  static const notCharging = 'Sem carregar';
-  static const unknown = 'Desconhecido';
-  static String healthValue(String state, String? percent) =>
-      percent == null ? state : '$state · $percent';
-  static const healthGood = 'Boa';
-  static const healthOverheat = 'Superaquecida';
-  static const healthDead = 'Inutilizada';
-  static const healthOverVoltage = 'Sobretensão';
-  static const healthFailure = 'Falha';
-  static const healthCold = 'Fria';
+  String get level;
+  String get health;
+  String get voltage;
+  String get current;
+  String get power;
+  String get currentCapacity;
+  String get designCapacity;
+  String get technology;
+  String get cycles;
+  String get charging;
+  String get discharging;
+  String get full;
+  String get notCharging;
+  String get unknown;
+  String healthValue(String state, String? percent);
+  String get healthGood;
+  String get healthOverheat;
+  String get healthDead;
+  String get healthOverVoltage;
+  String get healthFailure;
+  String get healthCold;
 
   // Display
-  static const resolution = 'Resolução';
-  static const density = 'Densidade';
-  static const refreshRate = 'Taxa de atualização';
-  static const hdr = 'HDR';
-  static const size = 'Tamanho';
-  static const aspectRatio = 'Proporção';
-  static const colorGamut = 'Gama de cores';
-  static const wideGamut = 'Ampla (Display P3)';
-  static const standardGamut = 'Padrão (sRGB)';
-  static const brightness = 'Brilho';
-  static const screenTimeout = 'Tempo de tela';
-  static const noHdr = 'Sem HDR';
-  static String inches(String v) => '$v polegadas';
+  String get resolution;
+  String get density;
+  String get refreshRate;
+  String get hdr;
+  String get size;
+  String get aspectRatio;
+  String get colorGamut;
+  String get wideGamut;
+  String get standardGamut;
+  String get brightness;
+  String get screenTimeout;
+  String get noHdr;
+  String inches(String v);
 
   // Camera
-  static const main = 'Principal';
-  static const front = 'Frontal';
-  static String back(int n) => 'Traseira $n';
-  static const maxVideo = 'Vídeo máximo';
-  static const raw = 'RAW';
-  static const flash = 'Flash';
-  static const camera2Api = 'API Camera2';
-  static const ois = 'OIS';
-  static const levelLegacy = 'Legado';
-  static const levelLimited = 'Limitado';
-  static const levelFull = 'Completo';
-  static const level3 = 'Nível 3';
-  static const levelExternal = 'Externo';
+  String get main;
+  String get front;
+  String back(int n);
+  String get maxVideo;
+  String get raw;
+  String get flash;
+  String get camera2Api;
+  String get ois;
+  String get levelLegacy;
+  String get levelLimited;
+  String get levelFull;
+  String get level3;
+  String get levelExternal;
 
   // Thermal
-  static const surface = 'Superfície';
-  static String zone(String name) => 'Zona $name';
-  static const cpuTemperatureChart = 'Temperatura da CPU · 10 min';
-  static const thermalStatus = 'Estado térmico';
-  static const throttling = 'Limitação (throttling)';
-  static const monitoredZones = 'Zonas monitoradas';
-  static const active = 'Ativa';
-  static const inactive = 'Inativa';
-  static const thermalNone = 'Normal';
-  static const thermalLight = 'Leve';
-  static const thermalModerate = 'Moderado';
-  static const thermalSevere = 'Severo';
-  static const thermalCritical = 'Crítico';
-  static const thermalEmergency = 'Emergência';
-  static const thermalShutdown = 'Desligamento';
+  String get surface;
+  String zone(String name);
+  String get cpuTemperatureChart;
+  String get thermalStatus;
+  String get throttling;
+  String get monitoredZones;
+  String get active;
+  String get inactive;
+  String get thermalNone;
+  String get thermalLight;
+  String get thermalModerate;
+  String get thermalSevere;
+  String get thermalCritical;
+  String get thermalEmergency;
+  String get thermalShutdown;
 
   // Sensors
-  static const accelerometer = 'Acelerômetro';
-  static const gyroscope = 'Giroscópio';
-  static const magnetometer = 'Magnetômetro';
-  static const light = 'Luz';
-  static const proximity = 'Proximidade';
-  static const barometer = 'Barômetro';
-  static const ambientTemperature = 'Temperatura ambiente';
-  static const gravity = 'Gravidade';
-  static const steps = 'Passos';
-  static const totalSensors = 'Total de sensores';
+  String get accelerometer;
+  String get gyroscope;
+  String get magnetometer;
+  String get light;
+  String get proximity;
+  String get barometer;
+  String get ambientTemperature;
+  String get gravity;
+  String get steps;
+  String get totalSensors;
 
   // System tabs
-  static const tabSystemInfo = 'Sistema';
-  static const tabDevice = 'Aparelho';
-  static const tabNetwork = 'Rede';
-  static const tabWireless = 'Sem fio';
-  static const tabApps = 'Apps';
-  static const tabTests = 'Testes';
+  String get tabSystemInfo;
+  String get tabDevice;
+  String get tabNetwork;
+  String get tabWireless;
+  String get tabApps;
+  String get tabTests;
 
   // System
-  static const androidLabel = 'Android';
-  static const apiLevel = 'Nível da API';
-  static const securityPatch = 'Patch de segurança';
-  static const kernel = 'Kernel';
-  static const build = 'Build';
-  static const bootloader = 'Bootloader';
-  static const root = 'Root';
-  static const selinux = 'SELinux';
-  static const playServices = 'Google Play Services';
-  static const webView = 'WebView';
-  static const uptime = 'Tempo ligado';
-  static const locked = 'Bloqueado';
-  static const unlocked = 'Desbloqueado';
-  static const detected = 'Detectado';
-  static const notDetected = 'Não detectado';
-  static const enforcing = 'Obrigatório';
-  static const permissive = 'Permissivo';
+  String get androidLabel;
+  String get apiLevel;
+  String get securityPatch;
+  String get kernel;
+  String get build;
+  String get bootloader;
+  String get root;
+  String get selinux;
+  String get playServices;
+  String get webView;
+  String get uptime;
+  String get locked;
+  String get unlocked;
+  String get detected;
+  String get notDetected;
+  String get enforcing;
+  String get permissive;
 
   // Device
-  static const model = 'Modelo';
-  static const manufacturer = 'Fabricante';
-  static const codename = 'Codinome';
-  static const board = 'Placa';
-  static const hardware = 'Hardware';
-  static const brand = 'Marca';
-  static const buildType = 'Tipo de build';
-  static const androidId = 'Android ID';
-  static const language = 'Idioma';
-  static const timeZone = 'Fuso horário';
+  String get model;
+  String get manufacturer;
+  String get codename;
+  String get board;
+  String get hardware;
+  String get brand;
+  String get buildType;
+  String get androidId;
+  String get language;
+  String get timeZone;
 
   // Network
-  static const wifi = 'Wi-Fi';
-  static const cellular = 'Rede móvel';
-  static const network = 'Rede';
-  static const signal = 'Sinal';
-  static const linkSpeed = 'Velocidade do link';
-  static const standard = 'Padrão';
-  static const localIp = 'IP local';
-  static const dns = 'DNS';
-  static const carrier = 'Operadora';
-  static const notConnected = 'Sem conexão';
-  static const signalExcellent = 'Excelente';
-  static const signalGood = 'Bom';
-  static const signalFair = 'Razoável';
-  static const signalPoor = 'Fraco';
-  static String channelOf(String freq, int channel) => '$freq · canal $channel';
+  String get wifi;
+  String get cellular;
+  String get network;
+  String get signal;
+  String get linkSpeed;
+  String get standard;
+  String get localIp;
+  String get dns;
+  String get carrier;
+  String get notConnected;
+  String get signalExcellent;
+  String get signalGood;
+  String get signalFair;
+  String get signalPoor;
+  String channelOf(String freq, int channel);
 
   // Wireless
-  static const bluetooth = 'Bluetooth';
-  static const nfc = 'NFC';
-  static const uwb = 'UWB';
-  static const gnss = 'GNSS';
-  static const usb = 'USB';
-  static const sim = 'SIM';
-  static const wifiDirect = 'Wi-Fi Direct';
-  static const infrared = 'Infravermelho';
-  static const usbHost = 'Host';
-  static const usbAccessory = 'Acessório';
-  static String simSlots(int n, bool esim) =>
-      esim ? '$n chip + eSIM' : (n == 1 ? '1 chip' : '$n chips');
+  String get bluetooth;
+  String get nfc;
+  String get uwb;
+  String get gnss;
+  String get usb;
+  String get sim;
+  String get wifiDirect;
+  String get infrared;
+  String get usbHost;
+  String get usbAccessory;
+  String simSlots(int n, bool esim);
 
   // Apps
-  static const appsEmptyTitle = 'Nenhum app';
-  static const appsEmptyMessage = 'Não encontramos apps instalados.';
-  static String appSubtitle(String? version, int? target, String? size) => [
-    ?(version == null ? null : 'v$version'),
-    ?(target == null ? null : 'API alvo $target'),
-    ?size,
-  ].join(' · ');
+  String get appsEmptyTitle;
+  String get appsEmptyMessage;
+  String appSubtitle(String? version, int? target, String? size);
 
   // Tests
-  static const testDisplay = 'Tela';
-  static const testMultitouch = 'Multitoque';
-  static const testFlashlight = 'Lanterna';
-  static const testLoudspeaker = 'Alto-falante';
-  static const testMicrophone = 'Microfone';
-  static const testProximity = 'Proximidade';
-  static const testLightSensor = 'Sensor de luz';
-  static const testVibration = 'Vibração';
-  static const testFingerprint = 'Impressão digital';
-  static const testVolumeButtons = 'Botões de volume';
-  static const passed = 'Presente';
-  static const missing = 'Ausente';
-  static const notTested = 'Não testado';
-  static String points(int n) => '$n pontos';
+  String get testDisplay;
+  String get testMultitouch;
+  String get testFlashlight;
+  String get testLoudspeaker;
+  String get testMicrophone;
+  String get testProximity;
+  String get testLightSensor;
+  String get testVibration;
+  String get testFingerprint;
+  String get testVolumeButtons;
+  String get passed;
+  String get missing;
+  String get notTested;
+  String points(int n);
 }

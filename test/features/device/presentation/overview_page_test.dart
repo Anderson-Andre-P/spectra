@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/domain/entities/battery_info.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/domain/entities/device_info.dart';
@@ -32,14 +33,14 @@ const _overview = DeviceOverview(
 void main() {
   test('writes the subtitle, the hero line and the chips', () {
     expect(
-      OverviewPage.subtitle(_overview),
+      OverviewPage.subtitle(const DeviceStringsPt(), _overview),
       'Pixel 8 Pro · Android 15 · ligado há 3 d 12 h',
     );
     expect(
-      OverviewPage.heroDetails(_overview),
+      OverviewPage.heroDetails(const DeviceStringsPt(), _overview),
       'Google · husky · Tensor G3 · 9 núcleos',
     );
-    expect(OverviewPage.heroChips(_overview), [
+    expect(OverviewPage.heroChips(const DeviceStringsPt(), _overview), [
       'Android 15',
       'API 35',
       '12 GB de RAM',
@@ -48,9 +49,12 @@ void main() {
 
   test('copes with a phone that reports nothing', () {
     const empty = DeviceOverview();
-    expect(OverviewPage.heroDetails(empty), isEmpty);
-    expect(OverviewPage.heroChips(empty), isEmpty);
-    expect(OverviewPage.subtitle(empty), contains(DeviceStrings.unavailable));
+    expect(OverviewPage.heroDetails(const DeviceStringsPt(), empty), isEmpty);
+    expect(OverviewPage.heroChips(const DeviceStringsPt(), empty), isEmpty);
+    expect(
+      OverviewPage.subtitle(const DeviceStringsPt(), empty),
+      contains(DeviceStrings.unavailable),
+    );
   });
 
   testBothThemes('home shows the phone and its six vital signs', (

@@ -23,6 +23,7 @@ class DeviceHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
     final c = context.colors;
     return MergeSemantics(
       child: Container(
@@ -36,7 +37,7 @@ class DeviceHeroCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              DeviceStrings.yourDevice.toUpperCase(),
+              s.yourDevice.toUpperCase(),
               style: AppTypography.overline.copyWith(color: c.onPrimary),
             ),
             SizedBox(height: AppSpacing.xs),

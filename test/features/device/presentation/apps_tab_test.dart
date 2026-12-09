@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/features/device/domain/entities/installed_app.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/apps_tab.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -40,6 +40,6 @@ void main() {
       const Scaffold(body: AppsTab()),
       dark: dark,
     );
-    expect(find.text(DeviceStrings.appsEmptyTitle), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().appsEmptyTitle), findsOneWidget);
   });
 }

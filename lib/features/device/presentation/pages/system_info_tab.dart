@@ -12,61 +12,63 @@ import 'package:material_ui/material_ui.dart';
 class SystemInfoTab extends StatelessWidget {
   const SystemInfoTab({super.key});
 
-  static String bootloader(String? v) => switch (v) {
-    'locked' => DeviceStrings.locked,
-    'unlocked' => DeviceStrings.unlocked,
+  static String bootloader(DeviceStrings s, String? v) => switch (v) {
+    'locked' => s.locked,
+    'unlocked' => s.unlocked,
     _ => DeviceStrings.unavailable,
   };
 
-  static String selinux(String? v) => switch (v) {
-    'enforcing' => DeviceStrings.enforcing,
-    'permissive' => DeviceStrings.permissive,
+  static String selinux(DeviceStrings s, String? v) => switch (v) {
+    'enforcing' => s.enforcing,
+    'permissive' => s.permissive,
     _ => DeviceStrings.unavailable,
   };
 
   @override
-  Widget build(BuildContext context) => SectionView<SystemInfo>(
-    builder: (context, s, _) {
-      final uptime = s.uptime;
-      return TabList([
-        AppInfoRows(
-          rows: [
-            AppInfoRow(
-              DeviceStrings.androidLabel,
-              DeviceFormat.text(s.androidVersion),
-            ),
-            AppInfoRow(
-              DeviceStrings.apiLevel,
-              s.apiLevel?.toString() ?? DeviceStrings.unavailable,
-            ),
-            AppInfoRow(
-              DeviceStrings.securityPatch,
-              DeviceFormat.text(s.securityPatch),
-            ),
-            AppInfoRow(DeviceStrings.kernel, DeviceFormat.text(s.kernel)),
-            AppInfoRow(DeviceStrings.build, DeviceFormat.text(s.buildId)),
-            AppInfoRow(DeviceStrings.bootloader, bootloader(s.bootloader)),
-            AppInfoRow(DeviceStrings.root, switch (s.isRooted) {
-              true => DeviceStrings.detected,
-              false => DeviceStrings.notDetected,
-              null => DeviceStrings.unavailable,
-            }),
-            AppInfoRow(DeviceStrings.selinux, selinux(s.selinux)),
-            AppInfoRow(
-              DeviceStrings.playServices,
-              DeviceFormat.text(s.playServicesVersion),
-            ),
-            AppInfoRow(
-              DeviceStrings.webView,
-              DeviceFormat.text(s.webViewVersion),
-            ),
-            AppInfoRow(
-              DeviceStrings.uptime,
-              uptime == null ? DeviceStrings.unavailable : formatUptime(uptime),
-            ),
-          ],
-        ),
-      ]);
-    },
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return SectionView<SystemInfo>(
+      builder: (context, info, _) {
+        final uptime = info.uptime;
+        return TabList([
+          AppInfoRows(
+            rows: [
+              AppInfoRow(
+                s.androidLabel,
+                DeviceFormat.text(info.androidVersion),
+              ),
+              AppInfoRow(
+                s.apiLevel,
+                info.apiLevel?.toString() ?? DeviceStrings.unavailable,
+              ),
+              AppInfoRow(
+                s.securityPatch,
+                DeviceFormat.text(info.securityPatch),
+              ),
+              AppInfoRow(s.kernel, DeviceFormat.text(info.kernel)),
+              AppInfoRow(s.build, DeviceFormat.text(info.buildId)),
+              AppInfoRow(s.bootloader, bootloader(s, info.bootloader)),
+              AppInfoRow(s.root, switch (info.isRooted) {
+                true => s.detected,
+                false => s.notDetected,
+                null => DeviceStrings.unavailable,
+              }),
+              AppInfoRow(s.selinux, selinux(s, info.selinux)),
+              AppInfoRow(
+                s.playServices,
+                DeviceFormat.text(info.playServicesVersion),
+              ),
+              AppInfoRow(s.webView, DeviceFormat.text(info.webViewVersion)),
+              AppInfoRow(
+                s.uptime,
+                uptime == null
+                    ? DeviceStrings.unavailable
+                    : formatUptime(uptime),
+              ),
+            ],
+          ),
+        ]);
+      },
+    );
+  }
 }

@@ -16,33 +16,36 @@ class AppsTab extends StatelessWidget {
   const AppsTab({super.key});
 
   @override
-  Widget build(BuildContext context) => SectionView<List<InstalledApp>>(
-    builder: (context, apps, _) {
-      if (apps.isEmpty) {
-        return const AppEmptyView(
-          icon: Icons.apps,
-          title: DeviceStrings.appsEmptyTitle,
-          message: DeviceStrings.appsEmptyMessage,
-        );
-      }
-      return TabList([
-        for (final app in apps)
-          AppCard(
-            key: ValueKey(app.packageName),
-            padding: EdgeInsets.zero,
-            child: AppListTile(
-              leading: _AppIcon(app),
-              title: app.name,
-              subtitle: DeviceStrings.appSubtitle(
-                app.versionName,
-                app.targetSdk,
-                app.sizeBytes == null ? null : formatBytes(app.sizeBytes!),
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return SectionView<List<InstalledApp>>(
+      builder: (context, apps, _) {
+        if (apps.isEmpty) {
+          return AppEmptyView(
+            icon: Icons.apps,
+            title: s.appsEmptyTitle,
+            message: s.appsEmptyMessage,
+          );
+        }
+        return TabList([
+          for (final app in apps)
+            AppCard(
+              key: ValueKey(app.packageName),
+              padding: EdgeInsets.zero,
+              child: AppListTile(
+                leading: _AppIcon(app),
+                title: app.name,
+                subtitle: s.appSubtitle(
+                  app.versionName,
+                  app.targetSdk,
+                  app.sizeBytes == null ? null : formatBytes(app.sizeBytes!),
+                ),
               ),
             ),
-          ),
-      ]);
-    },
-  );
+        ]);
+      },
+    );
+  }
 }
 
 class _AppIcon extends StatelessWidget {

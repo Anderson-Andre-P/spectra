@@ -8,15 +8,15 @@ abstract final class DeviceFormat {
   static String text(String? v) =>
       v == null || v.isEmpty ? DeviceStrings.unavailable : v;
 
-  static String yesNo(bool? v) => switch (v) {
-    true => DeviceStrings.yes,
-    false => DeviceStrings.no,
+  static String yesNo(DeviceStrings s, bool? v) => switch (v) {
+    true => s.yes,
+    false => s.no,
     null => DeviceStrings.unavailable,
   };
 
-  static String supported(bool? v) => switch (v) {
-    true => DeviceStrings.supported,
-    false => DeviceStrings.notSupported,
+  static String supported(DeviceStrings s, bool? v) => switch (v) {
+    true => s.supported,
+    false => s.notSupported,
     null => DeviceStrings.unavailable,
   };
 

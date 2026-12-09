@@ -14,22 +14,25 @@ class CpuCoresPage extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) => DetailPage<CpuInfo>(
-    title: DeviceStrings.cpuCores,
-    onBack: onBack,
-    builder: (context, cpu, history) => [
-      AppMeterList(
-        meters: [
-          for (final core in cpu.cores)
-            AppMeter(
-              label: DeviceStrings.coreName(core.index, armCoreName(core.part)),
-              reading: core.online == false
-                  ? DeviceStrings.coreOffline
-                  : DeviceFormat.frequencyKhz(core.curKhz),
-              progress: core.load ?? 0,
-            ),
-        ],
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<CpuInfo>(
+      title: s.cpuCores,
+      onBack: onBack,
+      builder: (context, cpu, history) => [
+        AppMeterList(
+          meters: [
+            for (final core in cpu.cores)
+              AppMeter(
+                label: s.coreName(core.index, armCoreName(core.part)),
+                reading: core.online == false
+                    ? s.coreOffline
+                    : DeviceFormat.frequencyKhz(core.curKhz),
+                progress: core.load ?? 0,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

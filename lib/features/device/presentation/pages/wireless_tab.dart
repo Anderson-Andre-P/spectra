@@ -11,55 +11,53 @@ import 'package:material_ui/material_ui.dart';
 class WirelessTab extends StatelessWidget {
   const WirelessTab({super.key});
 
-  static String radio(bool? supported, bool? enabled) => switch (supported) {
-    true => enabled == true ? DeviceStrings.enabled : DeviceStrings.supported,
-    false => DeviceStrings.notSupported,
-    null => DeviceStrings.unavailable,
-  };
+  static String radio(DeviceStrings s, bool? supported, bool? enabled) =>
+      switch (supported) {
+        true => enabled == true ? s.enabled : s.supported,
+        false => s.notSupported,
+        null => DeviceStrings.unavailable,
+      };
 
   @override
-  Widget build(BuildContext context) => SectionView<WirelessInfo>(
-    builder: (context, w, _) {
-      final usb = [
-        if (w.usbHost ?? false) DeviceStrings.usbHost,
-        if (w.usbAccessory ?? false) DeviceStrings.usbAccessory,
-      ];
-      final slots = w.simSlots;
-      return TabList([
-        AppInfoRows(
-          rows: [
-            AppInfoRow(
-              DeviceStrings.bluetooth,
-              w.bluetoothVersion != null && (w.bluetoothSupported ?? false)
-                  ? '${w.bluetoothVersion} · ${radio(w.bluetoothSupported, w.bluetoothEnabled)}'
-                  : radio(w.bluetoothSupported, w.bluetoothEnabled),
-            ),
-            AppInfoRow(DeviceStrings.nfc, radio(w.nfcSupported, w.nfcEnabled)),
-            AppInfoRow(DeviceStrings.uwb, DeviceFormat.supported(w.uwb)),
-            AppInfoRow(DeviceStrings.gnss, DeviceFormat.list(w.gnss)),
-            AppInfoRow(
-              DeviceStrings.usb,
-              w.usbHost == null && w.usbAccessory == null
-                  ? DeviceStrings.unavailable
-                  : (usb.isEmpty ? DeviceStrings.notSupported : usb.join(', ')),
-            ),
-            AppInfoRow(
-              DeviceStrings.sim,
-              slots == null
-                  ? DeviceStrings.unavailable
-                  : DeviceStrings.simSlots(slots, w.hasEsim ?? false),
-            ),
-            AppInfoRow(
-              DeviceStrings.wifiDirect,
-              DeviceFormat.supported(w.wifiDirect),
-            ),
-            AppInfoRow(
-              DeviceStrings.infrared,
-              DeviceFormat.supported(w.infrared),
-            ),
-          ],
-        ),
-      ]);
-    },
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return SectionView<WirelessInfo>(
+      builder: (context, w, _) {
+        final usb = [
+          if (w.usbHost ?? false) s.usbHost,
+          if (w.usbAccessory ?? false) s.usbAccessory,
+        ];
+        final slots = w.simSlots;
+        return TabList([
+          AppInfoRows(
+            rows: [
+              AppInfoRow(
+                s.bluetooth,
+                w.bluetoothVersion != null && (w.bluetoothSupported ?? false)
+                    ? '${w.bluetoothVersion} · ${radio(s, w.bluetoothSupported, w.bluetoothEnabled)}'
+                    : radio(s, w.bluetoothSupported, w.bluetoothEnabled),
+              ),
+              AppInfoRow(s.nfc, radio(s, w.nfcSupported, w.nfcEnabled)),
+              AppInfoRow(s.uwb, DeviceFormat.supported(s, w.uwb)),
+              AppInfoRow(s.gnss, DeviceFormat.list(w.gnss)),
+              AppInfoRow(
+                s.usb,
+                w.usbHost == null && w.usbAccessory == null
+                    ? DeviceStrings.unavailable
+                    : (usb.isEmpty ? s.notSupported : usb.join(', ')),
+              ),
+              AppInfoRow(
+                s.sim,
+                slots == null
+                    ? DeviceStrings.unavailable
+                    : s.simSlots(slots, w.hasEsim ?? false),
+              ),
+              AppInfoRow(s.wifiDirect, DeviceFormat.supported(s, w.wifiDirect)),
+              AppInfoRow(s.infrared, DeviceFormat.supported(s, w.infrared)),
+            ],
+          ),
+        ]);
+      },
+    );
+  }
 }

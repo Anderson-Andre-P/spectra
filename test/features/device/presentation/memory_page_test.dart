@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device/domain/entities/memory_info.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/memory_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -46,7 +46,10 @@ void main() {
       MemoryPage(onBack: () {}),
       dark: dark,
     );
-    expect(find.text(DeviceStrings.swap.toUpperCase()), findsOneWidget);
+    expect(
+      find.text(const DeviceStringsPt().swap.toUpperCase()),
+      findsOneWidget,
+    );
     expect(find.textContaining('de 0'), findsNothing);
   });
 }

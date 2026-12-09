@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/widgets/device_hero_card.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -19,7 +19,10 @@ void main() {
       ),
       dark: dark,
     );
-    expect(find.text(DeviceStrings.yourDevice.toUpperCase()), findsOneWidget);
+    expect(
+      find.text(const DeviceStringsPt().yourDevice.toUpperCase()),
+      findsOneWidget,
+    );
     expect(find.text('Pixel 8 Pro'), findsOneWidget);
     expect(find.text('Google · husky · Tensor G3'), findsOneWidget);
     expect(find.text('Android 15'), findsOneWidget);

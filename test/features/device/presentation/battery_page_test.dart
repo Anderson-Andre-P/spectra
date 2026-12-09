@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device/domain/entities/battery_info.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/battery_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -8,11 +8,26 @@ import '../../../helpers/pump_section.dart';
 
 void main() {
   test('words the charging state and the health', () {
-    expect(BatteryPage.statusLabel('charging'), DeviceStrings.charging);
-    expect(BatteryPage.statusLabel('not_charging'), DeviceStrings.notCharging);
-    expect(BatteryPage.statusLabel('x'), DeviceStrings.unknown);
-    expect(BatteryPage.healthLabel('good'), DeviceStrings.healthGood);
-    expect(BatteryPage.healthLabel(null), DeviceStrings.unknown);
+    expect(
+      BatteryPage.statusLabel(const DeviceStringsPt(), 'charging'),
+      const DeviceStringsPt().charging,
+    );
+    expect(
+      BatteryPage.statusLabel(const DeviceStringsPt(), 'not_charging'),
+      const DeviceStringsPt().notCharging,
+    );
+    expect(
+      BatteryPage.statusLabel(const DeviceStringsPt(), 'x'),
+      const DeviceStringsPt().unknown,
+    );
+    expect(
+      BatteryPage.healthLabel(const DeviceStringsPt(), 'good'),
+      const DeviceStringsPt().healthGood,
+    );
+    expect(
+      BatteryPage.healthLabel(const DeviceStringsPt(), null),
+      const DeviceStringsPt().unknown,
+    );
   });
 
   testBothThemes('battery shows level, temperature and electrical rows', (
@@ -37,7 +52,7 @@ void main() {
       dark: dark,
     );
     expect(find.text('82 %', findRichText: true), findsOneWidget);
-    expect(find.text(DeviceStrings.discharging), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().discharging), findsOneWidget);
     expect(find.text('31,4 °C', findRichText: true), findsOneWidget);
     expect(find.text('Boa · 94%'), findsOneWidget);
     expect(find.text('4,12 V'), findsOneWidget);

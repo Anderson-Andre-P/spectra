@@ -10,39 +10,42 @@ import 'package:material_ui/material_ui.dart';
 class TestsTab extends StatelessWidget {
   const TestsTab({super.key});
 
-  static String check(bool? v) => switch (v) {
-    true => DeviceStrings.passed,
-    false => DeviceStrings.missing,
-    null => DeviceStrings.notTested,
+  static String check(DeviceStrings s, bool? v) => switch (v) {
+    true => s.passed,
+    false => s.missing,
+    null => s.notTested,
   };
 
   @override
-  Widget build(BuildContext context) => SectionView<CapabilityTests>(
-    builder: (context, t, _) {
-      final points = t.multitouchPoints;
-      return TabList([
-        AppInfoRows(
-          rows: [
-            AppInfoRow(DeviceStrings.testDisplay, check(t.display)),
-            AppInfoRow(
-              DeviceStrings.testMultitouch,
-              points == null
-                  ? DeviceStrings.notTested
-                  : points <= 0
-                  ? DeviceStrings.missing
-                  : '${DeviceStrings.points(points)} · ${DeviceStrings.passed}',
-            ),
-            AppInfoRow(DeviceStrings.testFlashlight, check(t.flashlight)),
-            AppInfoRow(DeviceStrings.testLoudspeaker, check(t.loudspeaker)),
-            AppInfoRow(DeviceStrings.testMicrophone, check(t.microphone)),
-            AppInfoRow(DeviceStrings.testProximity, check(t.proximity)),
-            AppInfoRow(DeviceStrings.testLightSensor, check(t.lightSensor)),
-            AppInfoRow(DeviceStrings.testVibration, check(t.vibration)),
-            AppInfoRow(DeviceStrings.testFingerprint, check(t.fingerprint)),
-            AppInfoRow(DeviceStrings.testVolumeButtons, check(t.volumeButtons)),
-          ],
-        ),
-      ]);
-    },
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return SectionView<CapabilityTests>(
+      builder: (context, t, _) {
+        final points = t.multitouchPoints;
+        return TabList([
+          AppInfoRows(
+            rows: [
+              AppInfoRow(s.testDisplay, check(s, t.display)),
+              AppInfoRow(
+                s.testMultitouch,
+                points == null
+                    ? s.notTested
+                    : points <= 0
+                    ? s.missing
+                    : '${s.points(points)} · ${s.passed}',
+              ),
+              AppInfoRow(s.testFlashlight, check(s, t.flashlight)),
+              AppInfoRow(s.testLoudspeaker, check(s, t.loudspeaker)),
+              AppInfoRow(s.testMicrophone, check(s, t.microphone)),
+              AppInfoRow(s.testProximity, check(s, t.proximity)),
+              AppInfoRow(s.testLightSensor, check(s, t.lightSensor)),
+              AppInfoRow(s.testVibration, check(s, t.vibration)),
+              AppInfoRow(s.testFingerprint, check(s, t.fingerprint)),
+              AppInfoRow(s.testVolumeButtons, check(s, t.volumeButtons)),
+            ],
+          ),
+        ]);
+      },
+    );
+  }
 }

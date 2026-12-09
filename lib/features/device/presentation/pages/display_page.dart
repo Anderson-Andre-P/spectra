@@ -34,60 +34,60 @@ class DisplayPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => DetailPage<DisplayInfo>(
-    title: DeviceStrings.display,
-    onBack: onBack,
-    builder: (context, d, history) {
-      final (w, h) = (d.widthPx, d.heightPx);
-      final diagonal = d.diagonalInches;
-      return [
-        AppInfoRows(
-          rows: [
-            AppInfoRow(
-              DeviceStrings.resolution,
-              w == null || h == null ? DeviceStrings.unavailable : '$w × $h',
-            ),
-            AppInfoRow(
-              DeviceStrings.density,
-              d.densityDpi == null
-                  ? DeviceStrings.unavailable
-                  : '${d.densityDpi} dpi · ${d.densityBucket}',
-            ),
-            AppInfoRow(DeviceStrings.refreshRate, refreshLabel(d)),
-            AppInfoRow(
-              DeviceStrings.hdr,
-              d.hdrTypes.isEmpty
-                  ? DeviceStrings.noHdr
-                  : d.hdrTypes.map(hdrLabel).join(' · '),
-            ),
-            AppInfoRow(
-              DeviceStrings.size,
-              diagonal == null
-                  ? DeviceStrings.unavailable
-                  : DeviceStrings.inches(formatDecimal(diagonal)),
-            ),
-            AppInfoRow(
-              DeviceStrings.aspectRatio,
-              DeviceFormat.text(d.aspectRatio),
-            ),
-            AppInfoRow(DeviceStrings.colorGamut, switch (d.isWideColorGamut) {
-              true => DeviceStrings.wideGamut,
-              false => DeviceStrings.standardGamut,
-              null => DeviceStrings.unavailable,
-            }),
-            AppInfoRow(
-              DeviceStrings.brightness,
-              DeviceFormat.percent(d.brightnessPercent),
-            ),
-            AppInfoRow(
-              DeviceStrings.screenTimeout,
-              d.screenTimeoutMs == null
-                  ? DeviceStrings.unavailable
-                  : '${formatDecimal(d.screenTimeoutMs! / 1000, digits: 0)} s',
-            ),
-          ],
-        ),
-      ];
-    },
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<DisplayInfo>(
+      title: s.display,
+      onBack: onBack,
+      builder: (context, d, history) {
+        final (w, h) = (d.widthPx, d.heightPx);
+        final diagonal = d.diagonalInches;
+        return [
+          AppInfoRows(
+            rows: [
+              AppInfoRow(
+                s.resolution,
+                w == null || h == null ? DeviceStrings.unavailable : '$w × $h',
+              ),
+              AppInfoRow(
+                s.density,
+                d.densityDpi == null
+                    ? DeviceStrings.unavailable
+                    : '${d.densityDpi} dpi · ${d.densityBucket}',
+              ),
+              AppInfoRow(s.refreshRate, refreshLabel(d)),
+              AppInfoRow(
+                s.hdr,
+                d.hdrTypes.isEmpty
+                    ? s.noHdr
+                    : d.hdrTypes.map(hdrLabel).join(' · '),
+              ),
+              AppInfoRow(
+                s.size,
+                diagonal == null
+                    ? DeviceStrings.unavailable
+                    : s.inches(formatDecimal(diagonal)),
+              ),
+              AppInfoRow(s.aspectRatio, DeviceFormat.text(d.aspectRatio)),
+              AppInfoRow(s.colorGamut, switch (d.isWideColorGamut) {
+                true => s.wideGamut,
+                false => s.standardGamut,
+                null => DeviceStrings.unavailable,
+              }),
+              AppInfoRow(
+                s.brightness,
+                DeviceFormat.percent(d.brightnessPercent),
+              ),
+              AppInfoRow(
+                s.screenTimeout,
+                d.screenTimeoutMs == null
+                    ? DeviceStrings.unavailable
+                    : '${formatDecimal(d.screenTimeoutMs! / 1000, digits: 0)} s',
+              ),
+            ],
+          ),
+        ];
+      },
+    );
+  }
 }

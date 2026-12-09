@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/domain/entities/device_overview.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -20,14 +20,14 @@ void main() {
       HardwarePage(onOpen: (p) => opened = p),
       dark: dark,
     );
-    expect(find.text(DeviceStrings.hardwareTitle), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().hardwareTitle), findsOneWidget);
     expect(find.text('Tensor G3 · 9 núcleos'), findsOneWidget);
     for (final part in HardwarePart.values) {
       await tester.scrollUntilVisible(find.byKey(ValueKey(part)), 100);
-      expect(find.text(part.title), findsOneWidget);
+      expect(find.text(part.title(const DeviceStringsPt())), findsOneWidget);
     }
 
-    await tester.tap(find.text(DeviceStrings.thermal));
+    await tester.tap(find.text(const DeviceStringsPt().thermal));
     expect(opened, HardwarePart.thermal);
   });
 }

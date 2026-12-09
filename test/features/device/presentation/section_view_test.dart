@@ -7,7 +7,7 @@ import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/core/widgets/app_state_views.dart';
 import 'package:spectra/core/widgets/app_visibility_listener.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/widgets/section_view.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -47,8 +47,8 @@ void main() {
       dark: dark,
     );
     await tester.pump();
-    expect(find.text(DeviceStrings.errorTitle), findsOneWidget);
-    expect(find.text(DeviceStrings.retry), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().errorTitle), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().retry), findsOneWidget);
   });
 
   testBothThemes('watches visibility only when it may pause the bloc', (

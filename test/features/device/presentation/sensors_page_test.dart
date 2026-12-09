@@ -13,6 +13,7 @@ import 'package:spectra/features/device/domain/entities/sensors_info.dart';
 import 'package:spectra/features/device/domain/repositories/device_repository.dart';
 import 'package:spectra/features/device/domain/usecases/watch_sensors.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -52,15 +53,16 @@ void main() {
 
   test('lists only the sensors the phone has, then the total', () {
     final rows = SensorsPage.rows(
+      const DeviceStringsPt(),
       const SensorsInfo(total: 58, available: ['light', 'gyroscope']),
       const SensorReadings({
         'light': [320],
       }),
     );
     expect(rows.map((r) => r.label), [
-      DeviceStrings.gyroscope,
-      DeviceStrings.light,
-      DeviceStrings.totalSensors,
+      const DeviceStringsPt().gyroscope,
+      const DeviceStringsPt().light,
+      const DeviceStringsPt().totalSensors,
     ]);
     expect(rows[0].value, DeviceStrings.unavailable);
     expect(rows[1].value, '320 lx');
@@ -120,6 +122,6 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text(DeviceStrings.retry), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().retry), findsOneWidget);
   });
 }

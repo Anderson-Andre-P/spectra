@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/features/device/application/tab_bloc.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/system_page.dart';
 
 void main() {
@@ -27,13 +27,16 @@ void main() {
           ),
         );
         // The title and the first tab share the word "Sistema", as designed.
-        expect(find.text(DeviceStrings.systemTitle), findsNWidgets(2));
+        expect(
+          find.text(const DeviceStringsPt().systemTitle),
+          findsNWidgets(2),
+        );
         for (final tab in SystemTab.values.skip(1)) {
-          expect(find.text(tab.label), findsOneWidget);
+          expect(find.text(tab.label(const DeviceStringsPt())), findsOneWidget);
         }
         expect(find.text('tab system'), findsOneWidget);
 
-        await tester.tap(find.text(DeviceStrings.tabNetwork));
+        await tester.tap(find.text(const DeviceStringsPt().tabNetwork));
         await tester.pump();
         expect(find.text('tab network'), findsOneWidget);
         expect(find.text('tab system'), findsNothing);

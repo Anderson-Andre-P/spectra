@@ -21,6 +21,7 @@ class SectionView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
     final body = BlocBuilder<SectionBloc<T>, SectionState<T>>(
       builder: (context, state) {
         final data = state.data;
@@ -31,12 +32,12 @@ class SectionView<T> extends StatelessWidget {
             state.history,
           ),
           SectionStatus.failure => AppErrorView(
-            title: DeviceStrings.errorTitle,
+            title: s.errorTitle,
             message: switch (state.failure) {
               final f? => CommonStrings.of(context).failure(f),
-              null => DeviceStrings.noReading,
+              null => s.noReading,
             },
-            retryLabel: DeviceStrings.retry,
+            retryLabel: s.retry,
             onRetry: () =>
                 context.read<SectionBloc<T>>().add(const SectionStarted()),
           ),

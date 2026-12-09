@@ -13,11 +13,11 @@ import 'package:material_ui/material_ui.dart';
 class NetworkTab extends StatelessWidget {
   const NetworkTab({super.key});
 
-  static String signalLabel(int? level) => switch (level) {
-    3 => DeviceStrings.signalExcellent,
-    2 => DeviceStrings.signalGood,
-    1 => DeviceStrings.signalFair,
-    0 => DeviceStrings.signalPoor,
+  static String signalLabel(DeviceStrings s, int? level) => switch (level) {
+    3 => s.signalExcellent,
+    2 => s.signalGood,
+    1 => s.signalFair,
+    0 => s.signalPoor,
     _ => DeviceStrings.unavailable,
   };
 
@@ -35,65 +35,63 @@ class NetworkTab extends StatelessWidget {
       v == null ? DeviceStrings.unavailable : '$v dBm';
 
   @override
-  Widget build(BuildContext context) => SectionView<NetworkInfo>(
-    builder: (context, n, _) {
-      final wifi = n.wifi;
-      final cell = n.cellular;
-      final freq = wifi?.frequencyMhz;
-      final channel = wifi?.channel;
-      return TabList([
-        const SectionOverline(DeviceStrings.wifi),
-        if (wifi == null)
-          const AppInfoRows(
-            rows: [AppInfoRow(DeviceStrings.wifi, DeviceStrings.notConnected)],
-          )
-        else
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return SectionView<NetworkInfo>(
+      builder: (context, n, _) {
+        final wifi = n.wifi;
+        final cell = n.cellular;
+        final freq = wifi?.frequencyMhz;
+        final channel = wifi?.channel;
+        return TabList([
+          SectionOverline(s.wifi),
+          if (wifi == null)
+            AppInfoRows(rows: [AppInfoRow(s.wifi, s.notConnected)])
+          else
+            AppInfoRows(
+              rows: [
+                AppInfoRow(s.network, DeviceFormat.text(wifi.ssid)),
+                AppInfoRow(
+                  s.signal,
+                  wifi.rssiDbm == null
+                      ? DeviceStrings.unavailable
+                      : '${_dbm(wifi.rssiDbm)} · ${signalLabel(s, wifi.signalLevel)}',
+                ),
+                AppInfoRow(
+                  s.linkSpeed,
+                  wifi.linkSpeedMbps == null
+                      ? DeviceStrings.unavailable
+                      : '${wifi.linkSpeedMbps} Mbps',
+                ),
+                AppInfoRow(
+                  s.frequency,
+                  freq == null
+                      ? DeviceStrings.unavailable
+                      : channel == null
+                      ? '${formatDecimal(freq / 1000, digits: 0)} GHz'
+                      : s.channelOf(
+                          '${formatDecimal(freq / 1000, digits: 0)} GHz',
+                          channel,
+                        ),
+                ),
+                AppInfoRow(s.standard, standardLabel(wifi.standard)),
+                AppInfoRow(s.localIp, DeviceFormat.text(wifi.localIp)),
+                AppInfoRow(s.dns, DeviceFormat.text(wifi.dns)),
+              ],
+            ),
+          SectionOverline(s.cellular),
           AppInfoRows(
             rows: [
-              AppInfoRow(DeviceStrings.network, DeviceFormat.text(wifi.ssid)),
+              AppInfoRow(s.carrier, DeviceFormat.text(cell?.carrier)),
               AppInfoRow(
-                DeviceStrings.signal,
-                wifi.rssiDbm == null
-                    ? DeviceStrings.unavailable
-                    : '${_dbm(wifi.rssiDbm)} · ${signalLabel(wifi.signalLevel)}',
+                s.technology,
+                DeviceFormat.text(cell?.technology?.toUpperCase()),
               ),
-              AppInfoRow(
-                DeviceStrings.linkSpeed,
-                wifi.linkSpeedMbps == null
-                    ? DeviceStrings.unavailable
-                    : '${wifi.linkSpeedMbps} Mbps',
-              ),
-              AppInfoRow(
-                DeviceStrings.frequency,
-                freq == null
-                    ? DeviceStrings.unavailable
-                    : channel == null
-                    ? '${formatDecimal(freq / 1000, digits: 0)} GHz'
-                    : DeviceStrings.channelOf(
-                        '${formatDecimal(freq / 1000, digits: 0)} GHz',
-                        channel,
-                      ),
-              ),
-              AppInfoRow(DeviceStrings.standard, standardLabel(wifi.standard)),
-              AppInfoRow(
-                DeviceStrings.localIp,
-                DeviceFormat.text(wifi.localIp),
-              ),
-              AppInfoRow(DeviceStrings.dns, DeviceFormat.text(wifi.dns)),
+              AppInfoRow(s.signal, _dbm(cell?.signalDbm)),
             ],
           ),
-        const SectionOverline(DeviceStrings.cellular),
-        AppInfoRows(
-          rows: [
-            AppInfoRow(DeviceStrings.carrier, DeviceFormat.text(cell?.carrier)),
-            AppInfoRow(
-              DeviceStrings.technology,
-              DeviceFormat.text(cell?.technology?.toUpperCase()),
-            ),
-            AppInfoRow(DeviceStrings.signal, _dbm(cell?.signalDbm)),
-          ],
-        ),
-      ]);
-    },
-  );
+        ]);
+      },
+    );
+  }
 }

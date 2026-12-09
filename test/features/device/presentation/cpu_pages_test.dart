@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/widgets/app_area_chart_card.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_cores_page.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 
@@ -51,7 +52,7 @@ void main() {
     expect(find.text('400 MHz – 2,91 GHz'), findsOneWidget);
     expect(find.byType(AppAreaChartCard), findsOneWidget);
 
-    await tester.tap(find.text(DeviceStrings.perCoreFrequency));
+    await tester.tap(find.text(const DeviceStringsPt().perCoreFrequency));
     expect(cores, 1);
   });
 

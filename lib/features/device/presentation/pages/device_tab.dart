@@ -12,26 +12,26 @@ class DeviceTab extends StatelessWidget {
   const DeviceTab({super.key});
 
   @override
-  Widget build(BuildContext context) => SectionView<DeviceInfo>(
-    builder: (context, d, _) => TabList([
-      AppInfoRows(
-        rows: [
-          AppInfoRow(DeviceStrings.model, DeviceFormat.text(d.model)),
-          AppInfoRow(
-            DeviceStrings.manufacturer,
-            DeviceFormat.text(d.manufacturerName),
-          ),
-          AppInfoRow(DeviceStrings.codename, DeviceFormat.text(d.codename)),
-          AppInfoRow(DeviceStrings.board, DeviceFormat.text(d.board)),
-          AppInfoRow(DeviceStrings.hardware, DeviceFormat.text(d.hardware)),
-          AppInfoRow(DeviceStrings.brand, DeviceFormat.text(d.brand)),
-          AppInfoRow(DeviceStrings.buildType, DeviceFormat.text(d.buildType)),
-          AppInfoRow(DeviceStrings.abis, DeviceFormat.list(d.abis)),
-          AppInfoRow(DeviceStrings.androidId, DeviceFormat.text(d.androidId)),
-          AppInfoRow(DeviceStrings.language, DeviceFormat.text(d.language)),
-          AppInfoRow(DeviceStrings.timeZone, DeviceFormat.text(d.timeZone)),
-        ],
-      ),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return SectionView<DeviceInfo>(
+      builder: (context, d, _) => TabList([
+        AppInfoRows(
+          rows: [
+            AppInfoRow(s.model, DeviceFormat.text(d.model)),
+            AppInfoRow(s.manufacturer, DeviceFormat.text(d.manufacturerName)),
+            AppInfoRow(s.codename, DeviceFormat.text(d.codename)),
+            AppInfoRow(s.board, DeviceFormat.text(d.board)),
+            AppInfoRow(s.hardware, DeviceFormat.text(d.hardware)),
+            AppInfoRow(s.brand, DeviceFormat.text(d.brand)),
+            AppInfoRow(s.buildType, DeviceFormat.text(d.buildType)),
+            AppInfoRow(s.abis, DeviceFormat.list(d.abis)),
+            AppInfoRow(s.androidId, DeviceFormat.text(d.androidId)),
+            AppInfoRow(s.language, DeviceFormat.text(d.language)),
+            AppInfoRow(s.timeZone, DeviceFormat.text(d.timeZone)),
+          ],
+        ),
+      ]),
+    );
+  }
 }

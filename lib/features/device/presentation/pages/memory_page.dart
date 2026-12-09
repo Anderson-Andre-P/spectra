@@ -20,73 +20,67 @@ class MemoryPage extends StatelessWidget {
       bytes == null ? null : splitBytes(bytes);
 
   @override
-  Widget build(BuildContext context) => DetailPage<MemoryInfo>(
-    title: DeviceStrings.memory,
-    onBack: onBack,
-    builder: (context, mem, history) {
-      final ram = _quantity(mem.usedBytes);
-      final swap = _quantity(mem.swapUsedBytes);
-      final total = mem.totalBytes;
-      final swapTotal = mem.swapTotalBytes;
-      return [
-        StatRow(
-          children: [
-            AppStatCard(
-              label: DeviceStrings.ramLabel,
-              value: ram?.$1 ?? DeviceStrings.unavailable,
-              unit: ram?.$2,
-              caption: total == null
-                  ? null
-                  : DeviceStrings.ofTotal(formatMarketedBytes(total)),
-              progress: mem.usedRatio,
-              tone: AppTone.success,
-            ),
-            AppStatCard(
-              label: DeviceStrings.swap,
-              value: swap?.$1 ?? DeviceStrings.unavailable,
-              unit: swap?.$2,
-              caption: swapTotal == null || swapTotal <= 0
-                  ? null
-                  : DeviceStrings.ofTotal(formatBytes(swapTotal)),
-              progress: mem.swapUsedRatio,
-            ),
-          ],
-        ),
-        AppInfoRows(
-          rows: [
-            AppInfoRow(
-              DeviceStrings.totalRam,
-              total == null
-                  ? DeviceStrings.unavailable
-                  : formatMarketedBytes(total),
-            ),
-            AppInfoRow(DeviceStrings.inUse, DeviceFormat.bytes(mem.usedBytes)),
-            AppInfoRow(
-              DeviceStrings.cached,
-              DeviceFormat.bytes(mem.cachedBytes),
-            ),
-            AppInfoRow(
-              DeviceStrings.available,
-              DeviceFormat.bytes(mem.availableBytes),
-            ),
-            AppInfoRow(
-              DeviceStrings.perAppLimit,
-              DeviceFormat.megabytes(mem.perAppLimitMb),
-            ),
-            AppInfoRow(DeviceStrings.type, DeviceFormat.text(mem.type)),
-            AppInfoRow(
-              DeviceStrings.speed,
-              mem.speedMhz == null
-                  ? DeviceStrings.unavailable
-                  : '${mem.speedMhz} MHz',
-            ),
-            AppInfoRow(
-              DeviceStrings.jvmHeap,
-              DeviceFormat.megabytes(mem.largeHeapMb),
-            ),
-          ],
-        ),
-      ];
-    },
-  );
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<MemoryInfo>(
+      title: s.memory,
+      onBack: onBack,
+      builder: (context, mem, history) {
+        final ram = _quantity(mem.usedBytes);
+        final swap = _quantity(mem.swapUsedBytes);
+        final total = mem.totalBytes;
+        final swapTotal = mem.swapTotalBytes;
+        return [
+          StatRow(
+            children: [
+              AppStatCard(
+                label: s.ramLabel,
+                value: ram?.$1 ?? DeviceStrings.unavailable,
+                unit: ram?.$2,
+                caption: total == null
+                    ? null
+                    : s.ofTotal(formatMarketedBytes(total)),
+                progress: mem.usedRatio,
+                tone: AppTone.success,
+              ),
+              AppStatCard(
+                label: s.swap,
+                value: swap?.$1 ?? DeviceStrings.unavailable,
+                unit: swap?.$2,
+                caption: swapTotal == null || swapTotal <= 0
+                    ? null
+                    : s.ofTotal(formatBytes(swapTotal)),
+                progress: mem.swapUsedRatio,
+              ),
+            ],
+          ),
+          AppInfoRows(
+            rows: [
+              AppInfoRow(
+                s.totalRam,
+                total == null
+                    ? DeviceStrings.unavailable
+                    : formatMarketedBytes(total),
+              ),
+              AppInfoRow(s.inUse, DeviceFormat.bytes(mem.usedBytes)),
+              AppInfoRow(s.cached, DeviceFormat.bytes(mem.cachedBytes)),
+              AppInfoRow(s.available, DeviceFormat.bytes(mem.availableBytes)),
+              AppInfoRow(
+                s.perAppLimit,
+                DeviceFormat.megabytes(mem.perAppLimitMb),
+              ),
+              AppInfoRow(s.type, DeviceFormat.text(mem.type)),
+              AppInfoRow(
+                s.speed,
+                mem.speedMhz == null
+                    ? DeviceStrings.unavailable
+                    : '${mem.speedMhz} MHz',
+              ),
+              AppInfoRow(s.jvmHeap, DeviceFormat.megabytes(mem.largeHeapMb)),
+            ],
+          ),
+        ];
+      },
+    );
+  }
 }

@@ -16,16 +16,23 @@ import 'wireless_tab.dart';
 
 /// The tabs of the system screen, in order.
 enum SystemTab {
-  system(DeviceStrings.tabSystemInfo),
-  device(DeviceStrings.tabDevice),
-  network(DeviceStrings.tabNetwork),
-  wireless(DeviceStrings.tabWireless),
-  apps(DeviceStrings.tabApps),
-  tests(DeviceStrings.tabTests);
+  system(),
+  device(),
+  network(),
+  wireless(),
+  apps(),
+  tests();
 
-  const SystemTab(this.label);
+  const SystemTab();
 
-  final String label;
+  String label(DeviceStrings s) => switch (this) {
+    system => s.tabSystemInfo,
+    device => s.tabDevice,
+    network => s.tabNetwork,
+    wireless => s.tabWireless,
+    apps => s.tabApps,
+    tests => s.tabTests,
+  };
 
   Widget get content => switch (this) {
     system => const SystemInfoTab(),
@@ -48,53 +55,57 @@ class SystemPage extends StatelessWidget {
   final Widget Function(SystemTab tab, Widget child) provide;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.md,
-            ),
-            child: Text(
-              DeviceStrings.systemTitle,
-              style: AppTypography.heading.copyWith(
-                color: context.colors.textPrimary,
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.lg,
+                AppSpacing.xl,
+                AppSpacing.md,
+              ),
+              child: Text(
+                s.systemTitle,
+                style: AppTypography.heading.copyWith(
+                  color: context.colors.textPrimary,
+                ),
               ),
             ),
-          ),
-          BlocBuilder<TabBloc, int>(
-            builder: (context, selected) => Expanded(
-              child: Column(
-                children: [
-                  AppTabs(
-                    tabs: [
-                      for (final t in SystemTab.values) AppTab(label: t.label),
-                    ],
-                    selected: selected,
-                    onChanged: (i) =>
-                        context.read<TabBloc>().add(TabSelected(i)),
-                  ),
-                  Expanded(
-                    child: KeyedSubtree(
-                      key: ValueKey(SystemTab.values[selected]),
-                      child: provide(
-                        SystemTab.values[selected],
-                        SystemTab.values[selected].content,
+            BlocBuilder<TabBloc, int>(
+              builder: (context, selected) => Expanded(
+                child: Column(
+                  children: [
+                    AppTabs(
+                      tabs: [
+                        for (final t in SystemTab.values)
+                          AppTab(label: t.label(s)),
+                      ],
+                      selected: selected,
+                      onChanged: (i) =>
+                          context.read<TabBloc>().add(TabSelected(i)),
+                    ),
+                    Expanded(
+                      child: KeyedSubtree(
+                        key: ValueKey(SystemTab.values[selected]),
+                        child: provide(
+                          SystemTab.values[selected],
+                          SystemTab.values[selected].content,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

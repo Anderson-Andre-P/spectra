@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/domain/entities/battery_info.dart';
 import 'package:spectra/features/device/domain/entities/camera_info.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
@@ -57,25 +58,49 @@ void main() {
   );
 
   test('summarises every part on one line', () {
-    expect(HardwareSummaries.cpu(overview), 'Tensor G3 · 9 núcleos · 2,91 GHz');
-    expect(HardwareSummaries.gpu(overview), 'Mali-G715 · Vulkan 1.3.0');
-    expect(HardwareSummaries.memory(overview), '12 GB · 5,2 GB em uso');
-    expect(HardwareSummaries.storage(overview), '256 GB · 140 GB usado');
-    expect(HardwareSummaries.battery(overview), '82% · 5.050 mAh · saúde 94%');
-    expect(HardwareSummaries.display(overview), '6,7" · 120 Hz · 1344 × 2992');
-    expect(HardwareSummaries.camera(overview), '50 MP · f/1,68 · 8K');
-    expect(HardwareSummaries.thermal(overview), 'CPU 41 °C · Normal');
+    expect(
+      HardwareSummaries.cpu(const DeviceStringsPt(), overview),
+      'Tensor G3 · 9 núcleos · 2,91 GHz',
+    );
+    expect(
+      HardwareSummaries.gpu(const DeviceStringsPt(), overview),
+      'Mali-G715 · Vulkan 1.3.0',
+    );
+    expect(
+      HardwareSummaries.memory(const DeviceStringsPt(), overview),
+      '12 GB · 5,2 GB em uso',
+    );
+    expect(
+      HardwareSummaries.storage(const DeviceStringsPt(), overview),
+      '256 GB · 140 GB usado',
+    );
+    expect(
+      HardwareSummaries.battery(const DeviceStringsPt(), overview),
+      '82% · 5.050 mAh · saúde 94%',
+    );
+    expect(
+      HardwareSummaries.display(const DeviceStringsPt(), overview),
+      '6,7" · 120 Hz · 1344 × 2992',
+    );
+    expect(
+      HardwareSummaries.camera(const DeviceStringsPt(), overview),
+      '50 MP · f/1,68 · 8K',
+    );
+    expect(
+      HardwareSummaries.thermal(const DeviceStringsPt(), overview),
+      'CPU 41 °C · Normal',
+    );
   });
 
   test('a part the phone does not report has no summary', () {
     const empty = DeviceOverview();
-    expect(HardwareSummaries.cpu(empty), isNull);
-    expect(HardwareSummaries.gpu(empty), isNull);
-    expect(HardwareSummaries.memory(empty), isNull);
-    expect(HardwareSummaries.storage(empty), isNull);
-    expect(HardwareSummaries.battery(empty), isNull);
-    expect(HardwareSummaries.display(empty), isNull);
-    expect(HardwareSummaries.camera(empty), isNull);
-    expect(HardwareSummaries.thermal(empty), isNull);
+    expect(HardwareSummaries.cpu(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.gpu(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.memory(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.storage(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.battery(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.display(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.camera(const DeviceStringsPt(), empty), isNull);
+    expect(HardwareSummaries.thermal(const DeviceStringsPt(), empty), isNull);
   });
 }

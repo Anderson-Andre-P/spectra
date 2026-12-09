@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device/domain/entities/storage_info.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/storage_page.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -28,6 +28,6 @@ void main() {
     expect(find.text('114 GB', findRichText: true), findsOneWidget);
     expect(find.text('48% disponível'), findsOneWidget);
     expect(find.text('f2fs'), findsOneWidget);
-    expect(find.text(DeviceStrings.notAvailable), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().notAvailable), findsOneWidget);
   });
 }

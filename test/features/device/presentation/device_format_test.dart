@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:spectra/features/device/presentation/device_format.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 
 void main() {
   setUp(() => Intl.defaultLocale = 'pt_BR');
@@ -27,8 +28,8 @@ void main() {
       DeviceFormat.megabytes(null),
       DeviceFormat.text(null),
       DeviceFormat.text(''),
-      DeviceFormat.yesNo(null),
-      DeviceFormat.supported(null),
+      DeviceFormat.yesNo(const DeviceStringsPt(), null),
+      DeviceFormat.supported(const DeviceStringsPt(), null),
       DeviceFormat.list([]),
     ]) {
       expect(v, DeviceStrings.unavailable);
@@ -36,9 +37,21 @@ void main() {
   });
 
   test('yes/no and supported', () {
-    expect(DeviceFormat.yesNo(true), DeviceStrings.yes);
-    expect(DeviceFormat.yesNo(false), DeviceStrings.no);
-    expect(DeviceFormat.supported(true), DeviceStrings.supported);
-    expect(DeviceFormat.supported(false), DeviceStrings.notSupported);
+    expect(
+      DeviceFormat.yesNo(const DeviceStringsPt(), true),
+      const DeviceStringsPt().yes,
+    );
+    expect(
+      DeviceFormat.yesNo(const DeviceStringsPt(), false),
+      const DeviceStringsPt().no,
+    );
+    expect(
+      DeviceFormat.supported(const DeviceStringsPt(), true),
+      const DeviceStringsPt().supported,
+    );
+    expect(
+      DeviceFormat.supported(const DeviceStringsPt(), false),
+      const DeviceStringsPt().notSupported,
+    );
   });
 }

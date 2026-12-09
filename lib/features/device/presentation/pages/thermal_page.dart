@@ -26,16 +26,17 @@ class ThermalPage extends StatelessWidget {
     _ => AppTone.danger,
   };
 
-  static String statusLabel(String? status) => switch (status) {
-    'none' => DeviceStrings.thermalNone,
-    'light' => DeviceStrings.thermalLight,
-    'moderate' => DeviceStrings.thermalModerate,
-    'severe' => DeviceStrings.thermalSevere,
-    'critical' => DeviceStrings.thermalCritical,
-    'emergency' => DeviceStrings.thermalEmergency,
-    'shutdown' => DeviceStrings.thermalShutdown,
-    _ => DeviceStrings.unavailable,
-  };
+  static String statusLabel(DeviceStrings s, String? status) =>
+      switch (status) {
+        'none' => s.thermalNone,
+        'light' => s.thermalLight,
+        'moderate' => s.thermalModerate,
+        'severe' => s.thermalSevere,
+        'critical' => s.thermalCritical,
+        'emergency' => s.thermalEmergency,
+        'shutdown' => s.thermalShutdown,
+        _ => DeviceStrings.unavailable,
+      };
 
   static Widget _card(String label, double? celsius, String? caption) =>
       AppStatCard(
@@ -52,46 +53,49 @@ class ThermalPage extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => DetailPage<ThermalInfo>(
-    title: DeviceStrings.thermal,
-    onBack: onBack,
-    builder: (context, t, history) {
-      final cpu = t.cpuTemperatureC;
-      return [
-        StatRow(
-          children: [
-            _card(DeviceStrings.cpu, cpu, null),
-            _card(DeviceStrings.gpu, t.gpuTemperatureC, null),
-          ],
-        ),
-        StatRow(
-          children: [
-            _card(DeviceStrings.battery, t.batteryTemperatureC, null),
-            _card(DeviceStrings.surface, t.skinTemperatureC, null),
-          ],
-        ),
-        if (history.isNotEmpty)
-          AppAreaChartCard(
-            title: DeviceStrings.cpuTemperatureChart,
-            valueLabel: DeviceFormat.celsius(cpu),
-            values: history,
-            tone: toneFor(cpu),
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    return DetailPage<ThermalInfo>(
+      title: s.thermal,
+      onBack: onBack,
+      builder: (context, t, history) {
+        final cpu = t.cpuTemperatureC;
+        return [
+          StatRow(
+            children: [
+              _card(s.cpu, cpu, null),
+              _card(s.gpu, t.gpuTemperatureC, null),
+            ],
           ),
-        AppInfoRows(
-          rows: [
-            AppInfoRow(DeviceStrings.thermalStatus, statusLabel(t.status)),
-            AppInfoRow(DeviceStrings.throttling, switch (t.isThrottling) {
-              true => DeviceStrings.active,
-              false => DeviceStrings.inactive,
-              null => DeviceStrings.unavailable,
-            }),
-            AppInfoRow(
-              DeviceStrings.monitoredZones,
-              t.zoneCount?.toString() ?? DeviceStrings.unavailable,
+          StatRow(
+            children: [
+              _card(s.battery, t.batteryTemperatureC, null),
+              _card(s.surface, t.skinTemperatureC, null),
+            ],
+          ),
+          if (history.isNotEmpty)
+            AppAreaChartCard(
+              title: s.cpuTemperatureChart,
+              valueLabel: DeviceFormat.celsius(cpu),
+              values: history,
+              tone: toneFor(cpu),
             ),
-          ],
-        ),
-      ];
-    },
-  );
+          AppInfoRows(
+            rows: [
+              AppInfoRow(s.thermalStatus, statusLabel(s, t.status)),
+              AppInfoRow(s.throttling, switch (t.isThrottling) {
+                true => s.active,
+                false => s.inactive,
+                null => DeviceStrings.unavailable,
+              }),
+              AppInfoRow(
+                s.monitoredZones,
+                t.zoneCount?.toString() ?? DeviceStrings.unavailable,
+              ),
+            ],
+          ),
+        ];
+      },
+    );
+  }
 }

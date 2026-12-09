@@ -7,7 +7,7 @@ import 'package:spectra/app/navigation/app_routes.dart';
 import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/platform/device_channel.dart';
-import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
@@ -102,7 +102,7 @@ void main() {
     await tester.tap(find.text(const HomeStringsPt().tabHardware));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(DeviceStrings.cpu));
+    await tester.tap(find.text(const DeviceStringsPt().cpu));
     await tester.pumpAndSettle();
     expect(find.byType(CpuPage), findsOneWidget);
     expect(find.text('Tensor G3'), findsWidgets);

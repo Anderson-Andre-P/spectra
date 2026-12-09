@@ -11,7 +11,7 @@ abstract final class HardwareSummaries {
   static String _join(Iterable<String?> parts) =>
       parts.whereType<String>().join(' · ');
 
-  static String? cpu(DeviceOverview o) {
+  static String? cpu(DeviceStrings s, DeviceOverview o) {
     final cpu = o.cpu;
     if (cpu == null) return null;
     final count =
@@ -19,48 +19,41 @@ abstract final class HardwareSummaries {
     final max = cpu.maxFrequencyKhz;
     return _join([
       cpu.chipset,
-      count == null ? null : DeviceStrings.cores(count),
+      count == null ? null : s.cores(count),
       max == null ? null : formatFrequencyKhz(max),
     ]);
   }
 
-  static String? gpu(DeviceOverview o) {
+  static String? gpu(DeviceStrings s, DeviceOverview o) {
     final gpu = o.gpu;
     if (gpu == null) return null;
     final vk = gpu.vulkanVersion;
-    return _join([
-      gpu.renderer,
-      vk == null ? null : '${DeviceStrings.vulkan} $vk',
-    ]);
+    return _join([gpu.renderer, vk == null ? null : '${s.vulkan} $vk']);
   }
 
-  static String? memory(DeviceOverview o) {
+  static String? memory(DeviceStrings s, DeviceOverview o) {
     final m = o.memory;
     final total = m?.totalBytes;
     if (m == null || total == null) return null;
     final used = m.usedBytes;
     return _join([
       formatMarketedBytes(total),
-      used == null
-          ? null
-          : '${formatBytes(used)} ${DeviceStrings.inUse.toLowerCase()}',
+      used == null ? null : '${formatBytes(used)} ${s.inUse.toLowerCase()}',
     ]);
   }
 
-  static String? storage(DeviceOverview o) {
-    final s = o.storage;
-    final total = s?.totalBytes;
-    if (s == null || total == null) return null;
-    final used = s.usedBytes;
+  static String? storage(DeviceStrings s, DeviceOverview o) {
+    final st = o.storage;
+    final total = st?.totalBytes;
+    if (st == null || total == null) return null;
+    final used = st.usedBytes;
     return _join([
       formatMarketedBytes(total),
-      used == null
-          ? null
-          : '${formatBytes(used)} ${DeviceStrings.used.toLowerCase()}',
+      used == null ? null : '${formatBytes(used)} ${s.used.toLowerCase()}',
     ]);
   }
 
-  static String? battery(DeviceOverview o) {
+  static String? battery(DeviceStrings s, DeviceOverview o) {
     final b = o.battery;
     if (b == null) return null;
     final design = b.designCapacityMah;
@@ -70,11 +63,11 @@ abstract final class HardwareSummaries {
       design == null ? null : '${formatDecimal(design, digits: 0)} mAh',
       health == null
           ? null
-          : '${DeviceStrings.health.toLowerCase()} ${DeviceFormat.percent(health)}',
+          : '${s.health.toLowerCase()} ${DeviceFormat.percent(health)}',
     ]);
   }
 
-  static String? display(DeviceOverview o) {
+  static String? display(DeviceStrings s, DeviceOverview o) {
     final d = o.display;
     if (d == null) return null;
     final inches = d.diagonalInches;
@@ -87,20 +80,20 @@ abstract final class HardwareSummaries {
     ]);
   }
 
-  static String? camera(DeviceOverview o) {
+  static String? camera(DeviceStrings s, DeviceOverview o) {
     final main = o.camera?.main;
     if (main == null) return null;
-    return _join([CameraPage.lensSummary(main), main.maxVideo]);
+    return _join([CameraPage.lensSummary(s, main), main.maxVideo]);
   }
 
-  static String? thermal(DeviceOverview o) {
+  static String? thermal(DeviceStrings s, DeviceOverview o) {
     final t = o.thermal;
     if (t == null) return null;
     final cpu = t.cpuTemperatureC;
     final status = t.status;
     return _join([
-      cpu == null ? null : '${DeviceStrings.cpu} ${DeviceFormat.celsius(cpu)}',
-      status == null ? null : ThermalPage.statusLabel(status),
+      cpu == null ? null : '${s.cpu} ${DeviceFormat.celsius(cpu)}',
+      status == null ? null : ThermalPage.statusLabel(s, status),
     ]);
   }
 }

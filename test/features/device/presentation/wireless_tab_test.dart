@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/features/device/domain/entities/wireless_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/wireless_tab.dart';
 
 import '../../../helpers/pump_app.dart';
@@ -9,10 +10,22 @@ import '../../../helpers/pump_section.dart';
 
 void main() {
   test('words a radio as enabled, supported or not', () {
-    expect(WirelessTab.radio(true, true), DeviceStrings.enabled);
-    expect(WirelessTab.radio(true, false), DeviceStrings.supported);
-    expect(WirelessTab.radio(false, null), DeviceStrings.notSupported);
-    expect(WirelessTab.radio(null, null), DeviceStrings.unavailable);
+    expect(
+      WirelessTab.radio(const DeviceStringsPt(), true, true),
+      const DeviceStringsPt().enabled,
+    );
+    expect(
+      WirelessTab.radio(const DeviceStringsPt(), true, false),
+      const DeviceStringsPt().supported,
+    );
+    expect(
+      WirelessTab.radio(const DeviceStringsPt(), false, null),
+      const DeviceStringsPt().notSupported,
+    );
+    expect(
+      WirelessTab.radio(const DeviceStringsPt(), null, null),
+      DeviceStrings.unavailable,
+    );
   });
 
   testBothThemes('shows radios, positioning, USB and SIM', (
@@ -38,12 +51,15 @@ void main() {
       const Scaffold(body: WirelessTab()),
       dark: dark,
     );
-    expect(find.text('5.0 · ${DeviceStrings.enabled}'), findsOneWidget);
-    expect(find.text(DeviceStrings.supported), findsNWidgets(3));
+    expect(
+      find.text('5.0 · ${const DeviceStringsPt().enabled}'),
+      findsOneWidget,
+    );
+    expect(find.text(const DeviceStringsPt().supported), findsNWidgets(3));
     expect(find.text('GPS'), findsOneWidget);
-    expect(find.text(DeviceStrings.usbHost), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().usbHost), findsOneWidget);
     expect(find.text('1 chip + eSIM'), findsOneWidget);
-    expect(find.text(DeviceStrings.notSupported), findsOneWidget);
+    expect(find.text(const DeviceStringsPt().notSupported), findsOneWidget);
   });
 
   testBothThemes('a phone that reports nothing shows dashes', (
