@@ -9,6 +9,7 @@ import 'package:spectra/app/navigation/app_router.dart';
 import 'package:spectra/app/navigation/app_routes.dart';
 import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/widgets/app_bottom_nav.dart';
 import 'package:spectra/core/platform/device_channel.dart';
 import 'package:spectra/features/device/domain/entities/app_permission.dart';
 import 'package:spectra/features/device/domain/repositories/permission_repository.dart';
@@ -149,15 +150,15 @@ void main() {
     await _start(tester);
     await _leaveSplash(tester);
 
-    await tester.tap(find.text(const HomeStringsPt().tabHardware));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-1')));
     await tester.pumpAndSettle();
     expect(find.byType(HardwarePage), findsOneWidget);
 
-    await tester.tap(find.text(const HomeStringsPt().tabSensors));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-2')));
     await tester.pumpAndSettle();
     expect(find.byType(SensorsPage), findsOneWidget);
 
-    await tester.tap(find.text(const HomeStringsPt().tabSystem));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-3')));
     await tester.pumpAndSettle();
     expect(find.byType(SystemPage), findsOneWidget);
   });
@@ -167,7 +168,7 @@ void main() {
   ) async {
     await _start(tester);
     await _leaveSplash(tester);
-    await tester.tap(find.text(const HomeStringsPt().tabHardware));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-1')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(const DeviceStringsPt().cpu));
@@ -215,12 +216,12 @@ void main() {
     await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    expect(find.text(const HomeStringsPt().tabHardware), findsNothing);
+    expect(find.byType(AppBottomNav), findsNothing);
 
     await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
     expect(find.byType(OverviewPage), findsOneWidget);
-    expect(find.text(const HomeStringsPt().tabHardware), findsOneWidget);
+    expect(find.byType(AppBottomNav), findsOneWidget);
   });
 
   testWidgets('settings opens the help center, which filters and goes back', (
@@ -279,7 +280,7 @@ void main() {
   ) async {
     await _start(tester);
     await _leaveSplash(tester);
-    await tester.tap(find.text(const HomeStringsPt().tabSystem));
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-3')));
     await tester.pumpAndSettle();
     const pt = DeviceStringsPt();
     expect(find.text(pt.locationNoticeTitle), findsNothing);

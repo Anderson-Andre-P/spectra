@@ -1,7 +1,6 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
 import '../theme/theme_context.dart';
@@ -13,8 +12,10 @@ class AppBottomNavItem {
   final String label;
 }
 
-/// Bottom bar with rounded top corners: 64px, shared with the system inset below it (see
-/// [AppSizes.bottomNavContent]); the active tab is primary.
+/// Square bottom bar: a 1px top border, then a 60 high row of tabs spread
+/// across the width, then the system inset. The selected tab is a tinted pill
+/// with its icon and label side by side; the others are icon-only (their
+/// label is kept for screen readers).
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -30,32 +31,82 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final inset = MediaQuery.paddingOf(context).bottom;
-    // 64 with no inset; with one, the tabs shrink to 48 and the inset fills
-    // the rest, so the bar grows only when the inset is taller than 16.
-    final total = max(AppSizes.bottomNav, AppSizes.bottomNavContent + inset);
-    final tabsHeight = total - inset;
     return Material(
       color: c.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.topXl,
-        side: BorderSide(color: c.border),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DecoratedBox(
+            key: const ValueKey('bottom-nav-border'),
+            decoration: BoxDecoration(color: c.border),
+            child: const SizedBox(height: AppSizes.hairline, width: double.infinity),
+          ),
+          // The bar's height is fixed by the design system, so its label
+          // scales at most 1.5× (as platform tab bars do); the screens above
+          // take the full 200%.
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: AppSizes.barTextScaleMax,
+            child: SizedBox(
+              height: AppSizes.navTabs,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      if (i == currentIndex)
+                        Flexible(child: _selected(c, i))
+                      else
+                        _unselected(c.textMuted, i),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: MediaQuery.paddingOf(context).bottom),
+        ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: inset),
-        // The bar's height is fixed by the design system, so its labels
-        // scale at most 1.5× (as platform tab bars do); the screens above
-        // take the full 200%.
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: AppSizes.barTextScaleMax,
+    );
+  }
+
+  Widget _selected(AppColors c, int i) {
+    final color = c.primaryForeground;
+    final item = items[i];
+    return Semantics(
+      key: ValueKey('bottom-nav-tab-$i'),
+      selected: true,
+      button: true,
+      excludeSemantics: true,
+      label: item.label,
+      onTap: () => onTap(i),
+      child: InkWell(
+        borderRadius: AppRadius.brXl,
+        onTap: () => onTap(i),
+        child: DecoratedBox(
+          key: const ValueKey('bottom-nav-pill'),
+          decoration: BoxDecoration(
+            color: c.primarySubtle,
+            borderRadius: AppRadius.brXl,
+          ),
           child: SizedBox(
-            height: tabsHeight,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(child: _tab(c.primaryForeground, c.textMuted, i)),
-              ],
+            height: AppSizes.navPill,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(item.icon, size: AppSizes.icon, color: color),
+                  SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.navLabel.copyWith(color: color),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -63,30 +114,22 @@ class AppBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _tab(Color active, Color inactive, int i) {
-    final selected = i == currentIndex;
-    final color = selected ? active : inactive;
+  Widget _unselected(Color color, int i) {
+    final item = items[i];
     return Semantics(
-      selected: selected,
+      key: ValueKey('bottom-nav-tab-$i'),
+      selected: false,
       button: true,
+      excludeSemantics: true,
+      label: item.label,
+      onTap: () => onTap(i),
       child: InkWell(
+        borderRadius: AppRadius.brXl,
         onTap: () => onTap(i),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(items[i].icon, size: AppSizes.icon, color: color),
-            SizedBox(height: AppSpacing.xs),
-            Text(
-              items[i].label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  (selected
-                          ? AppTypography.microBold
-                          : AppTypography.microMedium)
-                      .copyWith(color: color),
-            ),
-          ],
+        child: SizedBox(
+          width: AppSizes.navTab,
+          height: AppSizes.navPill,
+          child: Icon(item.icon, size: AppSizes.icon, color: color),
         ),
       ),
     );

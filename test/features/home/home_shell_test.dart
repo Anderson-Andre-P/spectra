@@ -10,6 +10,7 @@ void main() {
     tester,
     dark,
   ) async {
+    final handle = tester.ensureSemantics();
     int? tapped;
     await pumpApp(
       tester,
@@ -20,16 +21,23 @@ void main() {
       ),
       dark: dark,
     );
+    // The selected tab shows its label; the others are icon-only and keep
+    // theirs for screen readers.
+    expect(find.text(const HomeStringsPt().tabHome), findsOneWidget);
     for (final label in [
-      const HomeStringsPt().tabHome,
       const HomeStringsPt().tabHardware,
       const HomeStringsPt().tabSensors,
       const HomeStringsPt().tabSystem,
     ]) {
-      expect(find.text(label), findsOneWidget);
+      expect(find.bySemanticsLabel(label), findsOneWidget);
     }
+    expect(find.byIcon(Icons.home), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(find.byIcon(Icons.insights), findsOneWidget);
+    expect(find.byIcon(Icons.info), findsOneWidget);
 
-    await tester.tap(find.text(const HomeStringsPt().tabSensors));
+    await tester.tap(find.byIcon(Icons.insights));
     expect(tapped, 2);
+    handle.dispose();
   });
 }
