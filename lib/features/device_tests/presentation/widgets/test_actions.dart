@@ -126,14 +126,18 @@ class TestActionBar extends StatelessWidget {
         horizontal: AppSpacing.x2l,
         vertical: AppSpacing.md,
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, button) in buttons.indexed) ...[
-            if (i > 0) SizedBox(width: AppSpacing.md),
-            Expanded(child: button),
+      // Equal heights: when large text wraps one label, its neighbour grows
+      // with it instead of leaving the bottoms uneven.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, button) in buttons.indexed) ...[
+              if (i > 0) SizedBox(width: AppSpacing.md),
+              Expanded(child: button),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );

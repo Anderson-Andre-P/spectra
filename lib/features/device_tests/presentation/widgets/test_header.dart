@@ -91,7 +91,9 @@ class TestHeader extends StatelessWidget {
                       surface: (state) => (
                         color: state.pressed
                             ? Color.alphaBlend(
-                                c.primary.withValues(alpha: .08),
+                                c.primary.withValues(
+                                  alpha: AppOpacity.pressedTint,
+                                ),
                                 c.primarySubtle,
                               )
                             : c.primarySubtle,

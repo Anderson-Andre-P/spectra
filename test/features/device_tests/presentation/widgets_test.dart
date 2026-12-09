@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -338,6 +339,83 @@ void main() {
         AppSizes.testStepCheck,
       );
     });
+  });
+
+  testWidgets('"Próximo teste" and "Concluir" stay on one line at 390', (
+    tester,
+  ) async {
+    // Real glyph widths: the default test font draws every glyph a square.
+    await tester.runAsync(() async {
+      final inter = FontLoader('Inter');
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+        inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
+      }
+      await inter.load();
+    });
+    for (final next in [_s.nextTest, _s.finish]) {
+      await _pump(
+        tester,
+        TestActionBar(
+          buttons: [
+            TestActionButton(
+              label: _s.retry,
+              icon: Icons.sync,
+              style: TestActionStyle.outline,
+              onPressed: () {},
+            ),
+            TestActionButton(
+              label: next,
+              icon: Icons.chevron_right,
+              style: TestActionStyle.primary,
+              onPressed: () {},
+            ),
+          ],
+        ),
+      );
+      final line = tester.getSize(find.text(_s.retry)).height;
+      expect(tester.getSize(find.text(next)).height, line, reason: next);
+      expect(tester.getSize(find.byKey(TestActionBar.barKey)).height, 76);
+    }
+  });
+
+  testWidgets('the buttons keep one height when large text wraps one', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          TestActionBar(
+            buttons: [
+              TestActionButton(
+                label: _s.retry,
+                icon: Icons.sync,
+                style: TestActionStyle.outline,
+                onPressed: () {},
+              ),
+              TestActionButton(
+                label: _s.nextTest,
+                icon: Icons.chevron_right,
+                style: TestActionStyle.primary,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ],
+      ),
+      size: const Size(360, 640),
+      textScale: 2,
+    );
+    final buttons = find.byType(TestActionButton);
+    final a = tester.getRect(buttons.at(0));
+    final b = tester.getRect(buttons.at(1));
+    // The long label wraps, so this checks the stretch, not two equal
+    // one-line buttons.
+    expect(b.height, greaterThan(AppSizes.buttonLg));
+    expect(a.top, b.top);
+    expect(a.bottom, b.bottom);
+    expect(tester.takeException(), isNull);
   });
 
   group('taps', () {
