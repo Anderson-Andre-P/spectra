@@ -140,41 +140,42 @@ Widget _resultScreen({VoidCallback? onRepeat, VoidCallback? onNext}) => Column(
   ],
 );
 
-Widget _rows({VoidCallback? onTap}) => ListView(
-  children: [
-    TestRow(
-      icon: Icons.smartphone,
-      title: 'Tela',
-      subtitle: 'Hoje, 14:32',
-      badge: TestBadge.passed,
-      badgeLabel: _s.passed,
-      onTap: onTap ?? () {},
-    ),
-    TestRow(
-      icon: Icons.phone_in_talk,
-      title: 'Alto-falante de chamada',
-      subtitle: 'Hoje, 14:35',
-      badge: TestBadge.failed,
-      badgeLabel: _s.failed,
-      onTap: () {},
-    ),
-    TestRow(
-      icon: Icons.mic,
-      title: 'Microfone',
-      subtitle: 'Ainda não testado',
-      badge: TestBadge.notTested,
-      badgeLabel: _s.notTested,
-      onTap: () {},
-    ),
-    TestRow(
-      icon: Icons.fingerprint,
-      title: 'Digital',
-      subtitle: _s.unavailableDetail,
-      badge: TestBadge.unavailable,
-      badgeLabel: _s.unavailable,
-    ),
-  ],
-);
+Widget _rows({VoidCallback? onTap}) =>
+    ListView(children: _rowList(onTap: onTap));
+
+List<Widget> _rowList({VoidCallback? onTap}) => [
+  TestRow(
+    icon: Icons.smartphone,
+    title: 'Tela',
+    subtitle: 'Hoje, 14:32',
+    badge: TestBadge.passed,
+    badgeLabel: _s.passed,
+    onTap: onTap ?? () {},
+  ),
+  TestRow(
+    icon: Icons.phone_in_talk,
+    title: 'Alto-falante de chamada',
+    subtitle: 'Hoje, 14:35',
+    badge: TestBadge.failed,
+    badgeLabel: _s.failed,
+    onTap: () {},
+  ),
+  TestRow(
+    icon: Icons.mic,
+    title: 'Microfone',
+    subtitle: 'Ainda não testado',
+    badge: TestBadge.notTested,
+    badgeLabel: _s.notTested,
+    onTap: () {},
+  ),
+  TestRow(
+    icon: Icons.fingerprint,
+    title: 'Digital',
+    subtitle: _s.unavailableDetail,
+    badge: TestBadge.unavailable,
+    badgeLabel: _s.unavailable,
+  ),
+];
 
 Finder _row(String title) =>
     find.ancestor(of: find.text(title), matching: find.byType(TestRow));
@@ -559,6 +560,25 @@ void main() {
         }
       });
     }
+  });
+
+  testWidgets('at text scale 2 the badge shrinks inside a list card', (
+    tester,
+  ) async {
+    // The tests list insets its rows by the 24 margin and the card's 2.
+    await _pump(
+      tester,
+      Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.x2l + AppSizes.testCardInset,
+        ),
+        // Every row built: a ListView would skip the tall ones below.
+        child: SingleChildScrollView(child: Column(children: _rowList())),
+      ),
+      size: const Size(360, 640),
+      textScale: 2,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   test('every test has an icon', () {

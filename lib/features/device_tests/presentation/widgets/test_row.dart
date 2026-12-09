@@ -51,45 +51,56 @@ class TestRow extends StatelessWidget {
             horizontal: AppSpacing.lg,
             vertical: AppSpacing.sm,
           ),
-          child: Row(
-            children: [
-              AppIconBox(
-                icon: icon,
-                size: AppSizes.settingsIcon,
-                iconSize: AppSizes.settingsGlyph,
-                borderRadius: AppRadius.brSmPlus,
-              ),
-              SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTypography.rowTitle.copyWith(
-                        color: c.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      subtitle,
-                      style: AppTypography.caption.copyWith(color: c.textMuted),
-                    ),
-                  ],
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                AppIconBox(
+                  icon: icon,
+                  size: AppSizes.settingsIcon,
+                  iconSize: AppSizes.settingsGlyph,
+                  borderRadius: AppRadius.brSmPlus,
                 ),
-              ),
-              SizedBox(width: AppSpacing.md),
-              TestResultBadge(badge: badge, label: badgeLabel),
-              if (enabled) ...[
                 SizedBox(width: AppSpacing.md),
-                Icon(
-                  Icons.chevron_right,
-                  size: AppSizes.testRowChevron,
-                  color: c.textMuted,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTypography.rowTitle.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        subtitle,
+                        style: AppTypography.caption.copyWith(
+                          color: c.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                SizedBox(width: AppSpacing.md),
+                // Capped (its label ellipsizes) so large text cannot push
+                // the row past the card.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * AppSizes.testBadgeMaxShare,
+                  ),
+                  child: TestResultBadge(badge: badge, label: badgeLabel),
+                ),
+                if (enabled) ...[
+                  SizedBox(width: AppSpacing.md),
+                  Icon(
+                    Icons.chevron_right,
+                    size: AppSizes.testRowChevron,
+                    color: c.textMuted,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
