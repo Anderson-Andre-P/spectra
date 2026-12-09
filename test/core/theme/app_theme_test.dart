@@ -97,6 +97,8 @@ void main() {
     expect(AppSizes.bottomNav, 64);
     expect(AppSizes.bottomNavContent, 48);
     expect(AppSizes.chip, 32);
+    expect(AppSizes.segment, 36);
+    expect(AppSizes.segmentTrack, 46);
   });
 
   testWidgets('context.colors reads the active palette', (tester) async {

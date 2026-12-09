@@ -155,6 +155,12 @@ abstract final class AppSizes {
   /// Gap between the parts of a segmented bar.
   static const double barGap = 2;
 
+  /// Segmented control (theme selector): the visible height of an option
+  /// pill and of its track. The whole track height is the option's touch
+  /// target, so a 36 pill still meets [minTouchTarget].
+  static double get segment => 36.h;
+  static double get segmentTrack => 46.h;
+
   /// Widest a chat bubble gets, as a share of the row.
   static const double bubbleMaxShare = .78;
 
