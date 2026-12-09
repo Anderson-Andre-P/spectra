@@ -11,6 +11,7 @@ import '../../domain/entities/test_run.dart';
 import '../device_tests_strings.dart';
 import '../widgets/test_actions.dart';
 import '../widgets/test_scaffold.dart';
+import '../widgets/touch_capture.dart';
 
 /// The touchscreen test (frame 39): a grid of 6 × 8 cells that turn green
 /// as a finger crosses them, and "24 de 48 áreas tocadas" under it. The
@@ -112,19 +113,21 @@ class _Grid extends StatelessWidget {
               container: true,
               label: progress,
               excludeSemantics: true,
-              child: Listener(
-                key: TouchscreenTestPage.gridKey,
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: touch,
-                onPointerMove: touch,
-                onPointerUp: lift,
-                onPointerCancel: lift,
-                child: SizedBox.fromSize(
-                  size: area,
-                  child: _Cells(
-                    columns: bloc.columns,
-                    rows: bloc.rows,
-                    touched: state.touched,
+              child: TouchCapture(
+                child: Listener(
+                  key: TouchscreenTestPage.gridKey,
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: touch,
+                  onPointerMove: touch,
+                  onPointerUp: lift,
+                  onPointerCancel: lift,
+                  child: SizedBox.fromSize(
+                    size: area,
+                    child: _Cells(
+                      columns: bloc.columns,
+                      rows: bloc.rows,
+                      touched: state.touched,
+                    ),
                   ),
                 ),
               ),

@@ -103,6 +103,18 @@ void main() {
     }
   });
 
+  testWidgets('a second finger counts while the first is down', (tester) async {
+    await _pump(tester);
+    final grid = _grid(tester);
+    final a = await tester.startGesture(grid.topLeft + const Offset(5, 5));
+    await tester.pump();
+    final b = await tester.startGesture(grid.bottomRight - const Offset(5, 5));
+    await tester.pump();
+    expect(find.text('2 de 48 áreas tocadas'), findsOneWidget);
+    await a.up();
+    await b.up();
+  });
+
   testWidgets('every cell touched passes the test', (tester) async {
     final (results, _) = await _pump(tester);
     for (var row = 0; row < 8; row++) {
