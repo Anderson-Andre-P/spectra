@@ -101,6 +101,16 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
         final statuses = {...state.statuses};
         if (result case Success<PermissionStatus>(:final value)) {
           statuses[permission] = value;
+          // A system refusal is remembered like "not now", so a later visit
+          // does not show the same notice again.
+          if (value.state != PermissionState.granted) {
+            await _decline(permission);
+            statuses[permission] = PermissionStatus(
+              state: value.state,
+              serviceOn: value.serviceOn,
+              declined: true,
+            );
+          }
         }
         _emit(
           emit,

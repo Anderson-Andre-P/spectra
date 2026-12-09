@@ -14,6 +14,10 @@ const _declined = PermissionStatus(
 );
 const _granted = PermissionStatus(state: PermissionState.granted);
 const _forever = PermissionStatus(state: PermissionState.permanentlyDenied);
+const _foreverDeclined = PermissionStatus(
+  state: PermissionState.permanentlyDenied,
+  declined: true,
+);
 const _serviceOff = PermissionStatus(
   state: PermissionState.granted,
   serviceOn: false,
@@ -271,10 +275,36 @@ void main() {
     skip: 2,
     expect: () => [
       at(
-        map: {AppPermission.location: _forever, AppPermission.phone: _forever},
+        map: {
+          AppPermission.location: _foreverDeclined,
+          AppPermission.phone: _foreverDeclined,
+        },
         id: 2,
       ),
     ],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'a system refusal is remembered; a grant is not declined',
+    build: () {
+      request = _Request(_forever);
+      return build();
+    },
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.location));
+    },
+    verify: (_) => expect(decline.calls, [AppPermission.location]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'a granted request does not decline',
+    build: build,
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.location));
+    },
+    verify: (_) => expect(decline.calls, isEmpty),
   );
 
   blocTest<PermissionBloc, PermissionsState>(
@@ -291,7 +321,10 @@ void main() {
     skip: 2,
     expect: () => [
       at(
-        map: {AppPermission.location: _forever, AppPermission.phone: _declined},
+        map: {
+          AppPermission.location: _foreverDeclined,
+          AppPermission.phone: _declined,
+        },
         id: 2,
       ),
     ],
