@@ -19,6 +19,9 @@ abstract class AboutStrings {
   /// The product name; not translated.
   static const appName = 'Spectra';
 
+  /// The LinkedIn profile name, as it appears in the address; not translated.
+  static const linkedInHandle = 'anderson-andre-pereira';
+
   /// Shown where the platform gave no value.
   static const unavailable = '—';
 
@@ -33,6 +36,11 @@ abstract class AboutStrings {
   String get serverValue;
   String get developerLabel;
   String get licenses;
+  String get contactSection;
+  String get linkedIn;
+
+  /// Shown when no app can open the LinkedIn link.
+  String get cannotOpen;
 
   /// "Spectra v1.0.0".
   String versionLine(String version);

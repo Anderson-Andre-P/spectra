@@ -43,6 +43,15 @@ class AboutStringsPt extends AboutStrings {
   String get licenses => 'Licenças de código aberto';
 
   @override
+  String get contactSection => 'Contato';
+
+  @override
+  String get linkedIn => 'LinkedIn';
+
+  @override
+  String get cannotOpen => 'Nenhum app disponível para abrir isso.';
+
+  @override
   String versionLine(String version) => '${AboutStrings.appName} v$version';
 
   @override
