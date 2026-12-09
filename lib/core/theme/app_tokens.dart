@@ -99,6 +99,15 @@ abstract final class AppSizes {
   /// instead of stacking on top of it.
   static double get bottomNavContent => 48.h;
 
+  /// Tabs row of the bottom bar (design: 60, below a 1px top border).
+  static double get navTabs => 60.h;
+
+  /// Selected tab pill of the bottom bar.
+  static double get navPill => 44.h;
+
+  /// Width of an unselected, icon-only tab of the bottom bar.
+  static double get navTab => 56.w;
+
   /// Largest text scale inside fixed-height bars (bottom navigation).
   static const double barTextScaleMax = 1.5;
   static double get chip => 32.h;

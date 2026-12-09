@@ -66,6 +66,10 @@ abstract final class AppTypography {
   static TextStyle get label =>
       _base.copyWith(fontSize: 12.5.sp, fontWeight: FontWeight.w700);
 
+  /// Label of the selected bottom-bar tab.
+  static TextStyle get navLabel =>
+      _base.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w700);
+
   /// Supporting label, list row.
   static TextStyle get labelMedium =>
       _base.copyWith(fontSize: 12.sp, fontWeight: FontWeight.w500);

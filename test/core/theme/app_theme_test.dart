@@ -96,6 +96,11 @@ void main() {
     expect(AppSizes.buttonLg, 52);
     expect(AppSizes.bottomNav, 64);
     expect(AppSizes.bottomNavContent, 48);
+    expect(AppSizes.navTabs, 60);
+    expect(AppSizes.navPill, 44);
+    expect(AppSizes.navTab, 56);
+    expect(AppTypography.navLabel.fontSize, 13);
+    expect(AppTypography.navLabel.fontWeight, FontWeight.w700);
     expect(AppSizes.chip, 32);
     expect(AppSizes.segment, 36);
     expect(AppSizes.segmentTrack, 46);
