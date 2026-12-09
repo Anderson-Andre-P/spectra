@@ -24,6 +24,12 @@ class HomeShell extends StatelessWidget {
       onTap: onTabSelected,
       items: const [
         AppBottomNavItem(icon: Icons.home_outlined, label: HomeStrings.tabHome),
+        AppBottomNavItem(icon: Icons.tune, label: HomeStrings.tabHardware),
+        AppBottomNavItem(icon: Icons.show_chart, label: HomeStrings.tabSensors),
+        AppBottomNavItem(
+          icon: Icons.info_outline,
+          label: HomeStrings.tabSystem,
+        ),
       ],
     ),
   );
