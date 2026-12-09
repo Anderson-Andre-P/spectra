@@ -31,8 +31,18 @@ formats units (GB, MHz, °C) and copy.
 `cores`: list of `{index, online (bool), minKhz, maxKhz, curKhz, governor,
 part}` read from `/sys/devices/system/cpu/cpuN/cpufreq/*` and `part` as the
 `CPU part` hex from `/proc/cpuinfo` (Dart maps it to a name such as
-Cortex-X3). `coreCount`. `usagePercent`: from `/proc/stat` deltas when
-readable, else `null`.
+Cortex-X3). `coreCount`. `usagePercent` (0–100) and `usageSource`, which
+says where it came from:
+- `"stat"` — CPU use from `/proc/stat` deltas since the previous read (old
+  Android; Android 8+ denies the file to apps). The first read only primes
+  the delta and gives `null`.
+- `"frequency"` — a load *estimate* (Dart titles it "Carga da CPU"): the mean
+  over online cores of `(scaling_cur_freq − cpuinfo_min_freq) /
+  (cpuinfo_max_freq − cpuinfo_min_freq) × 100`. Core list and min/max are
+  read once; a core whose `cpuinfo_max_freq` is below 100 000 kHz (emulators
+  report 1–2 kHz) or not above its min is left out.
+- `null` (with `usagePercent` `null`) — neither is available: the UI shows
+  "unavailable".
 
 ### `gpu`
 Created once with an offscreen EGL pbuffer: `renderer`, `vendor`,
@@ -41,6 +51,9 @@ Created once with an offscreen EGL pbuffer: `renderer`, `vendor`,
 from the int `vulkanVersionInt`), `usagePercent` and `frequencyMhz` /
 `maxFrequencyMhz` from `/sys/class/kgsl/kgsl-3d0/*` or
 `/sys/class/devfreq/*` when readable, else `null`.
+`usagePercent` reads only kgsl (`gpu_busy_percentage`, else
+`devfreq/gpu_load`, Qualcomm Adreno); `null` means "unavailable on this
+device" (no kgsl, e.g. Mali, PowerVR or the emulator), never `0`.
 
 ### `memory`
 From `ActivityManager.MemoryInfo` and `/proc/meminfo`: `totalBytes`,
@@ -160,7 +173,8 @@ at boot: only `startHistory` starts it.
   `List<Map<String, Object?>>`, oldest first, the points with
   `at >= since`. Each point:
   `{at: int (epoch ms), cpu, gpu, ram, battery, cpuTemp, batteryTemp: double?}`
-  — `cpu`/`gpu` use %, `ram` % in use (`(total − available) / total × 100`),
+  — `cpu`/`gpu` use % (`cpu` from the same source as the `cpu` section's
+  `usageSource`; the point does not carry it), `ram` % in use (`(total − available) / total × 100`),
   `battery` level %, `cpuTemp` a `cpu`/`soc`/`tsens` zone else the hottest
   zone (same rule as `ThermalInfo.cpuTemperatureC`), `batteryTemp` °C. A
   reading the phone does not give is `null` (a gap, never `0`). No file or a
