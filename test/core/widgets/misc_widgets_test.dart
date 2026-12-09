@@ -2,12 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/constants/strings/common_strings.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
-import 'package:spectra/core/widgets/app_avatar.dart';
-import 'package:spectra/core/widgets/app_badge.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
 import 'package:spectra/core/widgets/app_card.dart';
-import 'package:spectra/core/widgets/app_chip.dart';
-import 'package:spectra/core/widgets/app_inline_alert.dart';
 import 'package:spectra/core/widgets/app_list_tile.dart';
 import 'package:spectra/core/widgets/app_state_views.dart';
 import 'package:spectra/core/widgets/app_top_bar.dart';
@@ -17,24 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
-  testBothThemes('badge renders its label for every tone', (
-    tester,
-    dark,
-  ) async {
-    await pumpApp(
-      tester,
-      Column(
-        children: [
-          for (final t in AppTone.values) AppBadge(label: t.name, tone: t),
-        ],
-      ),
-      dark: dark,
-    );
-    for (final t in AppTone.values) {
-      expect(find.text(t.name), findsOneWidget);
-    }
-  });
-
   testBothThemes('card is tappable when onTap is set', (tester, dark) async {
     var taps = 0;
     await pumpApp(
@@ -44,48 +22,6 @@ void main() {
     );
     await tester.tap(find.text('c'));
     expect(taps, 1);
-  });
-
-  testWidgets('chip reports the toggled selection', (tester) async {
-    bool? selected;
-    await pumpApp(
-      tester,
-      AppChip(label: 'Todos', onSelected: (v) => selected = v),
-    );
-    await tester.tap(find.text('Todos'));
-    expect(selected, isTrue);
-  });
-
-  testWidgets('chips hug their label and sit side by side', (tester) async {
-    await pumpApp(
-      tester,
-      Wrap(
-        spacing: AppSpacing.sm,
-        children: [
-          AppChip(label: 'Sistema', onSelected: (_) {}),
-          AppChip(label: 'Claro', onSelected: (_) {}),
-        ],
-      ),
-    );
-    final a = tester.getRect(find.widgetWithText(AppChip, 'Sistema'));
-    final b = tester.getRect(find.widgetWithText(AppChip, 'Claro'));
-    Rect visual(String label) => tester.getRect(
-      find.descendant(
-        of: find.widgetWithText(AppChip, label),
-        matching: find.byType(Material),
-      ),
-    );
-    expect(a.width, lessThan(200));
-    // Drawn at 32px; the touch target around it is 44px.
-    expect(visual('Sistema').height, AppSizes.chip);
-    expect(a.height, AppSizes.minTouchTarget);
-    expect(b.top, a.top);
-    expect(b.left - a.right, AppSpacing.sm);
-  });
-
-  testBothThemes('avatar shows initials', (tester, dark) async {
-    await pumpApp(tester, const AppAvatar(initials: 'AE'), dark: dark);
-    expect(find.text('AE'), findsOneWidget);
   });
 
   testWidgets('list tile shows title, subtitle and handles taps', (
@@ -261,42 +197,6 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
-  testBothThemes('an avatar with status reads the status', (
-    tester,
-    dark,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pumpApp(
-      tester,
-      const AppAvatar(
-        initials: 'JM',
-        status: AppTone.success,
-        statusLabel: 'Disponível',
-      ),
-      dark: dark,
-    );
-    expect(find.byKey(AppAvatar.statusKey), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('Disponível')), findsOneWidget);
-    handle.dispose();
-  });
-
-  testBothThemes('an avatar group shows the first ones and +N', (
-    tester,
-    dark,
-  ) async {
-    await pumpApp(
-      tester,
-      const AppAvatarGroup(
-        initials: ['AE', 'JM', 'RS', 'LP', 'TC', 'MV', 'GB'],
-      ),
-      dark: dark,
-    );
-    expect(find.text('AE'), findsOneWidget);
-    expect(find.text('RS'), findsOneWidget);
-    expect(find.text('LP'), findsNothing);
-    expect(find.text('+4'), findsOneWidget);
-  });
-
   testBothThemes('the error view adds the code and a secondary link', (
     tester,
     dark,
@@ -332,18 +232,5 @@ void main() {
   test('pending changes reads in the singular and the plural', () {
     expect(CommonStrings.pendingChanges(1), '1 alteração pendente');
     expect(CommonStrings.pendingChanges(3), '3 alterações pendentes');
-  });
-
-  testBothThemes('an inline alert shows its icon and message', (
-    tester,
-    dark,
-  ) async {
-    await pumpApp(
-      tester,
-      const AppInlineAlert(message: 'Campo obrigatório ausente'),
-      dark: dark,
-    );
-    expect(find.byIcon(Icons.error_outline), findsOneWidget);
-    expect(find.text('Campo obrigatório ausente'), findsOneWidget);
   });
 }

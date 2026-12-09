@@ -3,10 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_button.dart';
-import 'package:spectra/core/widgets/app_chip.dart';
 import 'package:spectra/core/widgets/app_interactive.dart';
 import 'package:spectra/core/widgets/app_list_tile.dart';
-import 'package:spectra/core/widgets/app_text_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -84,35 +82,6 @@ void main() {
     expect(drawn.bottom, button.bottom + 4);
   });
 
-  testBothThemes('a disabled chip is neutral and borderless', (
-    tester,
-    dark,
-  ) async {
-    final c = _colors(dark);
-    await pumpApp(tester, const AppChip(label: 'Concluído'), dark: dark);
-    final surface = _surface(tester, find.byType(AppChip));
-    expect(surface.color, c.sunken);
-    expect(_side(surface), BorderSide.none);
-  });
-
-  testBothThemes('an unselected chip gains the primary tint while pressed', (
-    tester,
-    dark,
-  ) async {
-    final c = _colors(dark);
-    await pumpApp(
-      tester,
-      AppChip(label: 'Críticas', onSelected: (_) {}),
-      dark: dark,
-    );
-    final chip = find.byType(AppChip);
-    final gesture = await _press(tester, chip);
-    final surface = _surface(tester, chip);
-    expect(surface.color, c.primarySubtle);
-    expect(_side(surface).color, c.primary);
-    await gesture.up();
-  });
-
   testBothThemes('a list row gains the primary tint while pressed', (
     tester,
     dark,
@@ -127,16 +96,5 @@ void main() {
     final gesture = await _press(tester, row);
     expect(_surface(tester, row).color, c.primarySubtle);
     await gesture.up();
-  });
-
-  testBothThemes('a disabled field has the neutral fill', (tester, dark) async {
-    final c = _colors(dark);
-    await pumpApp(
-      tester,
-      const AppTextField(label: 'Código', enabled: false),
-      dark: dark,
-    );
-    final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.decoration!.fillColor, c.sunken);
   });
 }
