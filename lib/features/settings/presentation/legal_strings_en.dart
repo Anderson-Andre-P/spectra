@@ -143,7 +143,9 @@ class LegalStringsEn extends LegalStrings {
         body:
             'Device information such as processor, memory, storage, battery, '
             'display, cameras, sensors, network and system. Reading happens '
-            'on the device, while you use the app.',
+            'on the device, while you use the app and, on Android with the '
+            'background history on, every 10 seconds even when the app is '
+            'closed.',
       ),
       LegalSection(
         title: 'Data the app does not collect',

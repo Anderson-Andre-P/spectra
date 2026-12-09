@@ -143,7 +143,9 @@ class LegalStringsPt extends LegalStrings {
         body:
             'Informações do aparelho, como processador, memória, '
             'armazenamento, bateria, tela, câmeras, sensores, rede e sistema. '
-            'A leitura acontece no aparelho, enquanto você usa o app.',
+            'A leitura acontece no aparelho, enquanto você usa o app e, no '
+            'Android com o histórico em segundo plano ligado, a cada 10 '
+            'segundos mesmo com o app fechado.',
       ),
       LegalSection(
         title: 'Dados que o app não coleta',
