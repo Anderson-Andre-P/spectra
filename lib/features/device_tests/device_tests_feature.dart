@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/platform/hardware_test_channel.dart';
 import 'application/test_session_bloc.dart';
+import 'application/tests_list_bloc.dart';
 import 'data/test_capabilities_repository_impl.dart';
 import 'data/test_hardware_repository_impl.dart';
 import 'data/test_results_repository_impl.dart';
@@ -53,6 +54,9 @@ void registerDeviceTestsFeature(GetIt sl) {
     ..registerLazySingleton(() => ReadCharging(sl()))
     ..registerLazySingleton(() => WatchHeadphones(sl()))
     ..registerLazySingleton(() => ReadBluetooth(sl()))
+    // One per place that shows it (the Sistema › Testes list, the Home
+    // shortcut); each keeps itself current through the saved-results stream.
+    ..registerFactory(() => TestsListBloc(sl(), sl()))
     // One per test screen: `sl<TestSessionBloc>(param1: [DeviceTest.x])`.
     ..registerFactoryParam<TestSessionBloc, List<DeviceTest>, void>(
       (tests, _) => TestSessionBloc(tests, sl(), sl()),
