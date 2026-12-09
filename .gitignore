@@ -45,3 +45,6 @@ app.*.map.json
 # Local-only construction docs and agent scratch
 docs/superpowers/
 .superpowers/
+
+# FVM (Flutter version manager)
+.fvm/
