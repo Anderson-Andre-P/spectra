@@ -13,8 +13,8 @@ import io.flutter.plugin.common.EventChannel
 /**
  * The `app.spectra/headphones` stream: `true` while a headphone-like output
  * is connected (wired headset or headphones, USB headset, Bluetooth A2DP,
- * SCO or LE audio), else `false`. Listening emits the current value, then
- * each change. See `docs/native-contract.md`.
+ * SCO or LE audio, hearing aid), else `false`. Listening emits the current
+ * value, then each change. See `docs/native-contract.md`.
  *
  * Main thread only: the channel and the device callback (registered on the
  * main looper) both arrive there.
@@ -72,7 +72,7 @@ class Headphones(context: Context) : EventChannel.StreamHandler {
     private companion object {
         /**
          * Inlined ints, so the newer ones (USB 26, LE audio 31) are safe on
-         * older phones, which simply never report them.
+         * older phones, which simply never report them (hearing aid is 28).
          */
         @SuppressLint("InlinedApi")
         val TYPES = setOf(
@@ -83,6 +83,7 @@ class Headphones(context: Context) : EventChannel.StreamHandler {
             AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
             AudioDeviceInfo.TYPE_BLE_HEADSET,
             AudioDeviceInfo.TYPE_BLE_SPEAKER,
+            AudioDeviceInfo.TYPE_HEARING_AID,
         )
     }
 }
