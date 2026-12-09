@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/error/app_exception.dart';
@@ -21,6 +23,7 @@ class _History implements HistoryRepository {
   _History({this.fail = false});
 
   final bool fail;
+  Completer<void>? gate;
   final List<ReadingSample> stored = [];
   final List<DateTime> asked = [];
   var started = 0;
@@ -28,6 +31,7 @@ class _History implements HistoryRepository {
   @override
   Future<List<ReadingSample>> since(DateTime t) async {
     asked.add(t);
+    await gate?.future;
     if (fail) throw const AppException('store unreadable');
     return [
       for (final s in stored)
@@ -157,6 +161,44 @@ void main() {
     await pumpEventQueue();
     expect(bloc.state.series[Reading.cpu]!.current, 602);
   });
+
+  test('a period chosen while the dashboard loads is kept', () async {
+    prefs.period = DashboardPeriod.oneMinute;
+    final bloc = build();
+    addTearDown(bloc.close);
+
+    bloc
+      ..add(const DashboardStarted())
+      ..add(const DashboardPeriodChanged(DashboardPeriod.oneHour));
+    await pumpEventQueue();
+
+    expect(bloc.state.period, DashboardPeriod.oneHour);
+    expect(bloc.state.series[Reading.cpu]!.points, hasLength(120));
+    expect(prefs.period, DashboardPeriod.oneHour);
+  });
+
+  test(
+    'the saved period is shown while the history is still loading',
+    () async {
+      prefs.period = DashboardPeriod.oneMinute;
+      history.gate = Completer<void>();
+      final bloc = build();
+      addTearDown(bloc.close);
+      final periods = <DashboardPeriod>[];
+      final sub = bloc.stream.listen((s) => periods.add(s.period));
+      addTearDown(sub.cancel);
+
+      bloc.add(const DashboardStarted());
+      await pumpEventQueue();
+      bloc.add(DashboardReadingAdded(_cpuOverview(5)));
+      await pumpEventQueue();
+      history.gate!.complete();
+      await pumpEventQueue();
+
+      expect(periods, isNotEmpty);
+      expect(periods, everyElement(DashboardPeriod.oneMinute));
+    },
+  );
 
   test('resuming with an empty history reads the last 70 minutes', () async {
     final bloc = build();

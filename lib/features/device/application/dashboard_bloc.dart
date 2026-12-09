@@ -93,17 +93,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   /// The time of the newest sample added, stored or live.
   DateTime? _newest;
 
+  /// Whether the user picked a period since the bloc was built.
+  var _periodChosen = false;
+
   Future<void> _onStarted(
     DashboardStarted event,
     Emitter<DashboardState> emit,
   ) async {
-    final period = switch (await readPeriod(const NoParams())) {
-      Success(:final value) => value,
-      ResultFailure() => state.period,
-    };
+    final saved = await readPeriod(const NoParams());
+    // A period the user picked while this was read wins over the saved one.
+    if (saved case Success(:final value) when !_periodChosen) {
+      emit(_build(value));
+    }
     await startHistory(const NoParams());
     await _loadSince(_history.keep);
-    emit(_build(period));
+    emit(_build(state.period));
   }
 
   Future<void> _onResumed(
@@ -126,6 +130,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     DashboardPeriodChanged event,
     Emitter<DashboardState> emit,
   ) async {
+    _periodChosen = true;
     emit(_build(event.period));
     // A failed save only loses the choice for the next launch.
     await savePeriod(event.period);
