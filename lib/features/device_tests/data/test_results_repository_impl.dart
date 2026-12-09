@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/error/app_exception.dart';
 import '../domain/entities/device_test.dart';
 import '../domain/entities/test_run.dart';
 import '../domain/repositories/test_results_repository.dart';
@@ -32,10 +33,11 @@ final class TestResultsRepositoryImpl implements TestResultsRepository {
 
   @override
   Future<void> save(TestRun run) async {
-    await _prefs.setString(
+    final stored = await _prefs.setString(
       '$keyPrefix${run.test.name}',
       '${run.result.name}@${run.at.millisecondsSinceEpoch}',
     );
+    if (!stored) throw const AppException('Could not save the test result');
     _changes.add(null);
   }
 
@@ -47,11 +49,15 @@ final class TestResultsRepositoryImpl implements TestResultsRepository {
     if (millis == null) return null;
     for (final r in TestResult.values) {
       if (r.name == parts[0]) {
-        return TestRun(
-          test: test,
-          result: r,
-          at: DateTime.fromMillisecondsSinceEpoch(millis),
-        );
+        try {
+          return TestRun(
+            test: test,
+            result: r,
+            at: DateTime.fromMillisecondsSinceEpoch(millis),
+          );
+        } on RangeError {
+          return null;
+        }
       }
     }
     return null;

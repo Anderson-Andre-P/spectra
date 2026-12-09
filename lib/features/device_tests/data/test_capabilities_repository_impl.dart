@@ -1,4 +1,3 @@
-import '../../../core/error/app_exception.dart';
 import '../../../core/platform/device_channel.dart';
 import '../domain/entities/test_capabilities.dart';
 import '../domain/repositories/test_capabilities_repository.dart';
@@ -19,7 +18,7 @@ final class TestCapabilitiesRepositoryImpl
   Future<TestCapabilities> _load() async {
     try {
       return testCapabilitiesFromMap(await _channel.read('tests'));
-    } on UnavailableException {
+    } on Object {
       return const TestCapabilities.flutterOnly();
     }
   }

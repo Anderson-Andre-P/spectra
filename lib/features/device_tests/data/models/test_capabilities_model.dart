@@ -28,6 +28,6 @@ TestCapabilities testCapabilitiesFromMap(Map<String, Object?> raw) {
   final points = raw['multitouchPoints'];
   return TestCapabilities(
     unavailable: unavailable,
-    maxTouchPoints: points is num ? points.toInt() : null,
+    maxTouchPoints: points is int ? points : null,
   );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/features/device_tests/data/test_results_repository_impl.dart';
 import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
 import 'package:spectra/features/device_tests/domain/entities/test_run.dart';
@@ -50,6 +51,8 @@ void main() {
       'tests.last.microphone': 5,
       'tests.last.unknownTest': 'passed@123',
       'tests.last.bluetooth': 'skipped@123',
+      'tests.last.charging': 'passed@99999999999999999',
+      'tests.last.flashlight': '@5',
     });
 
     final runs = await repo.all();
@@ -72,4 +75,33 @@ void main() {
 
     await emitted;
   });
+
+  test('a failed write throws and does not emit changes', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = TestResultsRepositoryImpl(_FailingPrefs());
+    var emitted = false;
+    repo.changes.listen((_) => emitted = true);
+
+    await expectLater(
+      repo.save(
+        TestRun(
+          test: DeviceTest.display,
+          result: TestResult.passed,
+          at: DateTime.fromMillisecondsSinceEpoch(1),
+        ),
+      ),
+      throwsA(isA<AppException>()),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(emitted, isFalse);
+  });
+}
+
+class _FailingPrefs implements SharedPreferences {
+  @override
+  Future<bool> setString(String key, String value) async => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
