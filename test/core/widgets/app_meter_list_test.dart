@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_meter_list.dart';
 import 'package:spectra/core/widgets/app_progress_bar.dart';
 
@@ -22,5 +24,9 @@ void main() {
     expect(find.text('Núcleo 0'), findsOneWidget);
     expect(find.text('1,70 GHz'), findsOneWidget);
     expect(find.byType(AppProgressBar), findsNWidgets(2));
+    expect(
+      tester.widget<Text>(find.text('2,91 GHz')).style!.color,
+      (dark ? AppColors.dark : AppColors.light).primaryForeground,
+    );
   });
 }

@@ -54,7 +54,7 @@ class AppBottomNav extends StatelessWidget {
             child: Row(
               children: [
                 for (var i = 0; i < items.length; i++)
-                  Expanded(child: _tab(c.primary, c.textMuted, i)),
+                  Expanded(child: _tab(c.primaryForeground, c.textMuted, i)),
               ],
             ),
           ),

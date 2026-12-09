@@ -28,7 +28,7 @@ class AppEmptyView extends StatelessWidget {
     final c = context.colors;
     return _StateLayout(
       icon: icon,
-      iconColor: c.primary,
+      iconColor: c.primaryForeground,
       iconBackground: c.primarySubtle,
       title: title,
       message: message,

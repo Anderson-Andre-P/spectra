@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
@@ -52,6 +53,34 @@ void main() {
     );
     await tester.tap(find.text('Perfil'));
     expect(tapped, 1);
+  });
+
+  testBothThemes('bottom nav draws the current tab in the blue foreground', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await pumpApp(
+      tester,
+      AppBottomNav(
+        items: const [
+          AppBottomNavItem(icon: Icons.home_outlined, label: 'Início'),
+          AppBottomNavItem(icon: Icons.person_outline, label: 'Perfil'),
+        ],
+        currentIndex: 0,
+        onTap: (_) {},
+      ),
+      dark: dark,
+    );
+    expect(
+      tester.widget<Text>(find.text('Início')).style!.color,
+      c.primaryForeground,
+    );
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.home_outlined)).color,
+      c.primaryForeground,
+    );
+    expect(tester.widget<Text>(find.text('Perfil')).style!.color, c.textMuted);
   });
 
   testBothThemes('bottom nav has rounded top corners and square bottom', (
@@ -156,6 +185,10 @@ void main() {
       dark: dark,
     );
     expect(find.text('Vazio'), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.inbox_outlined)).color,
+      (dark ? AppColors.dark : AppColors.light).primaryForeground,
+    );
     expect(find.byType(ButtonStyleButton), findsNothing);
     expect(find.byType(InkWell), findsNothing);
   });

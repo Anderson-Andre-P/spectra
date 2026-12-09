@@ -70,7 +70,7 @@ class _TabItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fg = selected ? c.primary : c.textMuted;
+    final fg = selected ? c.primaryForeground : c.textMuted;
     return MergeSemantics(
       child: Semantics(
         button: true,

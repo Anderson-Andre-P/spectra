@@ -12,7 +12,7 @@ const _tabs = [
 ];
 
 void main() {
-  testBothThemes('the selected tab is primary and underlined', (
+  testBothThemes('the selected tab is the blue foreground and underlined', (
     tester,
     dark,
   ) async {
@@ -24,7 +24,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.text('Visão geral')).style!.color,
-      c.primary,
+      c.primaryForeground,
     );
     expect(
       tester.widget<Text>(find.text('Histórico')).style!.color,

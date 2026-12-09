@@ -5,11 +5,12 @@ import '../theme/app_colors.dart';
 /// Semantic tone of a badge, banner or toast.
 enum AppTone { neutral, primary, success, alert, danger, info }
 
-/// Foreground (solid) and background (subtle) colours of each [AppTone].
+/// Foreground (text and icons on a surface or on the tint) and background
+/// (subtle tint) colours of each [AppTone].
 extension AppToneColors on AppColors {
   Color toneForeground(AppTone tone) => switch (tone) {
     AppTone.neutral => textSecondary,
-    AppTone.primary => primary,
+    AppTone.primary => primaryForeground,
     AppTone.success => success,
     AppTone.alert => alert,
     AppTone.danger => danger,

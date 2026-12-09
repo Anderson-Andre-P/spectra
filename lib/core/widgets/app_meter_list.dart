@@ -54,7 +54,7 @@ class AppMeterList extends StatelessWidget {
                       Text(
                         meters[i].reading,
                         style: AppTypography.monoBold.copyWith(
-                          color: c.primary,
+                          color: c.primaryForeground,
                         ),
                       ),
                     ],

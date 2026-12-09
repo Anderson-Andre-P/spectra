@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/widgets/app_icon_box.dart';
 import 'package:spectra/core/widgets/app_progress_bar.dart';
@@ -44,6 +45,25 @@ void main() {
     expect(
       find.byIcon(Icons.star_outline),
       findsNWidgets(AppTone.values.length),
+    );
+  });
+
+  testBothThemes('a primary icon box draws its icon in the blue foreground', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await pumpApp(tester, const AppIconBox(icon: Icons.memory), dark: dark);
+    final box = tester.widget<Container>(
+      find.ancestor(
+        of: find.byIcon(Icons.memory),
+        matching: find.byType(Container),
+      ),
+    );
+    expect((box.decoration! as BoxDecoration).color, c.primarySubtle);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.memory)).color,
+      c.primaryForeground,
     );
   });
 }
