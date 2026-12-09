@@ -524,6 +524,87 @@ void main() {
     expect(gpu.semanticLabel, 'GPU, ${_pt.noReading}, últimos 5 min');
   });
 
+  testBothThemes('a cpu and gpu this phone never gives say so (frame 30b)', (
+    tester,
+    dark,
+  ) async {
+    final none = ReadingSeries(points: List.filled(150, null));
+    await _pump(
+      tester,
+      dark: dark,
+      size: const Size(390, 1100),
+      state: DashboardState(
+        series: {..._frame30.series, Reading.cpu: none, Reading.gpu: none},
+        unavailable: const {Reading.cpu, Reading.gpu},
+      ),
+    );
+    expect(find.text(_dpt.unavailableHere), findsNWidgets(2));
+    for (final title in [_pt.cpu, _pt.gpu]) {
+      final card = tester.widget<AppChartCard>(_chart(title));
+      expect(card.collectingLabel, _dpt.unavailableHere);
+      expect(card.value, DeviceStrings.unavailable);
+      expect(card.unit, isNull);
+      expect(card.caption, 'mín. — · máx. —');
+      expect(card.semanticLabel, '$title, Indisponível neste aparelho');
+    }
+    // Same box as the cards that draw a plot.
+    expect(
+      tester.getSize(_chart(_pt.cpu)),
+      tester.getSize(_chart(_pt.ramLabel)),
+    );
+    expect(
+      tester.widget<AppChartCard>(_chart(_pt.ramLabel)).collectingLabel,
+      isNull,
+    );
+  });
+
+  testBothThemes('the unavailable notice is read as one sentence', (
+    tester,
+    dark,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final none = ReadingSeries(points: List.filled(150, null));
+    await _pump(
+      tester,
+      dark: dark,
+      state: DashboardState(
+        series: {..._frame30.series, Reading.gpu: none},
+        unavailable: const {Reading.gpu},
+      ),
+    );
+    expect(
+      tester.getSemantics(_chart(_pt.gpu)),
+      isSemantics(
+        label: 'GPU, Indisponível neste aparelho',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testBothThemes('text scale 2.0 keeps the unavailable cards whole', (
+    tester,
+    dark,
+  ) async {
+    final none = ReadingSeries(points: List.filled(150, null));
+    await _pump(
+      tester,
+      dark: dark,
+      size: const Size(360, 640),
+      textScale: 2,
+      state: DashboardState(
+        series: {..._frame30.series, Reading.cpu: none, Reading.gpu: none},
+        unavailable: const {Reading.cpu, Reading.gpu},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(_chart(_pt.cpu)).height,
+      tester.getSize(_chart(_pt.gpu)).height,
+    );
+  });
+
   testBothThemes('an empty dashboard and phone show dashes', (
     tester,
     dark,

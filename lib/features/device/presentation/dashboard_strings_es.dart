@@ -10,6 +10,8 @@ final class DashboardStringsEs extends DashboardStrings {
   @override
   String get collecting => 'Recopilando datos…';
   @override
+  String get unavailableHere => 'No disponible en este dispositivo';
+  @override
   String range(String min, String max) => 'mín. $min · máx. $max';
   @override
   String storageCaption(String total, String free) =>

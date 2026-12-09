@@ -21,6 +21,7 @@ void main() {
     const s = DashboardStringsPt();
     expect(s.now, 'agora');
     expect(s.collecting, 'Coletando dados…');
+    expect(s.unavailableHere, 'Indisponível neste aparelho');
     expect(s.range('19 %', '51 %'), 'mín. 19 % · máx. 51 %');
     expect(s.storageCaption('256 GB', '114 GB'), 'de 256 GB · 114 GB livres');
     expect(
@@ -37,6 +38,7 @@ void main() {
       final lines = [
         s.now,
         s.collecting,
+        s.unavailableHere,
         s.range('a', 'b'),
         s.storageCaption('a', 'b'),
         s.chartSemantics('a', 'b', DashboardPeriod.oneHour),
@@ -46,5 +48,13 @@ void main() {
     }
     expect(const DashboardStringsEn().collecting, 'Collecting data…');
     expect(const DashboardStringsEs().now, 'ahora');
+    expect(
+      const DashboardStringsEn().unavailableHere,
+      'Not available on this device',
+    );
+    expect(
+      const DashboardStringsEs().unavailableHere,
+      'No disponible en este dispositivo',
+    );
   });
 }

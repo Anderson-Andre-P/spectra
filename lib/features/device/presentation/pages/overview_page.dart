@@ -132,8 +132,15 @@ class _Dashboard extends StatelessWidget {
       required List<AppChartSeries> series,
       double? minY,
       double? maxY,
+      bool unavailable = false,
     }) {
-      final collecting = _collecting(readings);
+      // A reading the phone never gives says so where the plot goes
+      // (frame 30b); one still gathering says it is collecting (frame 32).
+      final notice = unavailable
+          ? ds.unavailableHere
+          : _collecting(readings)
+          ? ds.collecting
+          : null;
       final spoken = value == DeviceStrings.unavailable
           ? s.noReading
           : [value, ?unit].join(' ');
@@ -143,19 +150,21 @@ class _Dashboard extends StatelessWidget {
         value: value,
         unit: unit,
         caption: caption,
-        series: collecting
-            // While collecting, the frame has no legend.
+        series: notice != null
+            // In place of a plot, the frame has no legend.
             ? [
                 for (final x in series)
                   AppChartSeries(points: x.points, shade: x.shade),
               ]
             : series,
-        collectingLabel: collecting ? ds.collecting : null,
+        collectingLabel: notice,
         minY: minY,
         maxY: maxY,
         startLabel: DashboardStrings.ago(period),
         endLabel: ds.now,
-        semanticLabel: ds.chartSemantics(title, spoken, period),
+        semanticLabel: unavailable
+            ? [title, ds.unavailableHere].join(', ')
+            : ds.chartSemantics(title, spoken, period),
         onTap: () => onOpen(part),
       );
     }
@@ -173,6 +182,7 @@ class _Dashboard extends StatelessWidget {
         series: [AppChartSeries(points: r.points)],
         minY: 0,
         maxY: _percentMax,
+        unavailable: dashboard.unavailable.contains(reading),
       );
     }
 
@@ -373,6 +383,7 @@ typedef _ChartBuilder = AppChartCard Function({
   required List<AppChartSeries> series,
   double? minY,
   double? maxY,
+  bool unavailable,
 });
 
 /// "Spectra", the subtitle under it and the round gear at the top right.

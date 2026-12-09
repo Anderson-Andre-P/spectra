@@ -35,6 +35,9 @@ abstract class DashboardStrings {
   /// In place of a plot with too little data.
   String get collecting;
 
+  /// In place of the plot of a reading this phone never gives.
+  String get unavailableHere;
+
   /// `mín. 19 % · máx. 51 %`.
   String range(String min, String max);
 
