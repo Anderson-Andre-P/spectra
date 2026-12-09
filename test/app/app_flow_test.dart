@@ -46,9 +46,8 @@ class _FakeChannel implements DeviceChannel {
 Future<GoRouter> _start(WidgetTester tester) async {
   await sl.reset();
   setupDependencies();
-  sl
-    ..unregister<DeviceChannel>()
-    ..registerSingleton<DeviceChannel>(_FakeChannel());
+  await sl.unregister<DeviceChannel>();
+  sl.registerSingleton<DeviceChannel>(_FakeChannel());
   usePhoneScreen(tester);
   final router = AppRouter.create();
   await tester.pumpWidget(App(router: router));
