@@ -82,6 +82,17 @@ void main() {
     expect(grid.left, 24);
     expect(grid.width, 342);
     expect(grid.height, 8 * 48 + 7 * 7);
+    final cell = tester.getRect(
+      find
+          .descendant(
+            of: find.byKey(TouchscreenTestPage.gridKey),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(cell.topLeft, grid.topLeft);
+    expect(cell.height, 48);
+    expect(cell.width, closeTo((342 - 5 * 7) / 6, .01));
     final caption = tester.getRect(find.text('0 de 48 áreas tocadas'));
     expect(caption.top - grid.bottom, 16);
     final live = tester.getRect(find.byKey(TestScaffold.liveKey));

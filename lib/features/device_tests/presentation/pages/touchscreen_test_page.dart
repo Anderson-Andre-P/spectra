@@ -169,6 +169,7 @@ class _Cells extends StatelessWidget {
           SizedBox(
             height: AppSizes.testTouchCell,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var column = 0; column < columns; column++) ...[
                   if (column > 0) SizedBox(width: gap),
