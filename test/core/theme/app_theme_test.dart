@@ -107,6 +107,28 @@ void main() {
     expect(AppSizes.statBadge, 28);
   });
 
+  test('chart card tokens match the "Cartão de gráfico" frame', () {
+    expect(AppSpacing.xsPlus, 6);
+    expect(AppSpacing.smPlus, 10);
+    expect(AppRadius.badge, 8);
+    expect(AppSizes.statBadgeIcon, 16);
+    expect(AppSizes.chartPlot, 56);
+    expect(AppSizes.chartLine, 2);
+    expect(AppSizes.legendDot, 6);
+    final lines = {
+      AppTypography.chartTitle: 13,
+      AppTypography.chartValue: 36,
+      AppTypography.chartUnit: 15,
+      AppTypography.chartCaption: 14,
+      AppTypography.chartMicro: 12,
+    };
+    for (final MapEntry(key: style, value: line) in lines.entries) {
+      expect(style.fontSize! * style.height!, closeTo(line, 1e-9));
+    }
+    expect(AppTypography.chartTitle.fontWeight, FontWeight.w600);
+    expect(AppTypography.chartTitle.letterSpacing, 0.8);
+  });
+
   testWidgets('context.colors reads the active palette', (tester) async {
     late Color card;
     await tester.pumpWidget(

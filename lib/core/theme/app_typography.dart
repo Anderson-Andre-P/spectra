@@ -106,6 +106,30 @@ abstract final class AppTypography {
   static TextStyle get microBold =>
       _base.copyWith(fontSize: 10.5.sp, fontWeight: FontWeight.w700);
 
+  // Chart card ("Cartão de gráfico"). Each line is as tall as the frame's
+  // text box (Inter's auto line height, rounded), so the card measures the
+  // same 196 on every font.
+
+  /// Title of a chart card — render in CAPS.
+  static TextStyle get chartTitle => _base.copyWith(
+    fontSize: 11.sp,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.8,
+    height: 13 / 11,
+  );
+
+  /// The reading of a chart card ([metric] on a 36 line).
+  static TextStyle get chartValue => metric.copyWith(height: 36 / 30);
+
+  /// Unit beside the reading of a chart card.
+  static TextStyle get chartUnit => labelMedium.copyWith(height: 15 / 12);
+
+  /// "mín. … · máx. …" under the reading; "Coletando dados…".
+  static TextStyle get chartCaption => caption.copyWith(height: 14 / 11.5);
+
+  /// Legend entries and axis ends of a chart card.
+  static TextStyle get chartMicro => micro.copyWith(height: 12 / 10);
+
   /// Codes and identifiers.
   static TextStyle get mono => TextStyle(
     fontFamily: monoFamily,

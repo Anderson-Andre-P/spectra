@@ -24,7 +24,13 @@ abstract final class AppSpacing {
   /// metric's label and value).
   static double get xxs => 2.r;
   static double get xs => 4.r;
+
+  /// 6, between [xs] and [sm]: the rows of a chart card.
+  static double get xsPlus => 6.r;
   static double get sm => 8.r;
+
+  /// 10, between [sm] and [md]: the entries of a chart legend.
+  static double get smPlus => 10.r;
   static double get md => 12.r;
   static double get lg => 16.r;
   static double get xl => 20.r;
@@ -42,6 +48,9 @@ abstract final class AppRadius {
   /// The speaker's corner of a chat bubble.
   static double get tail => 4.r;
   static double get xs => 6.r;
+
+  /// 8, the solid tone badge in the header of a chart card.
+  static double get badge => 8.r;
   static double get sm => 9.r;
 
   /// 10, between [sm] and [md]: day tiles, the settings icon box and the
@@ -53,6 +62,7 @@ abstract final class AppRadius {
   static const double full = 999;
 
   static BorderRadius get brXs => BorderRadius.all(Radius.circular(xs));
+  static BorderRadius get brBadge => BorderRadius.all(Radius.circular(badge));
   static BorderRadius get brSm => BorderRadius.all(Radius.circular(sm));
   static BorderRadius get brSmPlus => BorderRadius.all(Radius.circular(smPlus));
   static BorderRadius get brMd => BorderRadius.all(Radius.circular(md));
@@ -262,6 +272,14 @@ abstract final class AppSizes {
 
   /// Solid tone badge in the header of a stat or chart card.
   static double get statBadge => 28.r;
+
+  /// White glyph inside the chart card's [statBadge].
+  static double get statBadgeIcon => 16.r;
+
+  /// Plot of a chart card, its line and the colour dot of its legend.
+  static double get chartPlot => 56.h;
+  static double get chartLine => 2.r;
+  static double get legendDot => 6.r;
 
   /// Toasts never grow wider than this on a tablet.
   static double get toastMaxWidth => 500.w;
