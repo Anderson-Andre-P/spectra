@@ -16,6 +16,23 @@ void main() {
       expect(c.danger, const Color(0xFFC81E1E));
     });
 
+    test(
+      'blue foreground: the primary blue on light, a light blue on dark',
+      () {
+        expect(AppColors.light.primaryForeground, const Color(0xFF004AC6));
+        expect(AppColors.dark.primaryForeground, const Color(0xFF9FBDF0));
+      },
+    );
+
+    test('strong tones are the same solid colours in both themes', () {
+      for (final c in [AppColors.light, AppColors.dark]) {
+        expect(c.successStrong, const Color(0xFF12855B));
+        expect(c.alertStrong, const Color(0xFFB24A08));
+        expect(c.dangerStrong, const Color(0xFFC81E1E));
+        expect(c.infoStrong, const Color(0xFF0E7490));
+      }
+    });
+
     test('dark uses the dark design-system values', () {
       final c = AppTheme.dark().extension<AppColors>()!;
       expect(c.primary, const Color(0xFF5B92F0));

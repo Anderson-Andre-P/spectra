@@ -10,6 +10,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primaryHover,
     required this.primarySubtle,
     required this.onPrimary,
+    required this.primaryForeground,
     required this.screen,
     required this.card,
     required this.field,
@@ -25,13 +26,17 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.focus,
     required this.success,
     required this.successSubtle,
+    required this.successStrong,
     required this.alert,
     required this.alertSubtle,
     required this.alertText,
+    required this.alertStrong,
     required this.danger,
     required this.dangerSubtle,
+    required this.dangerStrong,
     required this.info,
     required this.infoSubtle,
+    required this.infoStrong,
     required this.scrim,
     required this.inverse,
     required this.onInverse,
@@ -49,6 +54,13 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Text and icons on solid primary.
   final Color onPrimary;
+
+  /// Blue text and icons drawn on a surface ([screen], [card], [raised])
+  /// or on [primarySubtle]: the selected tab, a tinted icon box, a tonal
+  /// button. Never on a solid [primary] fill, which carries [onPrimary].
+  /// Same as [primary] in light; a lighter blue in dark, where the solid
+  /// fill is too dark to read on the dark surfaces.
+  final Color primaryForeground;
 
   /// Screen background.
   final Color screen;
@@ -95,6 +107,11 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Success band / badge background.
   final Color successSubtle;
 
+  /// Solid green fill under a white icon (solid icon box, success
+  /// button). The same in both themes: the dark [success] is too light
+  /// for white.
+  final Color successStrong;
+
   /// Pending, non-blocking warning.
   final Color alert;
 
@@ -105,17 +122,29 @@ class AppColors extends ThemeExtension<AppColors> {
   /// reach AA on a light surface.
   final Color alertText;
 
+  /// Solid orange fill under a white icon (solid icon box). The same in
+  /// both themes: [alert] is too light for white.
+  final Color alertStrong;
+
   /// Error, overdue, irreversible action.
   final Color danger;
 
   /// Error band / badge background.
   final Color dangerSubtle;
 
+  /// Solid red fill under a white icon (solid icon box). The same in both
+  /// themes: the dark [danger] is too light for white.
+  final Color dangerStrong;
+
   /// System information, contextual tip.
   final Color info;
 
   /// Info band background.
   final Color infoSubtle;
+
+  /// Solid teal fill under a white icon (solid icon box). The same in
+  /// both themes: the dark [info] is too light for white.
+  final Color infoStrong;
 
   /// Overlay behind dialogs and sheets (42%).
   final Color scrim;
@@ -134,6 +163,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryHover: Color(0xFF00379A),
     primarySubtle: Color(0xFFEDF3FE),
     onPrimary: Color(0xFFFFFFFF),
+    primaryForeground: Color(0xFF004AC6),
     screen: Color(0xFFF7F9FB),
     card: Color(0xFFFFFFFF),
     field: Color(0xFFFBFCFE),
@@ -149,13 +179,17 @@ class AppColors extends ThemeExtension<AppColors> {
     focus: Color(0xFF004AC6),
     success: Color(0xFF12855B),
     successSubtle: Color(0xFFE4F4EC),
+    successStrong: Color(0xFF12855B),
     alert: Color(0xFFE0A008),
     alertSubtle: Color(0xFFFEF4DA),
     alertText: Color(0xFF946200),
+    alertStrong: Color(0xFFB24A08),
     danger: Color(0xFFC81E1E),
     dangerSubtle: Color(0xFFFDE7E7),
+    dangerStrong: Color(0xFFC81E1E),
     info: Color(0xFF0E7490),
     infoSubtle: Color(0xFFE2F1F5),
+    infoStrong: Color(0xFF0E7490),
     scrim: Color(0x6B0B1628),
     inverse: Color(0xFF22304A),
     onInverse: Color(0xFFFFFFFF),
@@ -167,6 +201,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryHover: Color(0xFF7BA8F5),
     primarySubtle: Color(0xFF16294A),
     onPrimary: Color(0xFF08122A),
+    primaryForeground: Color(0xFF9FBDF0),
     screen: Color(0xFF0E1626),
     card: Color(0xFF16213A),
     field: Color(0xFF1B2740),
@@ -182,13 +217,17 @@ class AppColors extends ThemeExtension<AppColors> {
     focus: Color(0xFF5B92F0),
     success: Color(0xFF3FBF8C),
     successSubtle: Color(0xFF12301F),
+    successStrong: Color(0xFF12855B),
     alert: Color(0xFFF0B54B),
     alertSubtle: Color(0xFF3A2A12),
     alertText: Color(0xFFF0B54B),
+    alertStrong: Color(0xFFB24A08),
     danger: Color(0xFFF27A7A),
     dangerSubtle: Color(0xFF3A1A1C),
+    dangerStrong: Color(0xFFC81E1E),
     info: Color(0xFF5FC6DE),
     infoSubtle: Color(0xFF12303A),
+    infoStrong: Color(0xFF0E7490),
     scrim: Color(0x6B0B1628),
     inverse: Color(0xFF1C2432),
     onInverse: Color(0xFFFFFFFF),
@@ -201,6 +240,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? primaryHover,
     Color? primarySubtle,
     Color? onPrimary,
+    Color? primaryForeground,
     Color? screen,
     Color? card,
     Color? field,
@@ -216,13 +256,17 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? focus,
     Color? success,
     Color? successSubtle,
+    Color? successStrong,
     Color? alert,
     Color? alertSubtle,
     Color? alertText,
+    Color? alertStrong,
     Color? danger,
     Color? dangerSubtle,
+    Color? dangerStrong,
     Color? info,
     Color? infoSubtle,
+    Color? infoStrong,
     Color? scrim,
     Color? inverse,
     Color? onInverse,
@@ -232,6 +276,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primaryHover: primaryHover ?? this.primaryHover,
     primarySubtle: primarySubtle ?? this.primarySubtle,
     onPrimary: onPrimary ?? this.onPrimary,
+    primaryForeground: primaryForeground ?? this.primaryForeground,
     screen: screen ?? this.screen,
     card: card ?? this.card,
     field: field ?? this.field,
@@ -247,13 +292,17 @@ class AppColors extends ThemeExtension<AppColors> {
     focus: focus ?? this.focus,
     success: success ?? this.success,
     successSubtle: successSubtle ?? this.successSubtle,
+    successStrong: successStrong ?? this.successStrong,
     alert: alert ?? this.alert,
     alertSubtle: alertSubtle ?? this.alertSubtle,
     alertText: alertText ?? this.alertText,
+    alertStrong: alertStrong ?? this.alertStrong,
     danger: danger ?? this.danger,
     dangerSubtle: dangerSubtle ?? this.dangerSubtle,
+    dangerStrong: dangerStrong ?? this.dangerStrong,
     info: info ?? this.info,
     infoSubtle: infoSubtle ?? this.infoSubtle,
+    infoStrong: infoStrong ?? this.infoStrong,
     scrim: scrim ?? this.scrim,
     inverse: inverse ?? this.inverse,
     onInverse: onInverse ?? this.onInverse,
@@ -268,6 +317,11 @@ class AppColors extends ThemeExtension<AppColors> {
       primaryHover: Color.lerp(primaryHover, other.primaryHover, t)!,
       primarySubtle: Color.lerp(primarySubtle, other.primarySubtle, t)!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
+      primaryForeground: Color.lerp(
+        primaryForeground,
+        other.primaryForeground,
+        t,
+      )!,
       screen: Color.lerp(screen, other.screen, t)!,
       card: Color.lerp(card, other.card, t)!,
       field: Color.lerp(field, other.field, t)!,
@@ -283,13 +337,17 @@ class AppColors extends ThemeExtension<AppColors> {
       focus: Color.lerp(focus, other.focus, t)!,
       success: Color.lerp(success, other.success, t)!,
       successSubtle: Color.lerp(successSubtle, other.successSubtle, t)!,
+      successStrong: Color.lerp(successStrong, other.successStrong, t)!,
       alert: Color.lerp(alert, other.alert, t)!,
       alertSubtle: Color.lerp(alertSubtle, other.alertSubtle, t)!,
       alertText: Color.lerp(alertText, other.alertText, t)!,
+      alertStrong: Color.lerp(alertStrong, other.alertStrong, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       dangerSubtle: Color.lerp(dangerSubtle, other.dangerSubtle, t)!,
+      dangerStrong: Color.lerp(dangerStrong, other.dangerStrong, t)!,
       info: Color.lerp(info, other.info, t)!,
       infoSubtle: Color.lerp(infoSubtle, other.infoSubtle, t)!,
+      infoStrong: Color.lerp(infoStrong, other.infoStrong, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
       inverse: Color.lerp(inverse, other.inverse, t)!,
       onInverse: Color.lerp(onInverse, other.onInverse, t)!,
