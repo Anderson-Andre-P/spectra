@@ -1,10 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
+
+import 'dart:ui' show Tristate;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:spectra/features/settings/application/preferences_bloc.dart';
 import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
+import 'package:spectra/features/settings/presentation/widgets/language_sheet.dart';
 import 'package:spectra/features/settings/presentation/pages/settings_page.dart';
 import 'package:spectra/features/settings/presentation/settings_strings_pt.dart';
 
@@ -98,5 +103,64 @@ void main() {
     }
     await tester.tap(find.byTooltip('Voltar'));
     expect(calls, ['help', 'terms', 'privacy', 'about', 'back']);
+  });
+
+  testWidgets('the theme control follows the state', (tester) async {
+    whenListen(
+      bloc,
+      Stream.value(
+        const PreferencesState(AppPreferences(theme: ThemeChoice.dark)),
+      ),
+      initialState: const PreferencesState(
+        AppPreferences(theme: ThemeChoice.light),
+      ),
+    );
+    await pump(tester);
+    AppSegmentedControl<ThemeChoice> control() =>
+        tester.widget(find.byType(AppSegmentedControl<ThemeChoice>));
+    expect(control().selected, ThemeChoice.light);
+    await tester.pump();
+    expect(control().selected, ThemeChoice.dark);
+  });
+
+  testBothThemes('the selected language row is a selected radio item', (
+    tester,
+    dark,
+  ) async {
+    when(() => bloc.state).thenReturn(
+      const PreferencesState(AppPreferences(language: LanguageChoice.es)),
+    );
+    final handle = tester.ensureSemantics();
+    await pump(tester, dark: dark);
+    await tester.tap(find.text(_s.language));
+    await tester.pumpAndSettle();
+    final node = tester.getSemantics(
+      find.ancestor(
+        of: find.descendant(
+          of: find.byType(LanguageSheet),
+          matching: find.text('Español'),
+        ),
+        matching: find.byType(MergeSemantics),
+      ),
+    );
+    final data = node.getSemanticsData();
+    expect(data.label, contains('Español'));
+    final flags = data.flagsCollection;
+    expect(flags.isSelected, Tristate.isTrue);
+    expect(flags.isInMutuallyExclusiveGroup, isTrue);
+    handle.dispose();
+  });
+
+  testBothThemes('settings fits at text scale 2.0', (tester, dark) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    when(() => bloc.state).thenReturn(
+      const PreferencesState(AppPreferences(language: LanguageChoice.ptBr)),
+    );
+    await pump(tester, dark: dark);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Português (Brasil)'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }
