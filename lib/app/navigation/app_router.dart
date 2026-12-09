@@ -180,6 +180,7 @@ abstract final class AppRouter {
               context: context,
               applicationName: AboutStrings.appName,
             ),
+            onOpenLinkedIn: () => sl<ExternalLinks>().open(Contact.site),
           ),
         ),
       ),

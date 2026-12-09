@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_icon_box.dart';
 import '../../../../core/widgets/app_info_rows.dart';
 import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/widgets/section_overline.dart';
 import '../../application/about_bloc.dart';
 import '../about_strings.dart';
 
@@ -23,10 +24,22 @@ class AboutPage extends StatelessWidget {
     super.key,
     required this.onBack,
     required this.onOpenLicenses,
+    required this.onOpenLinkedIn,
   });
 
   final VoidCallback onBack;
   final VoidCallback onOpenLicenses;
+
+  /// Opens the developer's LinkedIn; reports whether it could be opened.
+  final Future<bool> Function() onOpenLinkedIn;
+
+  Future<void> _openLinkedIn(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AboutStrings.of(context).cannotOpen;
+    if (!await onOpenLinkedIn()) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +117,26 @@ class AboutPage extends StatelessWidget {
               AppInfoRow(s.serverLabel, s.serverValue),
               AppInfoRow(s.developerLabel, Contact.owner),
             ],
+          ),
+          SizedBox(height: AppSpacing.lg),
+          SectionOverline(s.contactSection),
+          SizedBox(height: AppSpacing.sm),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Semantics(
+              link: true,
+              label: '${s.linkedIn}, ${AboutStrings.linkedInHandle}',
+              onTap: () => _openLinkedIn(context),
+              excludeSemantics: true,
+              child: AppListTile(
+                key: const ValueKey('about-linkedin'),
+                leading: const AppIconBox(icon: Icons.link),
+                title: s.linkedIn,
+                subtitle: AboutStrings.linkedInHandle,
+                trailing: Icon(Icons.open_in_new, color: c.textMuted),
+                onTap: () => _openLinkedIn(context),
+              ),
+            ),
           ),
           SizedBox(height: AppSpacing.lg),
           AppCard(

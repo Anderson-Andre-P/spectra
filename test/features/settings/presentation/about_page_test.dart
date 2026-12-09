@@ -25,8 +25,12 @@ class _Repo implements AppInfoRepository {
 
 void main() {
   late List<String> calls;
+  late bool opens;
 
-  setUp(() => calls = []);
+  setUp(() {
+    calls = [];
+    opens = true;
+  });
 
   Future<void> pump(
     WidgetTester tester, {
@@ -35,7 +39,7 @@ void main() {
     Locale locale = const Locale('pt', 'BR'),
     double textScale = 1,
   }) async {
-    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await pumpApp(
@@ -50,6 +54,10 @@ void main() {
           child: AboutPage(
             onBack: () => calls.add('back'),
             onOpenLicenses: () => calls.add('licenses'),
+            onOpenLinkedIn: () async {
+              calls.add('linkedin');
+              return opens;
+            },
           ),
         ),
       ),
@@ -93,6 +101,52 @@ void main() {
     expect(calls, ['licenses', 'back']);
   });
 
+  testBothThemes('lists the LinkedIn contact below the developer row', (
+    tester,
+    dark,
+  ) async {
+    await pump(tester, dark: dark);
+    final developer = tester.getBottomLeft(find.text(Contact.owner)).dy;
+    expect(find.text('CONTATO'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('CONTATO')).dy, greaterThan(developer));
+    expect(find.text('LinkedIn'), findsOneWidget);
+    expect(find.text('anderson-andre-pereira'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('LinkedIn')).dy,
+      greaterThan(tester.getTopLeft(find.text('CONTATO')).dy),
+    );
+  });
+
+  testWidgets('the LinkedIn row is a link with a spoken label', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester);
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('about-linkedin'))),
+      matchesSemantics(
+        label: 'LinkedIn, anderson-andre-pereira',
+        isLink: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('tapping LinkedIn opens it, and says so when it cannot', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('about-linkedin')));
+    await tester.pump();
+    expect(calls, ['linkedin']);
+    expect(find.byType(SnackBar), findsNothing);
+
+    opens = false;
+    await tester.tap(find.byKey(const ValueKey('about-linkedin')));
+    await tester.pump();
+    expect(calls, ['linkedin', 'linkedin']);
+    expect(find.text('Nenhum app disponível para abrir isso.'), findsOneWidget);
+  });
+
   testWidgets('is translated to English', (tester) async {
     await pump(tester, locale: const Locale('en', 'US'));
     expect(find.text('About'), findsOneWidget);
@@ -104,6 +158,11 @@ void main() {
       tester,
     ) async {
       await pump(tester, dark: dark, textScale: 2);
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('about-linkedin')),
+        200,
+      );
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('about-licenses')),
