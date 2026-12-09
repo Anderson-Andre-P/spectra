@@ -89,7 +89,7 @@ void main() {
   ];
 
   /// Pairs of the current palette that do not reach AA yet — a decision for
-  /// the design system, recorded in docs/design-system-backlog.md. Each one
+  /// the design system. Each one
   /// must still be below its target: once the palette is fixed, this test
   /// fails until the pair leaves the list.
   const knownLow = <String, Set<_Pair>>{
