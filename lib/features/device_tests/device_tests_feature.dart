@@ -2,9 +2,11 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/platform/hardware_test_channel.dart';
+import 'application/test_session_bloc.dart';
 import 'data/test_capabilities_repository_impl.dart';
 import 'data/test_hardware_repository_impl.dart';
 import 'data/test_results_repository_impl.dart';
+import 'domain/entities/device_test.dart';
 import 'domain/repositories/test_capabilities_repository.dart';
 import 'domain/repositories/test_hardware_repository.dart';
 import 'domain/repositories/test_results_repository.dart';
@@ -50,5 +52,9 @@ void registerDeviceTestsFeature(GetIt sl) {
     ..registerLazySingleton(() => ReadProximityRange(sl()))
     ..registerLazySingleton(() => ReadCharging(sl()))
     ..registerLazySingleton(() => WatchHeadphones(sl()))
-    ..registerLazySingleton(() => ReadBluetooth(sl()));
+    ..registerLazySingleton(() => ReadBluetooth(sl()))
+    // One per test screen: `sl<TestSessionBloc>(param1: [DeviceTest.x])`.
+    ..registerFactoryParam<TestSessionBloc, List<DeviceTest>, void>(
+      (tests, _) => TestSessionBloc(tests, sl(), sl()),
+    );
 }
