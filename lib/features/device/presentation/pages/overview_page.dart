@@ -31,7 +31,12 @@ class OverviewPage extends StatelessWidget {
     super.key,
     required this.onOpenSettings,
     required this.onOpen,
+    this.testsShortcut,
   });
+
+  /// The card below the grid that leads to the device tests (frame 37). It
+  /// comes from the caller, since this feature cannot import the tests one.
+  final Widget? testsShortcut;
 
   /// Opens the settings screen from the gear next to the title.
   final VoidCallback onOpenSettings;
@@ -85,6 +90,7 @@ class OverviewPage extends StatelessWidget {
             dashboard: d,
             onOpenSettings: onOpenSettings,
             onOpen: onOpen,
+            testsShortcut: testsShortcut,
           ),
         ),
       ),
@@ -98,8 +104,10 @@ class _Dashboard extends StatelessWidget {
     required this.dashboard,
     required this.onOpenSettings,
     required this.onOpen,
+    required this.testsShortcut,
   });
 
+  final Widget? testsShortcut;
   final DeviceOverview overview;
   final DashboardState dashboard;
   final VoidCallback onOpenSettings;
@@ -255,6 +263,8 @@ class _Dashboard extends StatelessWidget {
           ),
           gap,
           StatRow(children: [_temperature(s, ds, chart), _storage(s, ds)]),
+          ?(testsShortcut == null ? null : gap),
+          ?testsShortcut,
         ].map(inMargin),
       ],
     );

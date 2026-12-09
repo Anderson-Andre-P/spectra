@@ -125,6 +125,7 @@ Future<_MockDashboard> _pump(
   bool scaled = false,
   ValueChanged<HardwarePart>? onOpen,
   VoidCallback? onOpenSettings,
+  Widget? testsShortcut,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -156,6 +157,7 @@ Future<_MockDashboard> _pump(
       child: OverviewPage(
         onOpenSettings: onOpenSettings ?? () {},
         onOpen: onOpen ?? (_) {},
+        testsShortcut: testsShortcut,
       ),
     ),
   );
@@ -223,6 +225,34 @@ void main() {
       OverviewPage.subtitle(_pt, empty),
       contains(DeviceStrings.unavailable),
     );
+  });
+
+  group('tests shortcut slot (frame 37)', () {
+    const slotKey = ValueKey('slot');
+    const slot = SizedBox(key: slotKey, height: 83);
+
+    for (final dark in [false, true]) {
+      testWidgets('sits below the grid, 14 under the last row, '
+          'in the 24 margin (${dark ? 'dark' : 'light'})', (tester) async {
+        await _pump(tester, dark: dark, testsShortcut: slot);
+        final target = find.byKey(slotKey);
+        await tester.scrollUntilVisible(target, 200);
+        final rect = tester.getRect(target);
+        expect(rect.top, greaterThan(tester.getRect(_sd).bottom));
+        expect(rect.top - tester.getRect(_sd).bottom, 14 - 0);
+        expect(rect.left, 24);
+        expect(rect.width, 342);
+        expect(
+          rect.top,
+          greaterThan(tester.getRect(_chart(_pt.temperature)).bottom),
+        );
+      });
+    }
+
+    testWidgets('without a slot nothing is added', (tester) async {
+      await _pump(tester);
+      expect(find.byKey(slotKey), findsNothing);
+    });
   });
 
   group('frame 30', () {
