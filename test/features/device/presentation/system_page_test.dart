@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/features/device/application/tab_bloc.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
@@ -15,6 +16,9 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             theme: dark ? AppTheme.dark() : AppTheme.light(),
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: AppLanguage.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: BlocProvider(
               create: (_) => TabBloc(),
               child: SystemPage(

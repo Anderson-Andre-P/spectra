@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/error/failure.dart';
 import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/features/device/application/sensors_bloc.dart';
@@ -111,6 +112,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: dark ? AppTheme.dark() : AppTheme.light(),
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: AppLanguage.supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: BlocProvider(
           create: (_) => SensorsBloc(
             _Info(const ResultFailure(UnavailableFailure())),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/l10n/app_language.dart';
+import 'device_strings_en.dart';
 import 'device_strings_pt.dart';
 
 /// User-facing copy of the device feature, one implementation per language.
@@ -11,7 +12,7 @@ abstract class DeviceStrings {
   static DeviceStrings of(BuildContext context) =>
       switch (AppLanguage.of(context)) {
         AppLanguage.ptBr => const DeviceStringsPt(),
-        AppLanguage.enUs => const DeviceStringsPt(),
+        AppLanguage.enUs => const DeviceStringsEn(),
         AppLanguage.es => const DeviceStringsPt(),
       };
 
