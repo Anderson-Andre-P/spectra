@@ -158,17 +158,19 @@ class AppTapTarget extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderTapTarget(minSize);
+      RenderAppTapTarget(minSize);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    _RenderTapTarget renderObject,
+    RenderAppTapTarget renderObject,
   ) => renderObject.minSize = minSize;
 }
 
-class _RenderTapTarget extends RenderShiftedBox {
-  _RenderTapTarget(this._minSize) : super(null);
+/// Lays out its child centred in at least [minSize], so the hit area of
+/// [AppTapTarget] reaches the touch target without changing the drawing.
+class RenderAppTapTarget extends RenderShiftedBox {
+  RenderAppTapTarget(this._minSize) : super(null);
 
   Size _minSize;
   Size get minSize => _minSize;
