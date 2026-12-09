@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/platform/device_channel.dart';
 import '../../core/usecase/usecase.dart';
+import 'application/dashboard_bloc.dart';
 import 'application/permission_bloc.dart';
 import 'application/section_bloc.dart';
 import 'application/sensors_bloc.dart';
@@ -122,6 +123,14 @@ void registerDeviceFeature(GetIt sl) {
       ),
     )
     ..registerFactory(TabBloc.new)
+    ..registerFactory(
+      () => DashboardBloc(
+        readPeriod: sl(),
+        savePeriod: sl(),
+        startHistory: sl(),
+        readHistory: sl(),
+      ),
+    )
     ..registerFactory(
       () => PermissionBloc(
         sl<CheckPermission>(),
