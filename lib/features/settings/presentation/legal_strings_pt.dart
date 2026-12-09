@@ -162,8 +162,14 @@ class LegalStringsPt extends LegalStrings {
       LegalSection(
         title: 'Armazenamento',
         body:
-            'O app guarda no aparelho apenas suas preferências, como tema e '
-            'idioma. Elas são apagadas quando você desinstala o app.',
+            'O app guarda no aparelho suas preferências, como tema e idioma. '
+            'No Android, o histórico em segundo plano registra CPU, GPU, '
+            'memória, bateria e temperaturas a cada 10 segundos e guarda os '
+            'últimos 70 minutos em um arquivo privado do app, que nenhum '
+            'outro app lê e que nunca sai do celular. Você pode desligá-lo em '
+            'Configurações, em Dados, ou pelo botão Parar da notificação. No '
+            'iPhone não há histórico. Tudo é apagado quando você desinstala o '
+            'app.',
       ),
       LegalSection(
         title: 'Compartilhamento',

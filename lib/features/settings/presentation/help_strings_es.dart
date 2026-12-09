@@ -113,6 +113,19 @@ class HelpStringsEs extends HelpStrings {
           'Idioma para cambiar el idioma de la app.',
     ),
     FaqItem(
+      id: 'history',
+      icon: Icons.history,
+      keywords: ['histórico', 'segundo plano', 'notificación', 'gráfico'],
+      question: '¿Qué es el historial en segundo plano?',
+      answer:
+          'En Android, Spectra registra CPU, GPU, memoria, batería y '
+          'temperaturas cada 10 segundos y guarda los últimos 70 minutos, '
+          'solo en tu dispositivo, para los gráficos de la pantalla de '
+          'inicio. Una notificación avisa que el registro está activo y '
+          'tiene el botón Detener. Lo activas o desactivas en Ajustes, en '
+          'Datos.',
+    ),
+    FaqItem(
       id: 'ios',
       icon: Icons.info,
       keywords: ['iphone', 'apple'],

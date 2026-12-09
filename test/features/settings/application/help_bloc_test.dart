@@ -147,6 +147,16 @@ void main() {
       ]);
     });
 
+    test('pt, en and es: "historico" finds only the history item', () async {
+      for (final faq in [
+        const HelpStringsPt().faq,
+        const HelpStringsEn().faq,
+        const HelpStringsEs().faq,
+      ]) {
+        expect(await search(faq, 'historico'), ['history']);
+      }
+    });
+
     test('keywords are not part of the shown copy', () {
       expect(const HelpStringsPt().faq[1].keywords, contains('permissão'));
     });

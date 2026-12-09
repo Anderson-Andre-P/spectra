@@ -162,8 +162,14 @@ class LegalStringsEn extends LegalStrings {
       LegalSection(
         title: 'Storage',
         body:
-            'The app keeps only your preferences on the device, such as theme '
-            'and language. They are erased when you uninstall the app.',
+            'The app keeps your preferences on the device, such as theme and '
+            'language. On Android, the background history records CPU, GPU, '
+            'memory, battery and temperatures every 10 seconds and keeps the '
+            'last 70 minutes in a private app file that no other app reads '
+            'and that never leaves the phone. You can turn it off in '
+            'Settings, under Data, or with the Stop button in the '
+            'notification. The iPhone keeps no history. Everything is erased '
+            'when you uninstall the app.',
       ),
       LegalSection(
         title: 'Sharing',

@@ -111,6 +111,18 @@ class HelpStringsEn extends HelpStrings {
           'Language to change the app language.',
     ),
     FaqItem(
+      id: 'history',
+      icon: Icons.history,
+      keywords: ['histórico', 'background', 'notification'],
+      question: 'What is the background history?',
+      answer:
+          'On Android, Spectra records CPU, GPU, memory, battery and '
+          'temperatures every 10 seconds and keeps the last 70 minutes, '
+          'only on your device, for the charts on the home screen. A '
+          'notification says the recording is on and has a Stop button. '
+          'You turn it on or off in Settings, under Data.',
+    ),
+    FaqItem(
       id: 'ios',
       icon: Icons.info,
       keywords: ['iphone', 'apple'],
