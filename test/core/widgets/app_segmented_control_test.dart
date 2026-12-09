@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_colors.dart';
@@ -149,5 +150,31 @@ void main() {
     expect(surface('Escuro').color, Colors.transparent);
     expect(style('Escuro').color, c.textMuted);
     expect(style('Escuro').fontWeight, FontWeight.w700);
+  });
+
+  testBothThemes('the focus ring on the selected pill is white', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await pumpApp(tester, _control((_) {}), dark: dark);
+
+    // The selected option (Claro) is the first in focus order.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+
+    final ring = find.descendant(
+      of: find.ancestor(
+        of: find.text('Claro'),
+        matching: find.byType(AppInteractive),
+      ),
+      matching: find.byKey(AppInteractive.focusRingKey),
+    );
+    expect(ring, findsOneWidget);
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(of: ring, matching: find.byType(DecoratedBox)),
+    );
+    final border = (box.decoration as BoxDecoration).border! as Border;
+    expect(border.top.color, c.onPrimary);
   });
 }

@@ -35,6 +35,7 @@ class AppInteractive extends StatefulWidget {
     required this.surface,
     required this.builder,
     this.ringInside = false,
+    this.ringColor,
   });
 
   /// `null` disables the control.
@@ -43,6 +44,11 @@ class AppInteractive extends StatefulWidget {
   final AppSurface Function(AppInteraction state) surface;
   final Widget Function(BuildContext context, AppInteraction state) builder;
   final bool ringInside;
+
+  /// Colour of the focus ring; `focus` when `null`. Pass `onPrimary` when
+  /// the ring is drawn inside a solid primary fill, where `focus` would
+  /// vanish.
+  final Color? ringColor;
 
   static const focusRingKey = ValueKey('app-interactive-focus-ring');
 
@@ -118,7 +124,7 @@ class _AppInteractiveState extends State<AppInteractive> {
                 decoration: BoxDecoration(
                   borderRadius: ringRadius,
                   border: Border.all(
-                    color: context.colors.focus,
+                    color: widget.ringColor ?? context.colors.focus,
                     width: AppSizes.focusRing,
                   ),
                 ),

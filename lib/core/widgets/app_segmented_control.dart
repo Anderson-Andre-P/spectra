@@ -80,6 +80,8 @@ class _Segment extends StatelessWidget {
           onTap: onTap,
           borderRadius: AppRadius.brSmPlus,
           ringInside: true,
+          // The ring sits inside the pill: white on the solid fill.
+          ringColor: selected ? c.onPrimary : null,
           surface: (state) => (
             color: selected ? c.primary : Colors.transparent,
             border: null,
