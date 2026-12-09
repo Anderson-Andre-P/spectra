@@ -205,6 +205,9 @@ abstract final class AppSizes {
   /// Icon box at the start of a settings row.
   static double get settingsIcon => 36.r;
 
+  /// The glyph inside the [settingsIcon] box.
+  static double get settingsGlyph => 20.r;
+
   /// Countdown ring: full screen, inside a card, and compact (beside other
   /// content). Its stroke is a share of the side.
   static double get countdownLg => 248.r;
