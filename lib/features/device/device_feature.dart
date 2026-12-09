@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/platform/device_channel.dart';
 import '../../core/usecase/usecase.dart';
@@ -6,6 +7,8 @@ import 'application/section_bloc.dart';
 import 'application/sensors_bloc.dart';
 import 'application/tab_bloc.dart';
 import 'data/device_repository_impl.dart';
+import 'data/permission_gateway.dart';
+import 'data/permission_repository_impl.dart';
 import 'domain/entities/battery_info.dart';
 import 'domain/entities/camera_info.dart';
 import 'domain/entities/capability_tests.dart';
@@ -23,8 +26,13 @@ import 'domain/entities/system_info.dart';
 import 'domain/entities/thermal_info.dart';
 import 'domain/entities/wireless_info.dart';
 import 'domain/repositories/device_repository.dart';
+import 'domain/repositories/permission_repository.dart';
+import 'domain/usecases/check_permission.dart';
+import 'domain/usecases/decline_permission.dart';
+import 'domain/usecases/open_permission_settings.dart';
 import 'domain/usecases/read_overview.dart';
 import 'domain/usecases/read_section.dart';
+import 'domain/usecases/request_permission.dart';
 import 'domain/usecases/watch_sensors.dart';
 
 /// How often each live section is read while its screen is seen.
@@ -42,7 +50,15 @@ void registerDeviceFeature(GetIt sl) {
     ..registerLazySingleton<DeviceChannel>(PlatformDeviceChannel.new)
     ..registerLazySingleton<DeviceRepository>(() => DeviceRepositoryImpl(sl()))
     ..registerLazySingleton(() => ReadOverview(sl()))
-    ..registerLazySingleton(() => WatchSensors(sl()));
+    ..registerLazySingleton(() => WatchSensors(sl()))
+    ..registerLazySingleton(PermissionGateway.new)
+    ..registerLazySingleton<PermissionRepository>(
+      () => PermissionRepositoryImpl(sl(), sl<SharedPreferences>(), sl()),
+    )
+    ..registerLazySingleton(() => CheckPermission(sl()))
+    ..registerLazySingleton(() => RequestPermission(sl()))
+    ..registerLazySingleton(() => DeclinePermission(sl()))
+    ..registerLazySingleton(() => OpenPermissionSettings(sl()));
 
   _live<DeviceOverview>(sl, (_) => sl<ReadOverview>(), interval: _fast);
   _live<CpuInfo>(
