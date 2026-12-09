@@ -21,18 +21,20 @@ void main() {
     expect(cpu.currentFrequencyKhz, 1455000);
   });
 
-  test('usage falls back to the cores speed when not measured', () {
+  test('the core speeds never stand in for a usage the platform did not '
+      'give', () {
     final cpu = cpuFromMap({
       'cores': [
         {'index': 0, 'maxKhz': 2000, 'curKhz': 1000},
         {'index': 1, 'maxKhz': 2000, 'curKhz': 2000},
       ],
     });
-    expect(cpu.usage, 75);
+    expect(cpu.usagePercent, isNull);
+    expect(cpu.cores.map((c) => c.load), [.5, 1]);
   });
 
-  test('a measured usage wins over the fallback', () {
-    expect(cpuFromMap({'usagePercent': 38}).usage, 38);
+  test('reads the usage the platform gives', () {
+    expect(cpuFromMap({'usagePercent': 38}).usagePercent, 38);
   });
 
   test('reads where the usage comes from', () {
@@ -55,7 +57,7 @@ void main() {
   test('an empty map gives an empty cpu', () {
     final cpu = cpuFromMap({});
     expect(cpu.cores, isEmpty);
-    expect(cpu.usage, isNull);
+    expect(cpu.usagePercent, isNull);
     expect(cpu.maxFrequencyKhz, isNull);
   });
 

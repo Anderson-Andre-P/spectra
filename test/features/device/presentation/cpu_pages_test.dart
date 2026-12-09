@@ -1,6 +1,9 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
+import 'package:spectra/features/device/application/section_bloc.dart';
+import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_cores_page.dart';
@@ -47,7 +50,7 @@ void main() {
       _cpu,
       CpuPage(onBack: () {}, onOpenCores: () => cores++),
       dark: dark,
-      sample: (c) => c.usage,
+      sample: (c) => c.usagePercent,
     );
     expect(find.text('Tensor G3'), findsOneWidget);
     expect(find.text('3 (1 + 2)'), findsOneWidget);
@@ -77,7 +80,7 @@ void main() {
       const CpuInfo(usagePercent: 41, usageSource: CpuUsageSource.frequency),
       CpuPage(onBack: () {}, onOpenCores: () {}),
       dark: dark,
-      sample: (c) => c.usage,
+      sample: (c) => c.usagePercent,
     );
     final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
     expect(chart.title, const DeviceStringsPt().cpuLoadChart);
@@ -93,10 +96,59 @@ void main() {
       const CpuInfo(usagePercent: 41, usageSource: CpuUsageSource.stat),
       CpuPage(onBack: () {}, onOpenCores: () {}),
       dark: dark,
-      sample: (c) => c.usage,
+      sample: (c) => c.usagePercent,
     );
     final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
     expect(chart.title, const DeviceStringsPt().cpuUsageChart);
+  });
+
+  group('a cpu the platform gives no usage for', () {
+    // Core speeds are there, but native measured nothing and named no
+    // source (an emulator's 1-2 kHz limits): no estimate is made in Dart.
+    const noUsage = CpuInfo(
+      cores: [CpuCore(index: 0, maxKhz: 2000, curKhz: 2000)],
+    );
+
+    Future<AppChartCard> readTimes(
+      WidgetTester tester,
+      int reads,
+      bool dark,
+    ) async {
+      await pumpSection<CpuInfo>(
+        tester,
+        noUsage,
+        CpuPage(onBack: () {}, onOpenCores: () {}),
+        dark: dark,
+        sample: (c) => c.usagePercent,
+      );
+      for (var i = 1; i < reads; i++) {
+        tester
+            .element(find.byType(CpuPage))
+            .read<SectionBloc<CpuInfo>>()
+            .add(const SectionTicked());
+        await tester.pump();
+        await tester.pump();
+      }
+      return tester.widget<AppChartCard>(find.byType(AppChartCard));
+    }
+
+    testBothThemes('shows no value from the core speeds', (tester, dark) async {
+      final chart = await readTimes(tester, 1, dark);
+      expect(chart.value, DeviceStrings.unavailable);
+      expect(chart.unit, isNull);
+      // One read never decides: still collecting.
+      expect(chart.collectingLabel, const DeviceStringsPt().collectingData);
+    });
+
+    testBothThemes('says it is unavailable once two reads gave nothing, as '
+        'the Home does', (tester, dark) async {
+      final chart = await readTimes(tester, 2, dark);
+      expect(chart.value, DeviceStrings.unavailable);
+      expect(chart.collectingLabel, const DashboardStringsPt().unavailableHere);
+      expect(chart.semanticLabel, 'Uso da CPU, Indisponível neste aparelho');
+      expect(find.text('Indisponível neste aparelho'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testBothThemes('cores lists every core with its clock', (tester, dark) async {

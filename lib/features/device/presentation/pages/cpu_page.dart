@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
@@ -5,7 +6,10 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon_box.dart';
 import '../../../../core/widgets/app_info_rows.dart';
 import '../../../../core/widgets/app_list_tile.dart';
+import '../../application/dashboard_bloc.dart';
+import '../../application/section_bloc.dart';
 import '../../domain/entities/cpu_info.dart';
+import '../dashboard_strings.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
 import '../widgets/detail_chart_card.dart';
@@ -39,6 +43,20 @@ class CpuPage extends StatelessWidget {
     return '${formatFrequencyKhz(lo)} – ${formatFrequencyKhz(hi)}';
   }
 
+  /// The rule of the Home's card: after [DashboardBloc.unavailableAfter]
+  /// reads, none with a value or a source, the phone does not give it.
+  static bool _neverGiven(
+    BuildContext context,
+    CpuInfo cpu,
+    List<double> history,
+  ) {
+    final reads = context.select((SectionBloc<CpuInfo> b) => b.state.reads);
+    return reads >= DashboardBloc.unavailableAfter &&
+        history.isEmpty &&
+        cpu.usagePercent == null &&
+        cpu.usageSource == null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
@@ -61,12 +79,15 @@ class CpuPage extends StatelessWidget {
           ],
         ),
         DetailChartCard(
+          unavailableLabel: _neverGiven(context, cpu, history)
+              ? DashboardStrings.of(context).unavailableHere
+              : null,
           // Android 8+ gives only an estimate from the cores' speed.
           title: cpu.usageSource == CpuUsageSource.frequency
               ? s.cpuLoadChart
               : s.cpuUsageChart,
           icon: Icons.memory,
-          current: cpu.usage,
+          current: cpu.usagePercent,
           unit: '%',
           history: history,
           window: DetailChartWindow.minute,

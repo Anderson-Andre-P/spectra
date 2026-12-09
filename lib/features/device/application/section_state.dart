@@ -12,6 +12,7 @@ final class SectionState<T> extends Equatable {
     this.data,
     this.history = const [],
     this.failure,
+    this.reads = 0,
   });
 
   final SectionStatus status;
@@ -19,6 +20,9 @@ final class SectionState<T> extends Equatable {
   final List<double> history;
   final Failure? failure;
 
+  /// Successful reads since the bloc started.
+  final int reads;
+
   @override
-  List<Object?> get props => [status, data, history, failure];
+  List<Object?> get props => [status, data, history, failure, reads];
 }

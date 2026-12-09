@@ -23,6 +23,7 @@ class DetailChartCard extends StatelessWidget {
     required this.window,
     this.minY,
     this.maxY,
+    this.unavailableLabel,
   });
 
   final String title;
@@ -35,6 +36,10 @@ class DetailChartCard extends StatelessWidget {
   final DetailChartWindow window;
   final double? minY;
   final double? maxY;
+
+  /// In place of the plot when the phone never gives this reading; the
+  /// screen reader then hears the title and this label.
+  final String? unavailableLabel;
 
   static String _figure(double v, String unit) =>
       '${formatDecimal(v, digits: 0)} $unit';
@@ -65,13 +70,17 @@ class DetailChartCard extends StatelessWidget {
       unit: now == null ? null : unit,
       caption: caption,
       series: [AppChartSeries(points: history)],
-      semanticLabel: s.chartSemantics(
-        title,
-        now == null ? value : _figure(now, unit),
-        caption,
-      ),
+      semanticLabel: switch (unavailableLabel) {
+        final notice? => [title, notice].join(', '),
+        null => s.chartSemantics(
+          title,
+          now == null ? value : _figure(now, unit),
+          caption,
+        ),
+      },
       size: AppChartSize.full,
-      collectingLabel: history.length < 2 ? s.collectingData : null,
+      collectingLabel:
+          unavailableLabel ?? (history.length < 2 ? s.collectingData : null),
       minY: minY,
       maxY: maxY,
       startLabel: switch (window) {

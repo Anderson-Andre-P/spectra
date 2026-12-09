@@ -28,7 +28,7 @@ void main() {
     act: (b) => b.add(const SectionStarted()),
     wait: const Duration(milliseconds: 40),
     expect: () => [
-      const SectionState<int>(status: SectionStatus.ready, data: 1),
+      const SectionState<int>(status: SectionStatus.ready, data: 1, reads: 1),
     ],
   );
 
@@ -59,6 +59,7 @@ void main() {
     verify: (b) {
       expect(b.state.history, [2, 3]);
       expect(b.state.data, 3);
+      expect(b.state.reads, 3);
     },
   );
 
@@ -73,6 +74,8 @@ void main() {
     verify: (b) {
       expect(b.state.status, SectionStatus.ready);
       expect(b.state.data, 1);
+      // Only successful reads count.
+      expect(b.state.reads, 1);
     },
   );
 

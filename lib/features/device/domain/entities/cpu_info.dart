@@ -72,20 +72,12 @@ final class CpuInfo extends Equatable {
   final List<CpuCore> cores;
   final int? coreCount;
 
-  /// Measured by the platform; `null` when it cannot be read.
+  /// Measured or estimated by the platform (see [usageSource]); `null` when
+  /// it gives neither. Dart never estimates it from the cores.
   final double? usagePercent;
 
   /// How [usagePercent] was read; `null` when the platform gives neither.
   final CpuUsageSource? usageSource;
-
-  /// The measured usage, or the cores' speed against their maximum when the
-  /// platform cannot measure it.
-  double? get usage {
-    if (usagePercent != null) return usagePercent;
-    final loads = [for (final c in cores) ?c.load];
-    if (loads.isEmpty) return null;
-    return loads.reduce((a, b) => a + b) / loads.length * 100;
-  }
 
   int? get maxFrequencyKhz => _extreme((a, b) => a > b, (c) => c.maxKhz);
   int? get minFrequencyKhz => _extreme((a, b) => a < b, (c) => c.minKhz);

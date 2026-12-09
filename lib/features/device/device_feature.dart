@@ -86,7 +86,7 @@ void registerDeviceFeature(GetIt sl) {
     sl,
     (r) => ReadSection(r.cpu),
     interval: _fast,
-    sample: (c) => c.usage,
+    sample: (c) => c.usagePercent,
     limit: _minute,
   );
   _live<GpuInfo>(

@@ -58,6 +58,7 @@ class SectionBloc<T> extends Bloc<SectionEvent, SectionState<T>> {
             status: SectionStatus.ready,
             data: value,
             history: history,
+            reads: state.reads + 1,
           ),
         );
       case ResultFailure<T>(:final failure):
