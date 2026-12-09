@@ -3,9 +3,10 @@
 Short cross-tool summary for AI coding agents. Claude Code reads `CLAUDE.md`
 (the full version) and the skills in `.claude/skills/`.
 
-- **What:** a Flutter template (Android + iOS) — feature-first Clean
-  Architecture, Bloc only, get_it, go_router, light/dark design system, fake
-  auth (no backend), no flavors.
+- **What:** Spectra, a phone inspector (Android + iOS): real hardware, sensor
+  and system readings through a native channel (`docs/native-contract.md`),
+  feature-first Clean Architecture, Bloc only, get_it, go_router, light/dark
+  design system, no backend.
 - **Layers:** `domain` is pure Dart; `data` implements `domain`;
   `presentation` never imports `data`; features never import each other or
   `lib/app`; `core/` never imports features except `core/di`.
