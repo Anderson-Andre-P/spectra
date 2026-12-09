@@ -136,6 +136,11 @@ Capability checks, not interactive tests: `display` (bool), `multitouchPoints`
 (`FEATURE_FINGERPRINT`/`BiometricManager`), `volumeButtons` (always null: not
 detectable).
 
+### `app`
+This app's own version from `PackageManager.getPackageInfo(packageName, 0)`:
+`versionName` (string) and `versionCode` (int; `longVersionCode` on API 28+,
+else `versionCode`). Either is `null` when the lookup fails.
+
 ## Android manifest
 
 Only normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,

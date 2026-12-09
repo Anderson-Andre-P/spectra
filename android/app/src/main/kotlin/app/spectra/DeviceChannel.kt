@@ -3,6 +3,7 @@ package app.spectra
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import app.spectra.device.AppInfoCollector
 import app.spectra.device.AppsCollector
 import app.spectra.device.BatteryCollector
 import app.spectra.device.CameraCollector
@@ -49,6 +50,7 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
             "wireless" to { WirelessCollector(app).read() },
             "apps" to { AppsCollector(app).read() },
             "tests" to { TestsCollector(app).read() },
+            "app" to { AppInfoCollector(app).read() },
         )
     }
     private val heavy = setOf("gpu", "camera", "apps")
