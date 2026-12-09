@@ -39,8 +39,34 @@ void main() {
       dark: dark,
     );
     expect(find.text('Permitir'), findsOneWidget);
-    expect(find.byType(TextButton), findsOneWidget);
+    // Inline: same line as the value, and the row is no taller.
+    expect(
+      tester.getCenter(find.text('Permitir')).dy,
+      tester.getCenter(find.text('—')).dy,
+    );
     await tester.tap(find.text('Permitir'));
     expect(taps, 1);
+  });
+
+  testBothThemes('an action does not make its row taller', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      AppInfoRows(
+        rows: [
+          AppInfoRow('Rede', '—', action: ('Permitir', () {})),
+          const AppInfoRow('Sinal', '—'),
+        ],
+      ),
+      dark: dark,
+    );
+    Rect rowHeight(Finder f) =>
+        tester.getRect(find.ancestor(of: f, matching: find.byType(Row)).first);
+    expect(
+      rowHeight(find.text('Rede')).height,
+      rowHeight(find.text('Sinal')).height,
+    );
   });
 }
