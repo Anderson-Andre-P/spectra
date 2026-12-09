@@ -1,15 +1,13 @@
 import 'package:intl/intl.dart';
 
-/// A number already formatted for pt-BR and its unit: `('5,2', 'GB')`.
+/// A number already formatted for the active language and its unit: `('5,2', 'GB')`.
 typedef Quantity = (String value, String unit);
 
-/// `5,20` for `5.2` with two digits — pt-BR decimal comma, no trailing zeros
-/// when [digits] is 0.
+/// `5.20` for `5.2` with two digits, formatted for the active language
+/// (`Intl.defaultLocale`): `5,20` in pt-BR and es. No decimals when [digits]
+/// is 0.
 String formatDecimal(num value, {int digits = 1}) {
-  final f = NumberFormat.decimalPatternDigits(
-    locale: 'pt_BR',
-    decimalDigits: digits,
-  );
+  final f = NumberFormat.decimalPatternDigits(decimalDigits: digits);
   return f.format(value);
 }
 
@@ -18,7 +16,8 @@ const _mb = 1000 * 1000;
 const _kb = 1000;
 
 /// Bytes as `142 GB`, `512 MB` or `300 KB`: whole numbers from 100 up,
-/// otherwise one decimal (`5,2 GB`).
+/// otherwise one decimal (`5.2 GB`, `5,2 GB` in pt-BR), formatted for the
+/// active language.
 Quantity splitBytes(num bytes) {
   final (div, unit) = switch (bytes) {
     >= _gb => (_gb, 'GB'),

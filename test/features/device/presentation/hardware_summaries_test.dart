@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:spectra/features/device/domain/entities/battery_info.dart';
 import 'package:spectra/features/device/domain/entities/camera_info.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
@@ -11,6 +12,9 @@ import 'package:spectra/features/device/domain/entities/thermal_info.dart';
 import 'package:spectra/features/device/presentation/hardware_summaries.dart';
 
 void main() {
+  setUp(() => Intl.defaultLocale = 'pt_BR');
+  tearDown(() => Intl.defaultLocale = null);
+
   const overview = DeviceOverview(
     cpu: CpuInfo(
       chipset: 'Tensor G3',

@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:spectra/features/device/presentation/device_format.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 
 void main() {
+  setUp(() => Intl.defaultLocale = 'pt_BR');
+  tearDown(() => Intl.defaultLocale = null);
+
   test('formats readings and falls back to a dash', () {
     expect(DeviceFormat.percent(38), '38%');
     expect(DeviceFormat.percent(31.44, digits: 1), '31,4%');

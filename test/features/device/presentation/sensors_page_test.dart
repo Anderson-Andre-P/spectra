@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/error/failure.dart';
 import 'package:spectra/core/error/result.dart';
@@ -36,6 +37,9 @@ class _Repo implements DeviceRepository {
 }
 
 void main() {
+  setUp(() => Intl.defaultLocale = 'pt_BR');
+  tearDown(() => Intl.defaultLocale = null);
+
   test('formats a reading with its unit', () {
     expect(
       SensorsPage.reading([0.02, 0.12, 9.81], 'm/s²', 2),

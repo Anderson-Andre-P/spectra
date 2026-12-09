@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
@@ -22,14 +24,20 @@ Future<void> pumpSection<T>(
   T data,
   Widget page, {
   bool dark = false,
+  Locale locale = const Locale('pt', 'BR'),
   double? Function(T)? sample,
 }) async {
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
+  Intl.defaultLocale = AppLanguage.fromLocale(locale).intlName;
+  addTearDown(() => Intl.defaultLocale = null);
   await tester.pumpWidget(
     MaterialApp(
       theme: dark ? AppTheme.dark() : AppTheme.light(),
+      locale: locale,
+      supportedLocales: AppLanguage.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: BlocProvider(
         create: (_) =>
             SectionBloc<T>(_Fixed(data), sample: sample)

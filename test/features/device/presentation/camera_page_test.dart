@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:spectra/features/device/domain/entities/camera_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/pages/camera_page.dart';
@@ -7,6 +8,9 @@ import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
 
 void main() {
+  setUp(() => Intl.defaultLocale = 'pt_BR');
+  tearDown(() => Intl.defaultLocale = null);
+
   test('summarises a lens', () {
     expect(
       CameraPage.lensSummary(
