@@ -104,14 +104,20 @@ class _Summary extends StatelessWidget {
           children: [
             Text(
               document.summaryTitle.toUpperCase(),
-              style: AppTypography.overline.copyWith(color: c.primary),
+              style: AppTypography.overline.copyWith(
+                color: c.primaryForeground,
+              ),
             ),
             for (final point in document.summary) ...[
               SizedBox(height: AppSpacing.md),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(point.icon, size: AppSizes.iconField, color: c.primary),
+                  Icon(
+                    point.icon,
+                    size: AppSizes.iconField,
+                    color: c.primaryForeground,
+                  ),
                   SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
@@ -174,7 +180,7 @@ class _SectionCard extends StatelessWidget {
                       child: Text(
                         '${index + 1}'.padLeft(2, '0'),
                         style: AppTypography.captionBold.copyWith(
-                          color: c.primary,
+                          color: c.primaryForeground,
                         ),
                       ),
                     ),

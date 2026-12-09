@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/constants/contact.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/features/settings/presentation/legal_strings_en.dart';
 import 'package:spectra/features/settings/presentation/legal_strings_pt.dart';
 import 'package:spectra/features/settings/presentation/pages/privacy_page.dart';
@@ -103,5 +104,24 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testBothThemes('blue text and icons on the tint use the blue foreground', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await pump(tester, terms, dark: dark);
+    Color? colorOf(String text) =>
+        tester.widget<Text>(find.text(text)).style!.color;
+    expect(colorOf(_pt.terms.summaryTitle.toUpperCase()), c.primaryForeground);
+    expect(
+      tester
+          .widget<Icon>(find.byIcon(_pt.terms.summary.first.icon).first)
+          .color,
+      c.primaryForeground,
+    );
+    await scrollTo(tester, find.text('01'));
+    expect(colorOf('01'), c.primaryForeground);
   });
 }

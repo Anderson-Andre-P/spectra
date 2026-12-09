@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:spectra/features/settings/application/preferences_bloc.dart';
 import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
@@ -148,6 +149,10 @@ void main() {
     final flags = data.flagsCollection;
     expect(flags.isSelected, Tristate.isTrue);
     expect(flags.isInMutuallyExclusiveGroup, isTrue);
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.radio_button_checked)).color,
+      (dark ? AppColors.dark : AppColors.light).primaryForeground,
+    );
     handle.dispose();
   });
 

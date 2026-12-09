@@ -61,7 +61,9 @@ class LanguageSheet extends StatelessWidget {
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                     size: AppSizes.iconTopBar,
-                    color: choice == selected ? c.primary : c.textMuted,
+                    color: choice == selected
+                        ? c.primaryForeground
+                        : c.textMuted,
                   ),
                   onTap: () => onSelected(choice),
                 ),
