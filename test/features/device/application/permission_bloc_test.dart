@@ -243,13 +243,81 @@ void main() {
     act: (b) async {
       b.add(const PermissionsTabShown());
       await Future<void>.delayed(Duration.zero);
-      statuses[AppPermission.location] = const ResultFailure(UnexpectedFailure());
+      statuses[AppPermission.location] = const ResultFailure(
+        UnexpectedFailure(),
+      );
       b.add(const PermissionsRechecked());
     },
     skip: 1,
     expect: () => [
       at(
         map: {AppPermission.location: _denied, AppPermission.phone: _denied},
+        id: 1,
+      ),
+    ],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'a permission refused by the system is not offered again',
+    build: () {
+      request = _Request(_forever);
+      return build();
+    },
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.location));
+      b.add(const PermissionAllowed(AppPermission.phone));
+    },
+    skip: 2,
+    expect: () => [
+      at(
+        map: {AppPermission.location: _forever, AppPermission.phone: _forever},
+        id: 2,
+      ),
+    ],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'not now on phone after location was refused leaves no notice',
+    build: () {
+      request = _Request(_forever);
+      return build();
+    },
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.location));
+      b.add(const PermissionNotNow(AppPermission.phone));
+    },
+    skip: 2,
+    expect: () => [
+      at(
+        map: {AppPermission.location: _forever, AppPermission.phone: _declined},
+        id: 2,
+      ),
+    ],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'a recheck after a start where every read failed issues the first notice',
+    build: () {
+      statuses[AppPermission.location] = const ResultFailure(
+        UnexpectedFailure(),
+      );
+      statuses[AppPermission.phone] = const ResultFailure(UnexpectedFailure());
+      return build();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      await Future<void>.delayed(Duration.zero);
+      statuses[AppPermission.location] = const Success(_denied);
+      statuses[AppPermission.phone] = const Success(_denied);
+      b.add(const PermissionsRechecked());
+    },
+    skip: 1,
+    expect: () => [
+      at(
+        map: {AppPermission.location: _denied, AppPermission.phone: _denied},
+        notice: AppPermission.location,
         id: 1,
       ),
     ],

@@ -80,6 +80,9 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
   final UseCase<void, PermissionSettings> _openSettings;
   bool _started = false;
 
+  /// Permissions already offered a notice in this bloc's life.
+  final _offered = <AppPermission>{};
+
   static EventTransformer<PermissionEvent> get _sequential =>
       (events, mapper) => events.asyncExpand(mapper);
 
@@ -90,8 +93,8 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
     switch (event) {
       case PermissionsTabShown():
         if (_started) return;
-        _started = true;
         final statuses = await _readAll();
+        _started = _isComplete(statuses);
         _emit(emit, statuses, notice: _pending(statuses));
       case PermissionAllowed(:final permission):
         final result = await _request(permission);
@@ -102,7 +105,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
         _emit(
           emit,
           statuses,
-          notice: _pending(statuses, except: permission),
+          notice: _pending(statuses),
           justGranted: _newlyGranted(statuses),
         );
       case PermissionNotNow(:final permission):
@@ -116,7 +119,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
             declined: true,
           );
         }
-        _emit(emit, statuses, notice: _pending(statuses, except: permission));
+        _emit(emit, statuses, notice: _pending(statuses));
       case PermissionSettingsOpened(:final permission):
         final status = state.statuses[permission];
         final location =
@@ -129,7 +132,15 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
         );
       case PermissionsRechecked():
         final statuses = await _readAll();
-        _emit(emit, statuses, justGranted: _newlyGranted(statuses));
+        // A start where reads failed has not offered anything yet.
+        final first = !_started && _isComplete(statuses);
+        _started = _started || first;
+        _emit(
+          emit,
+          statuses,
+          notice: first ? _pending(statuses) : null,
+          justGranted: _newlyGranted(statuses),
+        );
     }
   }
 
@@ -144,18 +155,19 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
     return statuses;
   }
 
-  /// The first permission (location, then phone) that is denied and not
-  /// declined, skipping [except].
-  AppPermission? _pending(
-    Map<AppPermission, PermissionStatus> statuses, {
-    AppPermission? except,
-  }) {
+  bool _isComplete(Map<AppPermission, PermissionStatus> statuses) =>
+      statuses.length == AppPermission.values.length;
+
+  /// The first permission (location, then phone) that is denied, not
+  /// declined and not yet offered; marks it offered.
+  AppPermission? _pending(Map<AppPermission, PermissionStatus> statuses) {
     for (final permission in AppPermission.values) {
       final status = statuses[permission];
-      if (permission != except &&
+      if (!_offered.contains(permission) &&
           status != null &&
           status.state != PermissionState.granted &&
           !status.declined) {
+        _offered.add(permission);
         return permission;
       }
     }
