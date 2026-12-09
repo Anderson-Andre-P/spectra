@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_colors.dart';
@@ -435,5 +436,67 @@ void main() {
       expect(lines, findsNWidgets(3));
       expect(ys, [2, 28, 55]);
     });
+  });
+
+  group('with a body', () {
+    const bodyChild = ValueKey('body-child');
+    AppChartCard bodyCard({String? caption = 'de 256 GB · 114 GB livres'}) =>
+        AppChartCard(
+          title: 'Armazenamento',
+          icon: Icons.storage,
+          value: '142',
+          unit: 'GB',
+          caption: caption,
+          body: const SizedBox(key: bodyChild, height: 6),
+          semanticLabel: 'Armazenamento, 142 GB',
+        );
+
+    testBothThemes('the body takes the place of the plot', (
+      tester,
+      dark,
+    ) async {
+      await _pump(tester, bodyCard(), dark: dark);
+      expect(find.byKey(AppChartCard.bodyKey), findsOneWidget);
+      expect(find.byKey(bodyChild), findsOneWidget);
+      expect(find.byKey(AppChartCard.plotKey), findsNothing);
+      expect(find.byType(LineChart), findsNothing);
+      expect(find.byKey(AppChartCard.legendKey), findsNothing);
+      expect(find.byKey(AppChartCard.axisKey), findsNothing);
+      expect(find.text('142'), findsOneWidget);
+      expect(find.text('de 256 GB · 114 GB livres'), findsOneWidget);
+      // Same header as every chart: the solid blue badge.
+      final badge = tester.widget<AppIconBox>(find.byType(AppIconBox));
+      expect(badge.solid, isTrue);
+      expect(badge.tone, AppTone.primary);
+      // Where the plot of a chart card starts.
+      final card = tester.getTopLeft(find.byType(AppChartCard));
+      expect(tester.getTopLeft(find.byKey(bodyChild)).dy - card.dy, 109);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('without a caption there is no caption line', (tester) async {
+      await _pump(tester, bodyCard(caption: null));
+      expect(find.text('de 256 GB · 114 GB livres'), findsNothing);
+      expect(find.byKey(bodyChild), findsOneWidget);
+    });
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('a long title stays whole on one line at text scale $scale', (
+        tester,
+      ) async {
+        await pumpApp(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: SizedBox(width: _halfWidth, child: bodyCard()),
+          ),
+        );
+        final title = tester.renderObject<RenderParagraph>(
+          find.text('ARMAZENAMENTO'),
+        );
+        expect(title.didExceedMaxLines, isFalse);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

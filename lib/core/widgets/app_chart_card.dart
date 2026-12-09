@@ -50,8 +50,12 @@ Color _lineColor(AppColors c, AppChartShade shade) => switch (shade) {
 ///
 /// The first series also fills the area under its line. The scale is fixed
 /// by [minY] / [maxY] when given (a percentage), otherwise it follows the
-/// data. While [collectingLabel] is set it replaces the plot. A screen
-/// reader hears [semanticLabel] only; with [onTap] the card is a button.
+/// data. While [collectingLabel] is set it replaces the plot.
+///
+/// A reading that is not a time series (storage) gives a [body] instead of
+/// [series]: it sits where the plot goes, under the same header, reading and
+/// caption, and has no legend. A screen reader hears [semanticLabel] only;
+/// with [onTap] the card is a button.
 class AppChartCard extends StatelessWidget {
   const AppChartCard({
     super.key,
@@ -59,8 +63,9 @@ class AppChartCard extends StatelessWidget {
     required this.icon,
     required this.value,
     this.unit,
-    required this.caption,
-    required this.series,
+    this.caption,
+    this.series = const [],
+    this.body,
     required this.semanticLabel,
     this.size = AppChartSize.half,
     this.collectingLabel,
@@ -75,8 +80,13 @@ class AppChartCard extends StatelessWidget {
   final IconData icon;
   final String value;
   final String? unit;
-  final String caption;
+
+  /// Line under the reading; none when `null`.
+  final String? caption;
   final List<AppChartSeries> series;
+
+  /// Replaces the plot (and [series]) with any content, e.g. a usage bar.
+  final Widget? body;
   final String semanticLabel;
   final AppChartSize size;
   final String? collectingLabel;
@@ -95,6 +105,7 @@ class AppChartCard extends StatelessWidget {
   static const areaKey = ValueKey('app-chart-card-area');
   static const gridKey = ValueKey('app-chart-card-grid');
   static const linesKey = ValueKey('app-chart-card-lines');
+  static const bodyKey = ValueKey('app-chart-card-body');
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +118,8 @@ class AppChartCard extends StatelessWidget {
     final start = startLabel;
     final end = endLabel;
     final collecting = collectingLabel;
+    final caption = this.caption;
+    final body = this.body;
     final card = AppCard(
       onTap: onTap,
       // The frame's 12 sits inside the 1px border.
@@ -118,22 +131,30 @@ class AppChartCard extends StatelessWidget {
           _Header(icon: icon, title: title),
           gap,
           _Reading(value: value, unit: unit),
+          if (caption != null) ...[
+            gap,
+            Text(
+              caption,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.chartCaption.copyWith(color: c.textMuted),
+            ),
+          ],
           gap,
-          Text(
-            caption,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.chartCaption.copyWith(color: c.textMuted),
-          ),
-          gap,
-          SizedBox(
-            key: plotKey,
-            height: AppSizes.chartPlot,
-            child: collecting == null
-                ? _Plot(series: series, minY: minY, maxY: maxY)
-                : _Collecting(label: collecting),
-          ),
-          if (legend.length > 1) ...[gap, _Legend(key: legendKey, legend)],
+          if (body != null)
+            KeyedSubtree(key: bodyKey, child: body)
+          else
+            SizedBox(
+              key: plotKey,
+              height: AppSizes.chartPlot,
+              child: collecting == null
+                  ? _Plot(series: series, minY: minY, maxY: maxY)
+                  : _Collecting(label: collecting),
+            ),
+          if (body == null && legend.length > 1) ...[
+            gap,
+            _Legend(key: legendKey, legend),
+          ],
           if (start != null || end != null) ...[
             gap,
             _Axis(key: axisKey, start: start, end: end),
@@ -173,13 +194,18 @@ class _Header extends StatelessWidget {
         borderRadius: AppRadius.brBadge,
       ),
       SizedBox(width: AppSpacing.sm),
+      // A title longer than the room ("ARMAZENAMENTO" on a half card)
+      // shrinks to stay on one line, whole, instead of being cut.
       Expanded(
-        child: Text(
-          title.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.chartTitle.copyWith(
-            color: context.colors.textMuted,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            title.toUpperCase(),
+            maxLines: 1,
+            style: AppTypography.chartTitle.copyWith(
+              color: context.colors.textMuted,
+            ),
           ),
         ),
       ),
