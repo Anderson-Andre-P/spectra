@@ -7,6 +7,7 @@ import '../../core/constants/contact.dart';
 import '../../core/di/injection_container.dart';
 import '../../core/platform/external_links.dart';
 import '../../core/widgets/app_visibility_listener.dart';
+import '../../features/device/application/permission_bloc.dart';
 import '../../features/device/application/section_bloc.dart';
 import '../../features/device/application/sensors_bloc.dart';
 import '../../features/device/application/tab_bloc.dart';
@@ -264,7 +265,18 @@ final _hardwareRoutes = <RouteBase>[
 Widget _provideSystemTab(SystemTab tab, Widget child) => switch (tab) {
   SystemTab.system => _section<SystemInfo>(child),
   SystemTab.device => _section<DeviceInfo>(child),
-  SystemTab.network => _section<NetworkInfo>(child),
+  SystemTab.network => MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            sl<SectionBloc<NetworkInfo>>()..add(const SectionStarted()),
+      ),
+      BlocProvider(
+        create: (_) => sl<PermissionBloc>()..add(const PermissionsTabShown()),
+      ),
+    ],
+    child: child,
+  ),
   SystemTab.wireless => _section<WirelessInfo>(child),
   SystemTab.apps => _section<List<InstalledApp>>(child),
   SystemTab.tests => _section<CapabilityTests>(child),
