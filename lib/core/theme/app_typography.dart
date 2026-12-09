@@ -129,6 +129,11 @@ abstract final class AppTypography {
   /// The reading of a chart card ([metric] on a 36 line).
   static TextStyle get chartValue => metric.copyWith(height: 36 / 30);
 
+  /// The reading of a compact chart card (the Home's storage cards): 20 on a
+  /// 24 line.
+  static TextStyle get chartValueCompact =>
+      metric.copyWith(fontSize: 20.sp, height: 24 / 20);
+
   /// Unit beside the reading of a chart card.
   static TextStyle get chartUnit => labelMedium.copyWith(height: 15 / 12);
 

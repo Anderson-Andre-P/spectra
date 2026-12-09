@@ -54,7 +54,9 @@ Color _lineColor(AppColors c, AppChartShade shade) => switch (shade) {
 ///
 /// A reading that is not a time series (storage) gives a [body] instead of
 /// [series]: it sits where the plot goes, under the same header, reading and
-/// caption, and has no legend. A screen reader hears [semanticLabel] only;
+/// caption, and has no legend. A [compact] card (half the height, two
+/// stacked in one grid cell) puts the [body] beside a smaller reading and
+/// the caption under them. A screen reader hears [semanticLabel] only;
 /// with [onTap] the card is a button.
 class AppChartCard extends StatelessWidget {
   const AppChartCard({
@@ -74,7 +76,8 @@ class AppChartCard extends StatelessWidget {
     this.onTap,
     this.startLabel,
     this.endLabel,
-  });
+    this.compact = false,
+  }) : assert(!compact || body != null, 'A compact card shows a body.');
 
   final String title;
   final IconData icon;
@@ -98,6 +101,10 @@ class AppChartCard extends StatelessWidget {
   /// when both are `null`.
   final String? startLabel;
   final String? endLabel;
+
+  /// The half-height layout: header, then the reading with the [body]
+  /// beside it, then the caption; no plot, legend or axis.
+  final bool compact;
 
   static const plotKey = ValueKey('app-chart-card-plot');
   static const legendKey = ValueKey('app-chart-card-legend');
@@ -124,43 +131,52 @@ class AppChartCard extends StatelessWidget {
       onTap: onTap,
       // The frame's 12 sits inside the 1px border.
       padding: EdgeInsets.all(AppSpacing.md + AppSizes.hairline),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _Header(icon: icon, title: title),
-          gap,
-          _Reading(value: value, unit: unit),
-          if (caption != null) ...[
-            gap,
-            Text(
-              caption,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.chartCaption.copyWith(color: c.textMuted),
+      child: compact && body != null
+          ? _Compact(
+              header: _Header(icon: icon, title: title),
+              reading: _Reading(value: value, unit: unit, compact: true),
+              body: KeyedSubtree(key: bodyKey, child: body),
+              caption: caption,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Header(icon: icon, title: title),
+                gap,
+                _Reading(value: value, unit: unit),
+                if (caption != null) ...[
+                  gap,
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.chartCaption.copyWith(
+                      color: c.textMuted,
+                    ),
+                  ),
+                ],
+                gap,
+                if (body != null)
+                  KeyedSubtree(key: bodyKey, child: body)
+                else
+                  SizedBox(
+                    key: plotKey,
+                    height: AppSizes.chartPlot,
+                    child: collecting == null
+                        ? _Plot(series: series, minY: minY, maxY: maxY)
+                        : _Collecting(label: collecting),
+                  ),
+                if (body == null && legend.length > 1) ...[
+                  gap,
+                  _Legend(key: legendKey, legend),
+                ],
+                if (start != null || end != null) ...[
+                  gap,
+                  _Axis(key: axisKey, start: start, end: end),
+                ],
+              ],
             ),
-          ],
-          gap,
-          if (body != null)
-            KeyedSubtree(key: bodyKey, child: body)
-          else
-            SizedBox(
-              key: plotKey,
-              height: AppSizes.chartPlot,
-              child: collecting == null
-                  ? _Plot(series: series, minY: minY, maxY: maxY)
-                  : _Collecting(label: collecting),
-            ),
-          if (body == null && legend.length > 1) ...[
-            gap,
-            _Legend(key: legendKey, legend),
-          ],
-          if (start != null || end != null) ...[
-            gap,
-            _Axis(key: axisKey, start: start, end: end),
-          ],
-        ],
-      ),
     );
     return Semantics(
       container: true,
@@ -213,11 +229,70 @@ class _Header extends StatelessWidget {
   );
 }
 
+/// The compact layout: header, the reading beside the body, the caption.
+class _Compact extends StatelessWidget {
+  const _Compact({
+    required this.header,
+    required this.reading,
+    required this.body,
+    required this.caption,
+  });
+
+  final Widget header;
+  final Widget reading;
+  final Widget body;
+  final String? caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = SizedBox(height: AppSpacing.xs);
+    final caption = this.caption;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        header,
+        gap,
+        Row(
+          children: [
+            // The reading takes what it needs, up to a cap past which it
+            // shrinks; the body takes the rest.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: AppSizes.chartCompactReading,
+              ),
+              child: reading,
+            ),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(child: body),
+          ],
+        ),
+        if (caption != null) ...[
+          gap,
+          Text(
+            caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.chartCaption.copyWith(
+              color: context.colors.textMuted,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _Reading extends StatelessWidget {
-  const _Reading({required this.value, required this.unit});
+  const _Reading({
+    required this.value,
+    required this.unit,
+    this.compact = false,
+  });
 
   final String value;
   final String? unit;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +310,11 @@ class _Reading extends StatelessWidget {
         children: [
           Text(
             value,
-            style: AppTypography.chartValue.copyWith(color: c.textPrimary),
+            style:
+                (compact
+                        ? AppTypography.chartValueCompact
+                        : AppTypography.chartValue)
+                    .copyWith(color: c.textPrimary),
           ),
           if (unit != null) ...[
             SizedBox(width: AppSpacing.xs),

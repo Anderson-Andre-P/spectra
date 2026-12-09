@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_colors.dart';
@@ -498,5 +499,81 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('compact', () {
+    // Measured in Inter, as the frame draws it.
+    setUpAll(() async {
+      final inter = FontLoader('Inter');
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+        inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
+      }
+      await inter.load();
+    });
+
+    const bar = ValueKey('compact-bar');
+    AppChartCard compactCard() => const AppChartCard(
+      title: 'Interno',
+      icon: Icons.storage,
+      value: '142',
+      unit: 'GB',
+      caption: 'de 256 GB · 114 GB livres',
+      body: SizedBox(key: bar, height: 6),
+      semanticLabel: 'Interno, 142 GB',
+      compact: true,
+    );
+
+    testBothThemes('the reading sits beside the body, the caption under', (
+      tester,
+      dark,
+    ) async {
+      final c = dark ? AppColors.dark : AppColors.light;
+      await _pump(tester, compactCard(), dark: dark);
+      expect(find.text('INTERNO'), findsOneWidget);
+      final badge = tester.widget<AppIconBox>(find.byType(AppIconBox));
+      expect(badge.solid, isTrue);
+      expect(badge.tone, AppTone.primary);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.storage)).color,
+        c.onPrimary,
+      );
+      expect(find.byKey(AppChartCard.plotKey), findsNothing);
+      expect(find.byKey(AppChartCard.axisKey), findsNothing);
+      final value = tester.getRect(find.text('142'));
+      final body = tester.getRect(find.byKey(bar));
+      expect(body.left, greaterThan(value.right));
+      expect(body.center.dy, closeTo(value.center.dy, 1));
+      final caption = tester.getRect(find.text('de 256 GB · 114 GB livres'));
+      expect(caption.top, greaterThan(value.bottom));
+      expect(tester.widget<Text>(find.text('142')).style!.color, c.textPrimary);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('is 100 tall, as the frame draws it', (tester) async {
+      await _pump(tester, compactCard());
+      expect(tester.getSize(find.byType(AppChartCard)).height, 100);
+      final card = tester.getTopLeft(find.byType(AppChartCard));
+      expect(
+        tester.getTopLeft(find.byType(AppIconBox)) - card,
+        const Offset(13, 13),
+      );
+      expect(tester.getTopLeft(find.text('142')).dy - card.dy, 45);
+      expect(
+        tester.getTopLeft(find.text('de 256 GB · 114 GB livres')).dy - card.dy,
+        73,
+      );
+    });
+
+    testWidgets('text scale 2 does not overflow', (tester) async {
+      await pumpApp(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: SizedBox(width: _halfWidth, child: compactCard()),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(bar), findsOneWidget);
+    });
   });
 }

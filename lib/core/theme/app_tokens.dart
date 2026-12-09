@@ -300,6 +300,10 @@ abstract final class AppSizes {
   static double get chartLine => 2.r;
   static double get legendDot => 6.r;
 
+  /// Widest the reading of a compact chart card grows before it shrinks to
+  /// fit; the body beside it takes the rest of the row.
+  static double get chartCompactReading => 80.w;
+
   /// Glyph at the end of a metric card's title, and the bar under its
   /// reading.
   static double get metricIcon => 24.r;
