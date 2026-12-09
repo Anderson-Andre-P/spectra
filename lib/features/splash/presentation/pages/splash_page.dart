@@ -43,7 +43,7 @@ class SplashPage extends StatelessWidget {
                 ),
                 SizedBox(height: AppSpacing.xs),
                 Text(
-                  SplashStrings.tagline,
+                  SplashStrings.of(context).tagline,
                   style: AppTypography.body.copyWith(color: c.onPrimary),
                 ),
               ],

@@ -17,20 +17,20 @@ class HomeShell extends StatelessWidget {
   final ValueChanged<int> onTabSelected;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: child,
-    bottomNavigationBar: AppBottomNav(
-      currentIndex: currentIndex,
-      onTap: onTabSelected,
-      items: const [
-        AppBottomNavItem(icon: Icons.home_outlined, label: HomeStrings.tabHome),
-        AppBottomNavItem(icon: Icons.tune, label: HomeStrings.tabHardware),
-        AppBottomNavItem(icon: Icons.show_chart, label: HomeStrings.tabSensors),
-        AppBottomNavItem(
-          icon: Icons.info_outline,
-          label: HomeStrings.tabSystem,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final strings = HomeStrings.of(context);
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: currentIndex,
+        onTap: onTabSelected,
+        items: [
+          AppBottomNavItem(icon: Icons.home_outlined, label: strings.tabHome),
+          AppBottomNavItem(icon: Icons.tune, label: strings.tabHardware),
+          AppBottomNavItem(icon: Icons.show_chart, label: strings.tabSensors),
+          AppBottomNavItem(icon: Icons.info_outline, label: strings.tabSystem),
+        ],
+      ),
+    );
+  }
 }
