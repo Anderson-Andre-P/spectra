@@ -7,5 +7,21 @@
     "quantity",
     "balance"
   ],
-  "allow": []
+  "allow": [
+    {
+      "rule": "no-literal-user-strings",
+      "file": "features/settings/presentation/legal_strings_pt.dart",
+      "reason": "Strings file: the legal copy lives here as LegalDocument data, so its title/body arguments are the translations themselves."
+    },
+    {
+      "rule": "no-literal-user-strings",
+      "file": "features/settings/presentation/legal_strings_en.dart",
+      "reason": "Strings file: the legal copy lives here as LegalDocument data, so its title/body arguments are the translations themselves."
+    },
+    {
+      "rule": "no-literal-user-strings",
+      "file": "features/settings/presentation/legal_strings_es.dart",
+      "reason": "Strings file: the legal copy lives here as LegalDocument data, so its title/body arguments are the translations themselves."
+    }
+  ]
 }
