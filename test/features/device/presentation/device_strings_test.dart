@@ -13,6 +13,7 @@ import 'package:spectra/features/device/domain/entities/memory_info.dart';
 import 'package:spectra/features/device/domain/entities/storage_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_en.dart';
+import 'package:spectra/features/device/presentation/device_strings_es.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
 
@@ -256,10 +257,48 @@ const _overview = DeviceOverview(
 
 void main() {
   group('every member has text', () {
+    test('spanish', () {
+      final all = _everyMember(const DeviceStringsEs());
+      expect(all, hasLength(215));
+      expect(all.where((t) => t.trim().isEmpty), isEmpty);
+    });
+
     test('english', () {
       final all = _everyMember(const DeviceStringsEn());
       expect(all, hasLength(215));
       expect(all.where((t) => t.trim().isEmpty), isEmpty);
+    });
+  });
+
+  group('spanish', () {
+    const es = Locale('es');
+
+    test('has the phone-spec wording', () {
+      expect(const DeviceStringsEs().notSupported, 'No compatible');
+      expect(const DeviceStringsEs().health, 'Salud de la batería');
+    });
+
+    test('keeps the plural right', () {
+      expect(const DeviceStringsEs().cores(1), '1 núcleo');
+      expect(const DeviceStringsEs().cores(2), '2 núcleos');
+      expect(const DeviceStringsEs().simSlots(1, false), '1 SIM');
+      expect(const DeviceStringsEs().simSlots(2, false), '2 SIM');
+      expect(const DeviceStringsEs().points(1), '1 punto');
+      expect(const DeviceStringsEs().points(3), '3 puntos');
+    });
+
+    testWidgets('the overview speaks spanish and formats numbers in it', (
+      tester,
+    ) async {
+      await pumpSection<DeviceOverview>(
+        tester,
+        _overview,
+        const OverviewPage(),
+        locale: es,
+      );
+      expect(find.text('BATERÍA'), findsWidgets);
+      expect(find.text('ALMACENAMIENTO'), findsWidgets);
+      expect(find.text('5,2 GB', findRichText: true), findsOneWidget);
     });
   });
 

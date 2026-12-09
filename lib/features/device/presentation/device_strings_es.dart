@@ -1,0 +1,486 @@
+import 'device_strings.dart';
+
+/// [DeviceStrings] in Spanish.
+final class DeviceStringsEs extends DeviceStrings {
+  const DeviceStringsEs();
+
+  // Shared
+  @override
+  String get yes => 'Sí';
+  @override
+  String get no => 'No';
+  @override
+  String get supported => 'Compatible';
+  @override
+  String get notSupported => 'No compatible';
+  @override
+  String get enabled => 'Activado';
+  @override
+  String get disabled => 'Desactivado';
+  @override
+  String get retry => 'Reintentar';
+  @override
+  String get errorTitle => 'No se pudo leer';
+  @override
+  String get noReading => 'Sin lectura';
+
+  // Home
+  @override
+  String get yourDevice => 'Tu dispositivo';
+  @override
+  String ram(String size) => '$size de RAM';
+  @override
+  String api(int level) => 'API $level';
+  @override
+  String android(String version) => 'Android $version';
+  @override
+  String cores(int n) => n == 1 ? '1 núcleo' : '$n núcleos';
+  @override
+  String homeSubtitle(String model, String android, String? uptime) =>
+      uptime == null
+      ? '$model · $android'
+      : '$model · $android · encendido hace $uptime';
+  @override
+  String get cpu => 'CPU';
+  @override
+  String get gpu => 'GPU';
+  @override
+  String get ramLabel => 'RAM';
+  @override
+  String get battery => 'Batería';
+  @override
+  String get temperature => 'Temperatura';
+  @override
+  String get storage => 'Almacenamiento';
+  @override
+  String ofTotal(String total) => 'de $total';
+
+  // Hardware list
+  @override
+  String get hardwareTitle => 'Hardware';
+  @override
+  String get memory => 'Memoria';
+  @override
+  String get display => 'Pantalla';
+  @override
+  String get camera => 'Cámara';
+  @override
+  String get thermal => 'Térmico';
+
+  // Detail titles
+  @override
+  String get cpuCores => 'Núcleos de la CPU';
+  @override
+  String get sensors => 'Sensores';
+  @override
+  String get systemTitle => 'Sistema';
+
+  // CPU
+  @override
+  String get chipset => 'Chipset';
+  @override
+  String get architecture => 'Arquitectura';
+  @override
+  String get coresLabel => 'Núcleos';
+  @override
+  String get governor => 'Governor';
+  @override
+  String get frequency => 'Frecuencia';
+  @override
+  String get abis => 'ABIs';
+  @override
+  String get cpuUsageChart => 'Uso de la CPU · 60 s';
+  @override
+  String get perCoreFrequency => 'Frecuencia por núcleo';
+  @override
+  String seeAllCores(int n) => 'Ver los $n núcleos en vivo';
+  @override
+  String get bit64 => '64 bits';
+  @override
+  String get bit32 => '32 bits';
+  @override
+  String coreName(int index, String? model) =>
+      model == null ? 'Núcleo $index' : 'Núcleo $index · $model';
+  @override
+  String get coreOffline => 'Apagado';
+
+  // GPU
+  @override
+  String get usage => 'Uso';
+  @override
+  String get renderer => 'Renderizador';
+  @override
+  String get vendor => 'Fabricante';
+  @override
+  String get openGl => 'OpenGL ES';
+  @override
+  String get vulkan => 'Vulkan';
+  @override
+  String get glExtensions => 'Extensiones GL';
+  @override
+  String get gpuUsageChart => 'Uso de la GPU · 60 s';
+  @override
+  String maxFrequency(String value) => 'máx. $value';
+
+  // Memory
+  @override
+  String get swap => 'Swap';
+  @override
+  String get totalRam => 'RAM total';
+  @override
+  String get inUse => 'En uso';
+  @override
+  String get cached => 'En caché';
+  @override
+  String get available => 'Disponible';
+  @override
+  String get perAppLimit => 'Límite por app';
+  @override
+  String get type => 'Tipo';
+  @override
+  String get speed => 'Velocidad';
+  @override
+  String get jvmHeap => 'Heap de la JVM';
+
+  // Storage
+  @override
+  String get used => 'Usado';
+  @override
+  String get free => 'Libre';
+  @override
+  String percentAvailable(String percent) => '$percent disponible';
+  @override
+  String get fileSystem => 'Sistema de archivos';
+  @override
+  String get encryption => 'Cifrado';
+  @override
+  String get sdCard => 'Tarjeta SD';
+  @override
+  String get notAvailable => 'No disponible';
+
+  // Battery
+  @override
+  String get level => 'Nivel';
+  @override
+  String get health => 'Salud de la batería';
+  @override
+  String get voltage => 'Voltaje';
+  @override
+  String get current => 'Corriente';
+  @override
+  String get power => 'Potencia';
+  @override
+  String get currentCapacity => 'Capacidad actual';
+  @override
+  String get designCapacity => 'Capacidad de diseño';
+  @override
+  String get technology => 'Tecnología';
+  @override
+  String get cycles => 'Ciclos';
+  @override
+  String get charging => 'Cargando';
+  @override
+  String get discharging => 'Descargando';
+  @override
+  String get full => 'Completa';
+  @override
+  String get notCharging => 'Sin cargar';
+  @override
+  String get unknown => 'Desconocido';
+  @override
+  String healthValue(String state, String? percent) =>
+      percent == null ? state : '$state · $percent';
+  @override
+  String get healthGood => 'Buena';
+  @override
+  String get healthOverheat => 'Sobrecalentada';
+  @override
+  String get healthDead => 'Inutilizada';
+  @override
+  String get healthOverVoltage => 'Sobrevoltaje';
+  @override
+  String get healthFailure => 'Falla';
+  @override
+  String get healthCold => 'Fría';
+
+  // Display
+  @override
+  String get resolution => 'Resolución';
+  @override
+  String get density => 'Densidad';
+  @override
+  String get refreshRate => 'Frecuencia de actualización';
+  @override
+  String get hdr => 'HDR';
+  @override
+  String get size => 'Tamaño';
+  @override
+  String get aspectRatio => 'Relación de aspecto';
+  @override
+  String get colorGamut => 'Gama de colores';
+  @override
+  String get wideGamut => 'Amplia (Display P3)';
+  @override
+  String get standardGamut => 'Estándar (sRGB)';
+  @override
+  String get brightness => 'Brillo';
+  @override
+  String get screenTimeout => 'Tiempo de pantalla';
+  @override
+  String get noHdr => 'Sin HDR';
+  @override
+  String inches(String v) => '$v pulgadas';
+
+  // Camera
+  @override
+  String get main => 'Principal';
+  @override
+  String get front => 'Frontal';
+  @override
+  String back(int n) => 'Trasera $n';
+  @override
+  String get maxVideo => 'Video máximo';
+  @override
+  String get raw => 'RAW';
+  @override
+  String get flash => 'Flash';
+  @override
+  String get camera2Api => 'API Camera2';
+  @override
+  String get ois => 'OIS';
+  @override
+  String get levelLegacy => 'Heredado';
+  @override
+  String get levelLimited => 'Limitado';
+  @override
+  String get levelFull => 'Completo';
+  @override
+  String get level3 => 'Nivel 3';
+  @override
+  String get levelExternal => 'Externo';
+
+  // Thermal
+  @override
+  String get surface => 'Superficie';
+  @override
+  String zone(String name) => 'Zona $name';
+  @override
+  String get cpuTemperatureChart => 'Temperatura de la CPU · 10 min';
+  @override
+  String get thermalStatus => 'Estado térmico';
+  @override
+  String get throttling => 'Limitación (throttling)';
+  @override
+  String get monitoredZones => 'Zonas monitoreadas';
+  @override
+  String get active => 'Activa';
+  @override
+  String get inactive => 'Inactiva';
+  @override
+  String get thermalNone => 'Normal';
+  @override
+  String get thermalLight => 'Leve';
+  @override
+  String get thermalModerate => 'Moderado';
+  @override
+  String get thermalSevere => 'Severo';
+  @override
+  String get thermalCritical => 'Crítico';
+  @override
+  String get thermalEmergency => 'Emergencia';
+  @override
+  String get thermalShutdown => 'Apagado';
+
+  // Sensors
+  @override
+  String get accelerometer => 'Acelerómetro';
+  @override
+  String get gyroscope => 'Giroscopio';
+  @override
+  String get magnetometer => 'Magnetómetro';
+  @override
+  String get light => 'Luz';
+  @override
+  String get proximity => 'Proximidad';
+  @override
+  String get barometer => 'Barómetro';
+  @override
+  String get ambientTemperature => 'Temperatura ambiente';
+  @override
+  String get gravity => 'Gravedad';
+  @override
+  String get steps => 'Pasos';
+  @override
+  String get totalSensors => 'Total de sensores';
+
+  // System tabs
+  @override
+  String get tabSystemInfo => 'Sistema';
+  @override
+  String get tabDevice => 'Dispositivo';
+  @override
+  String get tabNetwork => 'Red';
+  @override
+  String get tabWireless => 'Inalámbrico';
+  @override
+  String get tabApps => 'Apps';
+  @override
+  String get tabTests => 'Pruebas';
+
+  // System
+  @override
+  String get androidLabel => 'Android';
+  @override
+  String get apiLevel => 'Nivel de API';
+  @override
+  String get securityPatch => 'Parche de seguridad';
+  @override
+  String get kernel => 'Kernel';
+  @override
+  String get build => 'Build';
+  @override
+  String get bootloader => 'Bootloader';
+  @override
+  String get root => 'Root';
+  @override
+  String get selinux => 'SELinux';
+  @override
+  String get playServices => 'Google Play Services';
+  @override
+  String get webView => 'WebView';
+  @override
+  String get uptime => 'Tiempo encendido';
+  @override
+  String get locked => 'Bloqueado';
+  @override
+  String get unlocked => 'Desbloqueado';
+  @override
+  String get detected => 'Detectado';
+  @override
+  String get notDetected => 'No detectado';
+  @override
+  String get enforcing => 'Obligatorio';
+  @override
+  String get permissive => 'Permisivo';
+
+  // Device
+  @override
+  String get model => 'Modelo';
+  @override
+  String get manufacturer => 'Fabricante';
+  @override
+  String get codename => 'Nombre en clave';
+  @override
+  String get board => 'Placa';
+  @override
+  String get hardware => 'Hardware';
+  @override
+  String get brand => 'Marca';
+  @override
+  String get buildType => 'Tipo de build';
+  @override
+  String get androidId => 'Android ID';
+  @override
+  String get language => 'Idioma';
+  @override
+  String get timeZone => 'Zona horaria';
+
+  // Network
+  @override
+  String get wifi => 'Wi-Fi';
+  @override
+  String get cellular => 'Red móvil';
+  @override
+  String get network => 'Red';
+  @override
+  String get signal => 'Señal';
+  @override
+  String get linkSpeed => 'Velocidad del enlace';
+  @override
+  String get standard => 'Estándar';
+  @override
+  String get localIp => 'IP local';
+  @override
+  String get dns => 'DNS';
+  @override
+  String get carrier => 'Operador';
+  @override
+  String get notConnected => 'Sin conexión';
+  @override
+  String get signalExcellent => 'Excelente';
+  @override
+  String get signalGood => 'Buena';
+  @override
+  String get signalFair => 'Regular';
+  @override
+  String get signalPoor => 'Débil';
+  @override
+  String channelOf(String freq, int channel) => '$freq · canal $channel';
+
+  // Wireless
+  @override
+  String get bluetooth => 'Bluetooth';
+  @override
+  String get nfc => 'NFC';
+  @override
+  String get uwb => 'UWB';
+  @override
+  String get gnss => 'GNSS';
+  @override
+  String get usb => 'USB';
+  @override
+  String get sim => 'SIM';
+  @override
+  String get wifiDirect => 'Wi-Fi Direct';
+  @override
+  String get infrared => 'Infrarrojo';
+  @override
+  String get usbHost => 'Host';
+  @override
+  String get usbAccessory => 'Accesorio';
+  @override
+  String simSlots(int n, bool esim) =>
+      esim ? '$n SIM + eSIM' : (n == 1 ? '1 SIM' : '$n SIM');
+
+  // Apps
+  @override
+  String get appsEmptyTitle => 'Ninguna app';
+  @override
+  String get appsEmptyMessage => 'No encontramos apps instaladas.';
+  @override
+  String appSubtitle(String? version, int? target, String? size) => [
+    ?(version == null ? null : 'v$version'),
+    ?(target == null ? null : 'API objetivo $target'),
+    ?size,
+  ].join(' · ');
+
+  // Tests
+  @override
+  String get testDisplay => 'Pantalla';
+  @override
+  String get testMultitouch => 'Multitáctil';
+  @override
+  String get testFlashlight => 'Linterna';
+  @override
+  String get testLoudspeaker => 'Altavoz';
+  @override
+  String get testMicrophone => 'Micrófono';
+  @override
+  String get testProximity => 'Proximidad';
+  @override
+  String get testLightSensor => 'Sensor de luz';
+  @override
+  String get testVibration => 'Vibración';
+  @override
+  String get testFingerprint => 'Huella digital';
+  @override
+  String get testVolumeButtons => 'Botones de volumen';
+  @override
+  String get passed => 'Presente';
+  @override
+  String get missing => 'Ausente';
+  @override
+  String get notTested => 'Sin probar';
+  @override
+  String points(int n) => n == 1 ? '1 punto' : '$n puntos';
+}
