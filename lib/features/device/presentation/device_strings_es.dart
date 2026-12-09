@@ -486,4 +486,32 @@ final class DeviceStringsEs extends DeviceStrings {
   String get notTested => 'Sin probar';
   @override
   String points(int n) => n == 1 ? '1 punto' : '$n puntos';
+
+  // Permission notices
+
+  @override
+  String get locationNoticeTitle => 'Permitir ubicación';
+
+  @override
+  String get locationNoticeBody =>
+      'Android solo muestra el nombre de la red Wi-Fi a las apps con acceso a la ubicación. Spectra usa ese acceso únicamente para leer el nombre de la red, en tu dispositivo. Nada sale de tu teléfono.';
+
+  @override
+  String get phoneNoticeTitle => 'Permitir acceso al teléfono';
+
+  @override
+  String get phoneNoticeBody =>
+      'Para mostrar el tipo de red móvil (2G, 3G, 4G o 5G), Android exige el permiso de teléfono. Spectra no lee llamadas, contactos ni tu número.';
+
+  @override
+  String get permissionAllow => 'Permitir';
+
+  @override
+  String get permissionNotNow => 'Ahora no';
+
+  @override
+  String get permissionOpenSettings => 'Abrir configuración';
+
+  @override
+  String get enableLocation => 'Activar ubicación';
 }

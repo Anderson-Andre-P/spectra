@@ -274,4 +274,14 @@ abstract class DeviceStrings {
   String get missing;
   String get notTested;
   String points(int n);
+
+  // Permission notices
+  String get locationNoticeTitle;
+  String get locationNoticeBody;
+  String get phoneNoticeTitle;
+  String get phoneNoticeBody;
+  String get permissionAllow;
+  String get permissionNotNow;
+  String get permissionOpenSettings;
+  String get enableLocation;
 }
