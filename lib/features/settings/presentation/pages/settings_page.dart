@@ -8,15 +8,19 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon_box.dart';
 import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/app_segmented_control.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/app_top_bar.dart';
+import '../../../../core/widgets/app_visibility_listener.dart';
 import '../../../../core/widgets/section_overline.dart';
+import '../../application/background_history_bloc.dart';
 import '../../application/preferences_bloc.dart';
 import '../../domain/entities/app_preferences.dart';
 import '../settings_strings.dart';
 import '../widgets/language_sheet.dart';
 
-/// Settings: theme, language, and the help and legal entries. Reads
-/// [PreferencesBloc] from the context.
+/// Settings: theme, language, the background history switch and the help and
+/// legal entries. Reads [PreferencesBloc] from the context, and
+/// [BackgroundHistoryBloc] too when [showBackgroundHistory] is on.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({
     super.key,
@@ -25,6 +29,7 @@ class SettingsPage extends StatelessWidget {
     required this.onOpenTerms,
     required this.onOpenPrivacy,
     required this.onOpenAbout,
+    this.showBackgroundHistory = false,
   });
 
   final VoidCallback onBack;
@@ -32,6 +37,10 @@ class SettingsPage extends StatelessWidget {
   final VoidCallback onOpenTerms;
   final VoidCallback onOpenPrivacy;
   final VoidCallback onOpenAbout;
+
+  /// Whether the platform has a background history service; the row is
+  /// hidden where it has not (iOS).
+  final bool showBackgroundHistory;
 
   void _pickLanguage(BuildContext context, LanguageChoice current) {
     final bloc = context.read<PreferencesBloc>();
@@ -123,6 +132,37 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
+          if (showBackgroundHistory) ...[
+            SizedBox(height: AppSpacing.x2l),
+            SectionOverline(s.data),
+            SizedBox(height: AppSpacing.sm),
+            AppCard(
+              padding: EdgeInsets.zero,
+              // "Parar" in the notification turns the switch off natively:
+              // read it again whenever the screen is seen again.
+              child: AppVisibilityListener(
+                onVisibilityChanged: (visible) {
+                  if (visible) {
+                    context.read<BackgroundHistoryBloc>().add(
+                      const BackgroundHistoryRefreshed(),
+                    );
+                  }
+                },
+                child:
+                    BlocBuilder<BackgroundHistoryBloc, BackgroundHistoryState>(
+                      builder: (context, state) => AppSwitchTile(
+                        icon: Icons.history,
+                        title: s.backgroundHistory,
+                        subtitle: s.backgroundHistoryHint,
+                        value: state.enabled,
+                        onChanged: (on) => context
+                            .read<BackgroundHistoryBloc>()
+                            .add(BackgroundHistoryToggled(on)),
+                      ),
+                    ),
+              ),
+            ),
+          ],
           SizedBox(height: AppSpacing.x2l),
           SectionOverline(s.helpAndInfo),
           SizedBox(height: AppSpacing.sm),
