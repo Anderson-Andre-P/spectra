@@ -1,0 +1,232 @@
+import 'package:flutter/widgets.dart';
+
+import '../../../core/l10n/app_language.dart';
+import '../domain/entities/device_test.dart';
+import '../domain/entities/test_run.dart';
+import 'device_tests_strings_en.dart';
+import 'device_tests_strings_es.dart';
+import 'device_tests_strings_pt.dart';
+
+/// Copy of the device tests (list, every test screen, results), one
+/// implementation per language.
+abstract class DeviceTestsStrings {
+  const DeviceTestsStrings();
+
+  static DeviceTestsStrings of(BuildContext context) =>
+      switch (AppLanguage.of(context)) {
+        AppLanguage.ptBr => const DeviceTestsStringsPt(),
+        AppLanguage.enUs => const DeviceTestsStringsEn(),
+        AppLanguage.es => const DeviceTestsStringsEs(),
+      };
+
+  /// Seconds the microphone test records.
+  static const recordSeconds = 3;
+
+  /// How [at] relates to [now]: 0 the same day, 1 the day before, else 2.
+  static int dayOffset(DateTime at, DateTime now) {
+    final a = DateTime(at.year, at.month, at.day);
+    final n = DateTime(now.year, now.month, now.day);
+    final days = n.difference(a).inDays;
+    return days == 0 || days == 1 ? days : 2;
+  }
+
+  /// "14:32" (24 hours, zero padded).
+  static String clock(DateTime at) =>
+      '${at.hour.toString().padLeft(2, '0')}:'
+      '${at.minute.toString().padLeft(2, '0')}';
+
+  // ---- Shared ---------------------------------------------------------
+
+  /// The tab and page title.
+  String get pageTitle;
+  String get testAll;
+  String get passed;
+
+  /// The failed badge and the "Falhou" button of every test.
+  String get failed;
+  String get notTested;
+  String get unavailable;
+  String get unavailableDetail;
+  String get neverTested;
+  String get skip;
+  String get retry;
+  String get nextTest;
+  String get finish;
+  String get resultHeading;
+  String get close;
+
+  /// The home shortcut title ("Testar o aparelho").
+  String get shortcutTitle;
+
+  /// "Tela, som, sensores, botões e mais · 7 de 16 passaram".
+  String shortcutSubtitle(int passed, int available);
+
+  String name(DeviceTest test);
+  String instruction(DeviceTest test);
+  String group(TestGroup group);
+
+  /// The question under a confirm test (the microphone asks after playback).
+  String question(DeviceTest test);
+
+  /// The badge text of [result]; none or skipped read "Não testado".
+  String badge(TestResult? result) => switch (result) {
+    TestResult.passed => passed,
+    TestResult.failed => failed,
+    TestResult.skipped || null => notTested,
+  };
+
+  /// The row subtitle: the run date, or "Ainda não testado".
+  String rowDetail(TestRun? run, DateTime now) =>
+      run == null ? neverTested : runDate(run.at, now);
+
+  /// "Hoje, 14:32", "Ontem, 14:32" or "9 de dez., 14:32".
+  String runDate(DateTime at, DateTime now);
+
+  /// The lower-case form inside a sentence: "hoje, 14:35".
+  String lastDate(DateTime at, DateTime now);
+
+  /// "10 de 16 passaram · 2 falharam · último teste hoje, 14:35".
+  String summaryLine({
+    required int passed,
+    required int available,
+    required int failed,
+    DateTime? last,
+    required DateTime now,
+  });
+
+  // ---- Result state ---------------------------------------------------
+
+  /// The title of the result state ("Tela passou").
+  String resultTitle(DeviceTest test, TestResult result);
+
+  /// The body of the result state: specific for display passed and
+  /// microphone failed, generic otherwise.
+  String resultBody(DeviceTest test, TestResult result);
+
+  /// "Testado hoje às 14:32 · 8 de 16".
+  String testedChip(DateTime at, DateTime now, int tested, int available);
+
+  // ---- Display --------------------------------------------------------
+
+  /// "Vermelho · 1 de 5" ([index] from 0).
+  String displayColorCaption(int index, int total);
+
+  // ---- Touchscreen ----------------------------------------------------
+
+  /// "24 de 48 áreas tocadas"; also the grid's semantics label.
+  String touchProgress(int touched, int total);
+
+  // ---- Multitouch -----------------------------------------------------
+
+  /// "3 toques" / "1 toque".
+  String touches(int count);
+
+  /// "Mínimo 2 · este aparelho aceita até 10".
+  String multitouchLimits(int min, int max);
+
+  // ---- Loudspeaker and earpiece ---------------------------------------
+
+  String get tonePlaying;
+
+  /// "Volume de mídia em 70 %".
+  String mediaVolume(int percent);
+
+  String get earpiecePlaying;
+  String get earpieceNote;
+
+  // ---- Microphone -----------------------------------------------------
+
+  /// "Gravando… 0:02 de 0:03".
+  String recording(int seconds);
+
+  /// "Nível 68 % · acima do mínimo" or "abaixo do mínimo".
+  String micLevel(int percent, {required bool aboveMinimum});
+
+  String get micAfterNote;
+  String get micPlayback;
+  String get micDeniedTitle;
+  String get micAllow;
+  String get micPermissionTitle;
+  String get micPermissionBody;
+  String get micPermissionAllow;
+  String get micPermissionNotNow;
+
+  // ---- Light sensor ---------------------------------------------------
+
+  String get lightUnit;
+  String get lightLive;
+
+  /// "Leitura inicial: 312 lx".
+  String lightBaseline(int lux);
+  String get lightCover;
+  String get lightUncover;
+  String get lightNeedMoreLight;
+
+  // ---- Proximity ------------------------------------------------------
+
+  String get proximityFar;
+  String get proximityNear;
+  String get proximityFarDetected;
+  String get proximityNearDetected;
+  String get proximityMoveAway;
+
+  // ---- Accelerometer --------------------------------------------------
+
+  /// "3,2 m/s²" with this language's decimal separator.
+  String accelValue(double value);
+  String get accelOk;
+  String get accelMoveMore;
+
+  /// The ball's semantics label: "Inclinação x 1,2, y −0,4".
+  String ballSemantics(double x, double y);
+
+  // ---- Charging -------------------------------------------------------
+
+  String get chargingNow;
+  String get notCharging;
+
+  /// "1,8 A · 9 V · 82 %".
+  String chargingValues(double amps, double volts, int percent);
+  String get chargingPlug;
+  String get chargingUnplug;
+
+  // ---- Vibration ------------------------------------------------------
+
+  String get vibrating;
+  String get vibrationPattern;
+  String get vibrateAgain;
+
+  // ---- Flashlight -----------------------------------------------------
+
+  String get torchOn;
+  String get torchOff;
+  String get torchHint;
+
+  // ---- Bluetooth ------------------------------------------------------
+
+  String get bluetoothOff;
+  String get bluetoothOn;
+  String get bluetoothOffBody;
+  String get bluetoothEnable;
+
+  // ---- Fingerprint ----------------------------------------------------
+
+  String get fingerprintPromptTitle;
+  String get fingerprintPromptSubtitle;
+  String get fingerprintPromptDescription;
+  String get fingerprintPromptCancel;
+  String get fingerprintNote;
+  String get fingerprintNoneEnrolled;
+  String get fingerprintUnavailable;
+  String get fingerprintRetry;
+
+  // ---- Volume keys ----------------------------------------------------
+
+  /// The title of the shared screen ("Volume").
+  String get volumeTitle;
+  String get volumeUpLabel;
+  String get volumeDownLabel;
+  String get volumeDetected;
+  String get volumePressNow;
+  String get volumeNote;
+}
