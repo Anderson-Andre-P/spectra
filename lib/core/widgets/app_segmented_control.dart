@@ -18,6 +18,7 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
+    this.framed = false,
   });
 
   /// The sunken track behind the options.
@@ -27,6 +28,10 @@ class AppSegmentedControl<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// On the page instead of inside a card: the track takes the card
+  /// surface and a 1px border (the Home's period selector).
+  final bool framed;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -34,7 +39,11 @@ class AppSegmentedControl<T> extends StatelessWidget {
       key: trackKey,
       constraints: BoxConstraints(minHeight: AppSizes.segmentTrack),
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      decoration: BoxDecoration(color: c.sunken, borderRadius: AppRadius.brMd),
+      decoration: BoxDecoration(
+        color: framed ? c.card : c.sunken,
+        borderRadius: AppRadius.brMd,
+        border: framed ? Border.all(color: c.border) : null,
+      ),
       child: Row(
         children: [
           for (final (i, (value, label)) in options.indexed) ...[

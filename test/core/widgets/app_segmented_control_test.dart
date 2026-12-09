@@ -177,4 +177,49 @@ void main() {
     final border = (box.decoration as BoxDecoration).border! as Border;
     expect(border.top.color, c.onPrimary);
   });
+
+  testBothThemes('framed, the track is a bordered card and the pills sit '
+      'inside the border', (tester, dark) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await pumpApp(
+      tester,
+      SizedBox(
+        width: 342,
+        child: AppSegmentedControl<int>(
+          options: const [
+            (1, '1 min'),
+            (5, '5 min'),
+            (30, '30 min'),
+            (60, '1 h'),
+          ],
+          selected: 5,
+          onChanged: (_) {},
+          framed: true,
+        ),
+      ),
+      dark: dark,
+    );
+    final trackFinder = find.byKey(AppSegmentedControl.trackKey);
+    final decoration =
+        tester.widget<Container>(trackFinder).decoration! as BoxDecoration;
+    expect(decoration.color, c.card);
+    expect(decoration.border, Border.all(color: c.border));
+    final track = tester.getRect(trackFinder);
+    expect(track.height, 46);
+    final pill = tester.getRect(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text('1 min'),
+              matching: find.byType(AppInteractive),
+            ),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(pill.left - track.left, 5);
+    // The 36 pill is centred in its 44 target: 5 below the track's top.
+    expect(pill.center.dy, track.center.dy);
+    expect(pill.width, 80);
+  });
 }
