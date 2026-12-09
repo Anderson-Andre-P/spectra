@@ -459,36 +459,6 @@ final class DeviceStringsEs extends DeviceStrings {
     ?size,
   ].join(' · ');
 
-  // Tests
-  @override
-  String get testDisplay => 'Pantalla';
-  @override
-  String get testMultitouch => 'Multitáctil';
-  @override
-  String get testFlashlight => 'Linterna';
-  @override
-  String get testLoudspeaker => 'Altavoz';
-  @override
-  String get testMicrophone => 'Micrófono';
-  @override
-  String get testProximity => 'Proximidad';
-  @override
-  String get testLightSensor => 'Sensor de luz';
-  @override
-  String get testVibration => 'Vibración';
-  @override
-  String get testFingerprint => 'Huella digital';
-  @override
-  String get testVolumeButtons => 'Botones de volumen';
-  @override
-  String get passed => 'Presente';
-  @override
-  String get missing => 'Ausente';
-  @override
-  String get notTested => 'Sin probar';
-  @override
-  String points(int n) => n == 1 ? '1 punto' : '$n puntos';
-
   // Permission notices
 
   @override

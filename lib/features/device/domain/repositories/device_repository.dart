@@ -1,6 +1,5 @@
 import '../entities/battery_info.dart';
 import '../entities/camera_info.dart';
-import '../entities/capability_tests.dart';
 import '../entities/cpu_info.dart';
 import '../entities/device_info.dart';
 import '../entities/display_info.dart';
@@ -32,7 +31,6 @@ abstract interface class DeviceRepository {
   Future<NetworkInfo> network();
   Future<WirelessInfo> wireless();
   Future<List<InstalledApp>> apps();
-  Future<CapabilityTests> tests();
 
   /// Live sensor values, about twice a second.
   Stream<SensorReadings> watchSensors();

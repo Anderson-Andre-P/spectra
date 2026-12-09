@@ -216,20 +216,6 @@ List<String> _everyMember(DeviceStrings s) => [
   s.appsEmptyTitle,
   s.appsEmptyMessage,
   s.appSubtitle('x', 2, 'x'),
-  s.testDisplay,
-  s.testMultitouch,
-  s.testFlashlight,
-  s.testLoudspeaker,
-  s.testMicrophone,
-  s.testProximity,
-  s.testLightSensor,
-  s.testVibration,
-  s.testFingerprint,
-  s.testVolumeButtons,
-  s.passed,
-  s.missing,
-  s.notTested,
-  s.points(2),
 ];
 
 class _FixedCpu implements UseCase<CpuInfo, NoParams> {
@@ -247,13 +233,13 @@ void main() {
   group('every member has text', () {
     test('spanish', () {
       final all = _everyMember(const DeviceStringsEs());
-      expect(all, hasLength(216));
+      expect(all, hasLength(202));
       expect(all.where((t) => t.trim().isEmpty), isEmpty);
     });
 
     test('english', () {
       final all = _everyMember(const DeviceStringsEn());
-      expect(all, hasLength(216));
+      expect(all, hasLength(202));
       expect(all.where((t) => t.trim().isEmpty), isEmpty);
     });
   });
@@ -269,8 +255,6 @@ void main() {
       expect(const DeviceStringsEs().cores(2), '2 núcleos');
       expect(const DeviceStringsEs().simSlots(1, false), '1 SIM');
       expect(const DeviceStringsEs().simSlots(2, false), '2 SIM');
-      expect(const DeviceStringsEs().points(1), '1 punto');
-      expect(const DeviceStringsEs().points(3), '3 puntos');
     });
   });
 
@@ -285,8 +269,6 @@ void main() {
       expect(const DeviceStringsEn().cores(2), '2 cores');
       expect(const DeviceStringsEn().simSlots(1, false), '1 SIM');
       expect(const DeviceStringsEn().simSlots(2, false), '2 SIMs');
-      expect(const DeviceStringsEn().points(1), '1 point');
-      expect(const DeviceStringsEn().points(3), '3 points');
     });
   });
 

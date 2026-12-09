@@ -262,22 +262,6 @@ abstract class DeviceStrings {
   String get appsEmptyMessage;
   String appSubtitle(String? version, int? target, String? size);
 
-  // Tests
-  String get testDisplay;
-  String get testMultitouch;
-  String get testFlashlight;
-  String get testLoudspeaker;
-  String get testMicrophone;
-  String get testProximity;
-  String get testLightSensor;
-  String get testVibration;
-  String get testFingerprint;
-  String get testVolumeButtons;
-  String get passed;
-  String get missing;
-  String get notTested;
-  String points(int n);
-
   // Permission notices
   String get locationNoticeTitle;
   String get locationNoticeBody;

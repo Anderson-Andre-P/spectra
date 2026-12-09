@@ -459,36 +459,6 @@ final class DeviceStringsPt extends DeviceStrings {
     ?size,
   ].join(' · ');
 
-  // Tests
-  @override
-  String get testDisplay => 'Tela';
-  @override
-  String get testMultitouch => 'Multitoque';
-  @override
-  String get testFlashlight => 'Lanterna';
-  @override
-  String get testLoudspeaker => 'Alto-falante';
-  @override
-  String get testMicrophone => 'Microfone';
-  @override
-  String get testProximity => 'Proximidade';
-  @override
-  String get testLightSensor => 'Sensor de luz';
-  @override
-  String get testVibration => 'Vibração';
-  @override
-  String get testFingerprint => 'Impressão digital';
-  @override
-  String get testVolumeButtons => 'Botões de volume';
-  @override
-  String get passed => 'Presente';
-  @override
-  String get missing => 'Ausente';
-  @override
-  String get notTested => 'Não testado';
-  @override
-  String points(int n) => '$n pontos';
-
   // Permission notices
 
   @override

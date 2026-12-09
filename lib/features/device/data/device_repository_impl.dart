@@ -1,7 +1,6 @@
 import '../../../core/platform/device_channel.dart';
 import '../domain/entities/battery_info.dart';
 import '../domain/entities/camera_info.dart';
-import '../domain/entities/capability_tests.dart';
 import '../domain/entities/cpu_info.dart';
 import '../domain/entities/device_info.dart';
 import '../domain/entities/display_info.dart';
@@ -26,7 +25,6 @@ import 'models/memory_model.dart';
 import 'models/network_model.dart';
 import 'models/sensors_model.dart';
 import 'models/storage_model.dart';
-import 'models/tests_model.dart';
 import 'models/thermal_model.dart';
 import 'models/wireless_model.dart';
 
@@ -80,9 +78,6 @@ final class DeviceRepositoryImpl implements DeviceRepository {
 
   @override
   Future<List<InstalledApp>> apps() => _read('apps', appsFromMap);
-
-  @override
-  Future<CapabilityTests> tests() => _read('tests', testsFromMap);
 
   @override
   Stream<SensorReadings> watchSensors() =>

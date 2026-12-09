@@ -15,7 +15,6 @@ import 'data/permission_gateway.dart';
 import 'data/permission_repository_impl.dart';
 import 'domain/entities/battery_info.dart';
 import 'domain/entities/camera_info.dart';
-import 'domain/entities/capability_tests.dart';
 import 'domain/entities/cpu_info.dart';
 import 'domain/entities/device_info.dart';
 import 'domain/entities/device_overview.dart';
@@ -113,7 +112,6 @@ void registerDeviceFeature(GetIt sl) {
   _live<NetworkInfo>(sl, (r) => ReadSection(r.network), interval: _slow);
   _live<WirelessInfo>(sl, (r) => ReadSection(r.wireless), interval: _rare);
   _live<List<InstalledApp>>(sl, (r) => ReadSection(r.apps));
-  _live<CapabilityTests>(sl, (r) => ReadSection(r.tests));
 
   sl
     ..registerFactory(
