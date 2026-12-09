@@ -26,13 +26,13 @@ import kotlin.math.sin
 /**
  * Registers the `app.spectra/tests` method channel: the output side of the
  * hardware tests (torch, tone, vibration, Bluetooth settings, playback of the
- * microphone test), and the `app.spectra/recording` stream ([MicRecorder]). See
+ * microphone test, the fingerprint prompt), and the `app.spectra/recording` stream ([MicRecorder]). See
  * `docs/native-contract.md`. Calls arrive and answer on the main thread.
  *
  * Whatever is started here is stopped by [release], which [MainActivity]
  * calls when it pauses or is destroyed and when the engine is cleaned up, so
  * the phone is never left with the torch on, a tone playing, vibrating,
- * recording or playing back.
+ * recording, playing back or with a fingerprint prompt open.
  */
 class HardwareTestChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val app = activity.applicationContext
@@ -50,6 +50,7 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
     private var previousMode: Int? = null
 
     private val mic = MicRecorder(app)
+    private val fingerprint = FingerprintPrompt(activity)
 
     private var channel: MethodChannel? = null
     private var recording: EventChannel? = null
@@ -106,6 +107,16 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
                     mic.discard()
                     result.success(null)
                 }
+                // Replies when the prompt closes, from FingerprintPrompt.
+                "authenticate" -> {
+                    val title = call.argument<String>("title")
+                    val subtitle = call.argument<String>("subtitle")
+                    val cancel = call.argument<String>("cancel")
+                    if (title.isNullOrEmpty() || subtitle == null || cancel.isNullOrEmpty()) {
+                        return unavailable(result, "authenticate needs {title, subtitle, cancel}")
+                    }
+                    fingerprint.authenticate(title, subtitle, cancel, result)
+                }
                 "openBluetoothSettings" -> {
                     activity.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
                     result.success(null)
@@ -118,10 +129,11 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
     }
 
     /**
-     * Stops the tone, the vibration, the recording and the playback and turns
-     * the torch off; never throws.
+     * Stops the tone, the vibration, the recording and the playback, turns
+     * the torch off and closes a fingerprint prompt (`canceled`); never throws.
      */
     fun release() {
+        safe { fingerprint.cancel() }
         safe { mic.release() }
         safe { stopTone() }
         safe { setTorch(false) }
