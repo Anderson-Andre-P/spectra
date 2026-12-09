@@ -123,16 +123,19 @@ void main() {
     expect((await repo.status(AppPermission.phone)).declined, isFalse);
   });
 
-  test('microphone keeps perm.declined.microphone and has no service', () async {
-    final (repo, _, _) = await _make(ph.PermissionStatus.denied);
-    await repo.decline(AppPermission.microphone);
-    final status = await repo.status(AppPermission.microphone);
-    expect(status.declined, isTrue);
-    expect(status.serviceOn, isTrue);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('perm.declined.microphone'), isTrue);
-    expect((await repo.status(AppPermission.notification)).declined, isFalse);
-  });
+  test(
+    'microphone keeps perm.declined.microphone and has no service',
+    () async {
+      final (repo, _, _) = await _make(ph.PermissionStatus.denied);
+      await repo.decline(AppPermission.microphone);
+      final status = await repo.status(AppPermission.microphone);
+      expect(status.declined, isTrue);
+      expect(status.serviceOn, isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('perm.declined.microphone'), isTrue);
+      expect((await repo.status(AppPermission.notification)).declined, isFalse);
+    },
+  );
 
   test('opens the app settings through the gateway', () async {
     final (repo, gateway, _) = await _make(ph.PermissionStatus.denied);

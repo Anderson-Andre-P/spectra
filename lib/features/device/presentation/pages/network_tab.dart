@@ -167,9 +167,9 @@ class _GrantedRefresh extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocListener<PermissionBloc, PermissionsState>(
         listenWhen: (_, b) => b.justGranted,
-        listener: (context, _) => context
-            .read<SectionBloc<NetworkInfo>>()
-            .add(const SectionResumed()),
+        listener: (context, _) => context.read<SectionBloc<NetworkInfo>>().add(
+          const SectionResumed(),
+        ),
         child: child,
       );
 }
