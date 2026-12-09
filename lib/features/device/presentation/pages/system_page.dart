@@ -1,0 +1,100 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_tabs.dart';
+import '../../application/tab_bloc.dart';
+import '../device_strings.dart';
+import 'apps_tab.dart';
+import 'device_tab.dart';
+import 'network_tab.dart';
+import 'system_info_tab.dart';
+import 'tests_tab.dart';
+import 'wireless_tab.dart';
+
+/// The tabs of the system screen, in order.
+enum SystemTab {
+  system(DeviceStrings.tabSystemInfo),
+  device(DeviceStrings.tabDevice),
+  network(DeviceStrings.tabNetwork),
+  wireless(DeviceStrings.tabWireless),
+  apps(DeviceStrings.tabApps),
+  tests(DeviceStrings.tabTests);
+
+  const SystemTab(this.label);
+
+  final String label;
+
+  Widget get content => switch (this) {
+    system => const SystemInfoTab(),
+    device => const DeviceTab(),
+    network => const NetworkTab(),
+    wireless => const WirelessTab(),
+    apps => const AppsTab(),
+    tests => const TestsTab(),
+  };
+}
+
+/// System tab: the phone's software, identity, connectivity, apps and
+/// capability checks, one underlined tab each. Needs a [TabBloc]; the
+/// reading of each tab comes from the bloc [provide] puts around it, so only
+/// the tab on screen reads (and polls).
+class SystemPage extends StatelessWidget {
+  const SystemPage({super.key, required this.provide});
+
+  /// Wraps the [child] of [tab] with the bloc it reads.
+  final Widget Function(SystemTab tab, Widget child) provide;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.lg,
+              AppSpacing.xl,
+              AppSpacing.md,
+            ),
+            child: Text(
+              DeviceStrings.systemTitle,
+              style: AppTypography.heading.copyWith(
+                color: context.colors.textPrimary,
+              ),
+            ),
+          ),
+          BlocBuilder<TabBloc, int>(
+            builder: (context, selected) => Expanded(
+              child: Column(
+                children: [
+                  AppTabs(
+                    tabs: [
+                      for (final t in SystemTab.values) AppTab(label: t.label),
+                    ],
+                    selected: selected,
+                    onChanged: (i) =>
+                        context.read<TabBloc>().add(TabSelected(i)),
+                  ),
+                  Expanded(
+                    child: KeyedSubtree(
+                      key: ValueKey(SystemTab.values[selected]),
+                      child: provide(
+                        SystemTab.values[selected],
+                        SystemTab.values[selected].content,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
