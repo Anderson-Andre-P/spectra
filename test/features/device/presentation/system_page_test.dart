@@ -26,6 +26,7 @@ void main() {
                   provided.add(tab);
                   return Center(child: Text('tab ${tab.name}'));
                 },
+                testsTab: (_) => const SizedBox.shrink(),
               ),
             ),
           ),
@@ -49,10 +50,38 @@ void main() {
     );
   }
 
-  test('every tab has its own content', () {
-    expect(
-      SystemTab.values.map((t) => t.content.runtimeType).toSet(),
-      hasLength(6),
+  testWidgets('the tests tab shows what the caller gives, inside provide', (
+    tester,
+  ) async {
+    final provided = <SystemTab>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: AppLanguage.supportedLocales,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: BlocProvider(
+          create: (_) => TabBloc()..add(TabSelected(SystemTab.tests.index)),
+          child: SystemPage(
+            // Only the tests tab keeps its child; the others need blocs.
+            provide: (tab, child) {
+              provided.add(tab);
+              return tab == SystemTab.tests ? child : const SizedBox.shrink();
+            },
+            testsTab: (_) => const Text('the tests list'),
+          ),
+        ),
+      ),
     );
+    await tester.pump();
+    expect(find.text('the tests list'), findsOneWidget);
+    expect(provided.last, SystemTab.tests);
+  });
+
+  test('every tab but tests has its own content; tests comes from the '
+      'caller', () {
+    final own = SystemTab.values.where((t) => t != SystemTab.tests);
+    expect(own.map((t) => t.content.runtimeType).toSet(), hasLength(5));
+    expect(SystemTab.tests.content, isNull);
   });
 }

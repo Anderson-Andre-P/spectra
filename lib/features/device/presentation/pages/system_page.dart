@@ -11,7 +11,6 @@ import 'apps_tab.dart';
 import 'device_tab.dart';
 import 'network_tab.dart';
 import 'system_info_tab.dart';
-import 'tests_tab.dart';
 import 'wireless_tab.dart';
 
 /// The tabs of the system screen, in order.
@@ -34,25 +33,30 @@ enum SystemTab {
     tests => s.tabTests,
   };
 
-  Widget get content => switch (this) {
+  /// What the tab shows; null for [tests], whose content the caller gives
+  /// ([SystemPage.testsTab]).
+  Widget? get content => switch (this) {
     system => const SystemInfoTab(),
     device => const DeviceTab(),
     network => const NetworkTab(),
     wireless => const WirelessTab(),
     apps => const AppsTab(),
-    tests => const TestsTab(),
+    tests => null,
   };
 }
 
 /// System tab: the phone's software, identity, connectivity, apps and
 /// capability checks, one underlined tab each. Needs a [TabBloc]; the
 /// reading of each tab comes from the bloc [provide] puts around it, so only
-/// the tab on screen reads (and polls).
+/// the tab on screen reads (and polls). The tests tab shows [testsTab].
 class SystemPage extends StatelessWidget {
-  const SystemPage({super.key, required this.provide});
+  const SystemPage({super.key, required this.provide, required this.testsTab});
 
   /// Wraps the [child] of [tab] with the bloc it reads.
   final Widget Function(SystemTab tab, Widget child) provide;
+
+  /// The content of [SystemTab.tests].
+  final WidgetBuilder testsTab;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +99,8 @@ class SystemPage extends StatelessWidget {
                         key: ValueKey(SystemTab.values[selected]),
                         child: provide(
                           SystemTab.values[selected],
-                          SystemTab.values[selected].content,
+                          SystemTab.values[selected].content ??
+                              testsTab(context),
                         ),
                       ),
                     ),

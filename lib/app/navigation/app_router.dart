@@ -42,6 +42,7 @@ import '../../features/device/presentation/pages/overview_page.dart';
 import '../../features/device/presentation/pages/sensors_page.dart';
 import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
+import '../../features/device/presentation/pages/tests_tab.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/device/presentation/widgets/notification_notice.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
@@ -170,7 +171,10 @@ abstract final class AppRouter {
                 path: AppRoutes.system,
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<TabBloc>(),
-                  child: const SystemPage(provide: _provideSystemTab),
+                  child: SystemPage(
+                    provide: _provideSystemTab,
+                    testsTab: (_) => const TestsTab(),
+                  ),
                 ),
               ),
             ],
