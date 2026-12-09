@@ -92,6 +92,7 @@ void main() {
           {'at': 2000, 'cpu': 'high', 'ram': 10},
           {'cpu': 50},
           {'at': 'now', 'cpu': 50},
+          {'at': 9000000000000000, 'cpu': 50},
         ],
       );
       final samples = await HistoryRepositoryImpl(channel).since(since);
