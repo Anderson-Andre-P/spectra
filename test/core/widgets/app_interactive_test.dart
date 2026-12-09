@@ -59,8 +59,11 @@ void main() {
     final gesture = await _press(tester, button);
     final surface = _surface(tester, button);
     expect(surface.color, c.primarySubtle);
-    expect(_side(surface).color, c.primary);
-    expect(tester.widget<Text>(find.text('Cancelar')).style!.color, c.primary);
+    expect(_side(surface).color, c.primaryForeground);
+    expect(
+      tester.widget<Text>(find.text('Cancelar')).style!.color,
+      c.primaryForeground,
+    );
     await gesture.up();
   });
 

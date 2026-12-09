@@ -115,12 +115,30 @@ void main() {
         matching: find.byType(Material),
       ),
     );
-    expect(material.color, c.success);
+    expect(material.color, c.successStrong);
     expect(
       tester.widget<Text>(find.text('Concluir')).style!.color,
       c.onPrimary,
     );
   });
+
+  for (final variant in [AppButtonVariant.outline, AppButtonVariant.tonal]) {
+    testBothThemes('${variant.name} draws its label in the blue foreground', (
+      tester,
+      dark,
+    ) async {
+      final c = dark ? AppColors.dark : AppColors.light;
+      await pumpApp(
+        tester,
+        AppButton(label: 'Testar', variant: variant, onPressed: () {}),
+        dark: dark,
+      );
+      expect(
+        tester.widget<Text>(find.text('Testar')).style!.color,
+        c.primaryForeground,
+      );
+    });
+  }
 
   testWidgets('a trailing icon sits after the label', (tester) async {
     await pumpApp(

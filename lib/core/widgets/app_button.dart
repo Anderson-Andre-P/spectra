@@ -184,13 +184,13 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.secondary => (
         bg: pressed ? c.primarySubtle : c.card,
-        fg: pressed ? c.primary : c.textPrimary,
-        border: pressed ? c.primary : c.borderStrong,
+        fg: pressed ? c.primaryForeground : c.textPrimary,
+        border: pressed ? c.primaryForeground : c.borderStrong,
       ),
       AppButtonVariant.outline => (
         bg: pressed ? c.primarySubtle : Colors.transparent,
-        fg: c.primary,
-        border: c.primary,
+        fg: c.primaryForeground,
+        border: c.primaryForeground,
       ),
       AppButtonVariant.outlineSuccess => (
         bg: pressed ? c.successSubtle : Colors.transparent,
@@ -199,7 +199,7 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.tonal => (
         bg: pressed ? darker(c.primary, c.primarySubtle) : c.primarySubtle,
-        fg: c.primary,
+        fg: c.primaryForeground,
         border: null,
       ),
       AppButtonVariant.ghost => (
@@ -213,7 +213,7 @@ class AppButton extends StatelessWidget {
         border: c.danger,
       ),
       AppButtonVariant.success => (
-        bg: pressed ? _darken(c.success) : c.success,
+        bg: pressed ? _darken(c.successStrong) : c.successStrong,
         fg: c.onPrimary,
         border: null,
       ),
