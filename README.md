@@ -36,29 +36,19 @@ Cor do badge: 004AC6
 
 ## Demo
 
-Screenshots are coming. The design is being recoloured right now, so the
-images will be added once it is final.
+Screenshots are coming. The design is being recoloured right now, so the images will be added once it is final.
 
 ## About
 
-Spectra shows what is inside your phone. It reads the hardware and the system
-straight from Android, in detail, and draws the live values as charts: CPU and
-its cores, GPU, memory, storage, battery, display, cameras, thermal state,
-sensors, network, wireless and the installed apps.
+Spectra shows what is inside your phone. It reads the hardware and the system straight from Android, in detail, and draws the live values as charts: CPU and its cores, GPU, memory, storage, battery, display, cameras, thermal state, sensors, network, wireless and the installed apps.
 
-The readings are real. A Kotlin collector behind a platform channel asks
-Android for each value; when the phone does not give one, the app shows "—"
-instead of inventing a number.
+The readings are real. A Kotlin collector behind a platform channel asks Android for each value; when the phone does not give one, the app shows "—" instead of inventing a number.
 
-- **Live dashboard.** The home tab charts the device over a 1 min, 5 min,
-  30 min or 1 h period.
-- **History in the background.** An Android foreground service keeps the
-  history while the app is closed. It is turned on and off in
-  **Settings › Dados**, and its notification has a **Parar** button.
+- **Live dashboard.** The home tab charts the device over a 1 min, 5 min, 30 min or 1 h period.
+- **History in the background.** An Android foreground service keeps the history while the app is closed. It is turned on and off in **Settings › Dados**, and its notification has a **Parar** button.
 - **No account and no backend.** Nothing leaves the phone.
 
-The app is in Portuguese (Brazil), English (US) and Spanish, and has light and
-dark themes.
+The app is in Portuguese (Brazil), English (US) and Spanish, and has light and dark themes.
 
 #### How it works
 
@@ -73,13 +63,7 @@ flowchart LR
   H --> D
 ```
 
-The Dart side never calls Android directly: `core/platform/device_channel.dart`
-is the only door, and its contract with the Kotlin side is written in
-[docs/native-contract.md](docs/native-contract.md). Each area of the phone has
-its own collector (`CpuCollector`, `BatteryCollector`, `CameraCollector` and
-so on) and a live stream for the sensors (`SensorStream`). Usecases never
-throw: they return a `Result`, and the repository turns exceptions into typed
-failures that the Bloc shows.
+The Dart side never calls Android directly: `core/platform/device_channel.dart` is the only door, and its contract with the Kotlin side is written in [docs/native-contract.md](docs/native-contract.md). Each area of the phone has its own collector (`CpuCollector`, `BatteryCollector`, `CameraCollector` and so on) and a live stream for the sensors (`SensorStream`). Usecases never throw: they return a `Result`, and the repository turns exceptions into typed failures that the Bloc shows.
 
 The app opens on a branded splash, then four tabs:
 
@@ -104,14 +88,10 @@ The app opens on a branded splash, then four tabs:
 #### Limits
 
 - A reading the phone does not give is shown as "—".
-- iOS has no native side yet: the app shows the unavailable state and has no
-  background history.
-- The background history pauses in the gaps when Android puts the phone in
-  Doze or the screen is off.
-- The history service uses a `specialUse` foreground service, which needs a
-  declaration in Google Play before a release.
-- On recent Android versions SELinux blocks some sysfs files, so some values
-  are unavailable.
+- iOS has no native side yet: the app shows the unavailable state and has no background history.
+- The background history pauses in the gaps when Android puts the phone in Doze or the screen is off.
+- The history service uses a `specialUse` foreground service, which needs a declaration in Google Play before a release.
+- On recent Android versions SELinux blocks some sysfs files, so some values are unavailable.
 - There is no backend: nothing leaves the phone.
 
 #### Main Achievements
@@ -138,8 +118,7 @@ The project was developed using the following technologies and tools:
 
 ### Architecture
 
-Feature-first Clean Architecture: the domain is pure Dart, Bloc is the only
-state manager, and Kotlin is used only for what Dart cannot do.
+Feature-first Clean Architecture: the domain is pure Dart, Bloc is the only state manager, and Kotlin is used only for what Dart cannot do.
 
 - [flutter_bloc](https://pub.dev/packages/flutter_bloc)
 - [GetIt](https://pub.dev/packages/get_it)
@@ -187,10 +166,7 @@ git checkout -b my-feature
 
 #### Step 3
 
-Implement your modifications or additions. The rules of the code are in
-[CLAUDE.md](CLAUDE.md); the contract with the Kotlin side is in
-[docs/native-contract.md](docs/native-contract.md). A new user-facing string
-goes to the feature's `*_strings.dart`, never straight into a widget.
+Implement your modifications or additions. The rules of the code are in [CLAUDE.md](CLAUDE.md); the contract with the Kotlin side is in [docs/native-contract.md](docs/native-contract.md). A new user-facing string goes to the feature's `*_strings.dart`, never straight into a widget.
 
 #### Step 4
 
@@ -205,9 +181,7 @@ python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py
 
 #### Step 5
 
-Commit your changes and push them to the repository. Messages are in
-English, in the format `type(scope): message`. The `commit-msg` hook checks
-them.
+Commit your changes and push them to the repository. Messages are in English, in the format `type(scope): message`. The `commit-msg` hook checks them.
 
 ```bash
 git config core.hooksPath .githooks
@@ -224,8 +198,7 @@ After your pull request is merged, you can delete your feature branch.
 
 ### Developing
 
-The Flutter version is pinned in `.fvmrc` (3.47.2), so use [FVM](https://fvm.app/).
-You also need the Android SDK and an Android device or emulator.
+The Flutter version is pinned in `.fvmrc` (3.47.2), so use [FVM](https://fvm.app/). You also need the Android SDK and an Android device or emulator.
 
 ```bash
 # Cloning the repository
@@ -247,8 +220,7 @@ $ git config core.hooksPath .githooks
 $ bash scripts/run.sh
 ```
 
-The scripts call `flutter`; if it is not on your path, run them with the FVM
-one, for example `fvm flutter run`.
+The scripts call `flutter`; if it is not on your path, run them with the FVM one, for example `fvm flutter run`.
 
 ### Generating builds
 
@@ -258,13 +230,11 @@ $ bash scripts/build.sh apk
 $ bash scripts/build.sh appbundle
 ```
 
-`bash scripts/build.sh ipa` exists for iOS, but the app has no iOS native
-side yet.
+`bash scripts/build.sh ipa` exists for iOS, but the app has no iOS native side yet.
 
 ### Launcher icon and splash
 
-The sources are in `assets/images/`; the settings are in
-`flutter_launcher_icons.yaml` and `pubspec.yaml`. To regenerate:
+The sources are in `assets/images/`; the settings are in `flutter_launcher_icons.yaml` and `pubspec.yaml`. To regenerate:
 
 ```bash
 $ fvm dart run flutter_launcher_icons
@@ -273,15 +243,12 @@ $ fvm dart run flutter_native_splash:create
 
 ## Contact
 
-If you have any questions or suggestions about the project, open an
-[issue](https://github.com/Anderson-Andre-P/spectra/issues) or get in touch. Thank you for your
-interest and support for the project!
+If you have any questions or suggestions about the project, open an [issue](https://github.com/Anderson-Andre-P/spectra/issues) or get in touch. Thank you for your interest and support for the project!
 
 - [LinkedIn](https://www.linkedin.com/in/anderson-andre-pereira/)
 
 ## License
 
-This project is under the MIT license. See the [LICENSE.md](LICENSE.md) file
-for details. The Inter font is distributed under its own license.
+This project is under the MIT license. See the [LICENSE.md](LICENSE.md) file for details. The Inter font is distributed under its own license.
 
 <a href="#top">Back to top</a>

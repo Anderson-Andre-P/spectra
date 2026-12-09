@@ -36,30 +36,19 @@ Cor do badge: 004AC6
 
 ## Demo
 
-As capturas de tela estão a caminho. O design está sendo recolorido agora,
-então as imagens entram quando ele estiver final.
+As capturas de tela estão a caminho. O design está sendo recolorido agora, então as imagens entram quando ele estiver final.
 
 ## Sobre
 
-O Spectra mostra o que há dentro do seu celular. Ele lê o hardware e o
-sistema direto do Android, em detalhe, e desenha os valores ao vivo em
-gráficos: CPU e seus núcleos, GPU, memória, armazenamento, bateria, tela,
-câmeras, estado térmico, sensores, rede, conexões sem fio e os apps
-instalados.
+O Spectra mostra o que há dentro do seu celular. Ele lê o hardware e o sistema direto do Android, em detalhe, e desenha os valores ao vivo em gráficos: CPU e seus núcleos, GPU, memória, armazenamento, bateria, tela, câmeras, estado térmico, sensores, rede, conexões sem fio e os apps instalados.
 
-As leituras são reais. Um coletor em Kotlin, atrás de um canal de plataforma,
-pede cada valor ao Android; quando o celular não fornece um valor, o app
-mostra "—" em vez de inventar um número.
+As leituras são reais. Um coletor em Kotlin, atrás de um canal de plataforma, pede cada valor ao Android; quando o celular não fornece um valor, o app mostra "—" em vez de inventar um número.
 
-- **Painel ao vivo.** A aba inicial traça gráficos do aparelho em um período
-  de 1 min, 5 min, 30 min ou 1 h.
-- **Histórico em segundo plano.** Um serviço em primeiro plano do Android
-  guarda o histórico com o app fechado. Ele liga e desliga em
-  **Configurações › Dados**, e a notificação tem um botão **Parar**.
+- **Painel ao vivo.** A aba inicial traça gráficos do aparelho em um período de 1 min, 5 min, 30 min ou 1 h.
+- **Histórico em segundo plano.** Um serviço em primeiro plano do Android guarda o histórico com o app fechado. Ele liga e desliga em **Configurações › Dados**, e a notificação tem um botão **Parar**.
 - **Sem conta e sem backend.** Nada sai do celular.
 
-O app está em português (Brasil), inglês (EUA) e espanhol, e tem tema claro e
-escuro.
+O app está em português (Brasil), inglês (EUA) e espanhol, e tem tema claro e escuro.
 
 #### Como funciona
 
@@ -74,13 +63,7 @@ flowchart LR
   H --> D
 ```
 
-O lado Dart nunca chama o Android direto: `core/platform/device_channel.dart`
-é a única porta, e o contrato com o lado Kotlin está escrito em
-[docs/native-contract.md](docs/native-contract.md). Cada área do celular tem
-seu coletor (`CpuCollector`, `BatteryCollector`, `CameraCollector` e assim por
-diante) e um fluxo ao vivo para os sensores (`SensorStream`). Os usecases
-nunca lançam exceção: retornam um `Result`, e o repositório converte as
-exceções em falhas tipadas que o Bloc mostra.
+O lado Dart nunca chama o Android direto: `core/platform/device_channel.dart` é a única porta, e o contrato com o lado Kotlin está escrito em [docs/native-contract.md](docs/native-contract.md). Cada área do celular tem seu coletor (`CpuCollector`, `BatteryCollector`, `CameraCollector` e assim por diante) e um fluxo ao vivo para os sensores (`SensorStream`). Os usecases nunca lançam exceção: retornam um `Result`, e o repositório converte as exceções em falhas tipadas que o Bloc mostra.
 
 O app abre em uma splash com a marca, depois quatro abas:
 
@@ -105,14 +88,10 @@ O app abre em uma splash com a marca, depois quatro abas:
 #### Limites
 
 - Uma leitura que o celular não fornece aparece como "—".
-- O iOS ainda não tem lado nativo: o app mostra o estado indisponível e não
-  tem histórico em segundo plano.
-- O histórico em segundo plano pausa nos intervalos em que o Android coloca o
-  celular em Doze ou a tela está apagada.
-- O serviço do histórico usa um serviço em primeiro plano `specialUse`, que
-  precisa de uma declaração na Google Play antes de um lançamento.
-- Em versões recentes do Android, o SELinux bloqueia alguns arquivos do sysfs,
-  então alguns valores ficam indisponíveis.
+- O iOS ainda não tem lado nativo: o app mostra o estado indisponível e não tem histórico em segundo plano.
+- O histórico em segundo plano pausa nos intervalos em que o Android coloca o celular em Doze ou a tela está apagada.
+- O serviço do histórico usa um serviço em primeiro plano `specialUse`, que precisa de uma declaração na Google Play antes de um lançamento.
+- Em versões recentes do Android, o SELinux bloqueia alguns arquivos do sysfs, então alguns valores ficam indisponíveis.
 - Não há backend: nada sai do celular.
 
 #### Principais Conquistas
@@ -139,8 +118,7 @@ O projeto foi desenvolvido com as seguintes tecnologias e ferramentas:
 
 ### Arquitetura
 
-Clean Architecture por feature: o domínio é Dart puro, o Bloc é o único
-gerenciador de estado, e o Kotlin entra só no que o Dart não consegue fazer.
+Clean Architecture por feature: o domínio é Dart puro, o Bloc é o único gerenciador de estado, e o Kotlin entra só no que o Dart não consegue fazer.
 
 - [flutter_bloc](https://pub.dev/packages/flutter_bloc)
 - [GetIt](https://pub.dev/packages/get_it)
@@ -188,10 +166,7 @@ git checkout -b minha-feature
 
 #### Passo 3
 
-Implemente suas modificações ou adições. As regras do código estão em
-[CLAUDE.md](CLAUDE.md); o contrato com o lado Kotlin está em
-[docs/native-contract.md](docs/native-contract.md). Um texto novo para o
-usuário vai para o `*_strings.dart` da feature, nunca direto em um widget.
+Implemente suas modificações ou adições. As regras do código estão em [CLAUDE.md](CLAUDE.md); o contrato com o lado Kotlin está em [docs/native-contract.md](docs/native-contract.md). Um texto novo para o usuário vai para o `*_strings.dart` da feature, nunca direto em um widget.
 
 #### Passo 4
 
@@ -206,8 +181,7 @@ python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py
 
 #### Passo 5
 
-Faça o commit das suas mudanças e envie para o repositório. As mensagens são
-em inglês, no formato `type(scope): message`. O hook `commit-msg` confere.
+Faça o commit das suas mudanças e envie para o repositório. As mensagens são em inglês, no formato `type(scope): message`. O hook `commit-msg` confere.
 
 ```bash
 git config core.hooksPath .githooks
@@ -224,9 +198,7 @@ Depois que o pull request for aceito, você pode apagar a sua branch.
 
 ### Desenvolvendo
 
-A versão do Flutter está fixada em `.fvmrc` (3.47.2), então use o
-[FVM](https://fvm.app/). Você também precisa do Android SDK e de um aparelho
-ou emulador Android.
+A versão do Flutter está fixada em `.fvmrc` (3.47.2), então use o [FVM](https://fvm.app/). Você também precisa do Android SDK e de um aparelho ou emulador Android.
 
 ```bash
 # Clonando o repositório
@@ -248,8 +220,7 @@ $ git config core.hooksPath .githooks
 $ bash scripts/run.sh
 ```
 
-Os scripts chamam `flutter`; se ele não estiver no seu path, rode com o do
-FVM, por exemplo `fvm flutter run`.
+Os scripts chamam `flutter`; se ele não estiver no seu path, rode com o do FVM, por exemplo `fvm flutter run`.
 
 ### Gerando builds
 
@@ -259,13 +230,11 @@ $ bash scripts/build.sh apk
 $ bash scripts/build.sh appbundle
 ```
 
-O `bash scripts/build.sh ipa` existe para o iOS, mas o app ainda não tem lado
-nativo no iOS.
+O `bash scripts/build.sh ipa` existe para o iOS, mas o app ainda não tem lado nativo no iOS.
 
 ### Ícone e splash
 
-As fontes estão em `assets/images/`; as configurações estão em
-`flutter_launcher_icons.yaml` e `pubspec.yaml`. Para gerar de novo:
+As fontes estão em `assets/images/`; as configurações estão em `flutter_launcher_icons.yaml` e `pubspec.yaml`. Para gerar de novo:
 
 ```bash
 $ fvm dart run flutter_launcher_icons
@@ -274,15 +243,12 @@ $ fvm dart run flutter_native_splash:create
 
 ## Contato
 
-Se você tiver dúvidas ou sugestões sobre o projeto, abra uma
-[issue](https://github.com/Anderson-Andre-P/spectra/issues) ou entre em contato. Obrigado pelo
-interesse e pelo apoio ao projeto!
+Se você tiver dúvidas ou sugestões sobre o projeto, abra uma [issue](https://github.com/Anderson-Andre-P/spectra/issues) ou entre em contato. Obrigado pelo interesse e pelo apoio ao projeto!
 
 - [LinkedIn](https://www.linkedin.com/in/anderson-andre-pereira/)
 
 ## Licença
 
-Este projeto está sob a licença MIT. Veja o arquivo [LICENSE.md](LICENSE.md)
-para mais detalhes. A fonte Inter é distribuída sob a licença própria dela.
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE.md](LICENSE.md) para mais detalhes. A fonte Inter é distribuída sob a licença própria dela.
 
 <a href="#top">Voltar ao topo</a>
