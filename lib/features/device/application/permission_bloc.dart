@@ -105,6 +105,13 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
         _started = _isComplete(statuses);
         _emit(emit, statuses, notice: _pending(statuses));
       case PermissionAllowed(:final permission):
+        // The system no longer prompts a permanently denied permission: an
+        // explicit Allow goes to the settings instead of doing nothing.
+        if (state.statuses[permission]?.state ==
+            PermissionState.permanentlyDenied) {
+          await _openSettings(PermissionSettings.app);
+          return;
+        }
         final result = await _request(permission);
         final statuses = {...state.statuses};
         if (result case Success<PermissionStatus>(:final value)) {
