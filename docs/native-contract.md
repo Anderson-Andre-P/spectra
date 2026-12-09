@@ -20,8 +20,9 @@ formats units (GB, MHz, °C) and copy.
   unknown section is a `PlatformException(code: 'unknown_section')`.
 - Reads must be cheap (< 50 ms) except `apps`, `camera` and `gpu`, which Dart
   calls once and caches. Run them off the main thread where the API allows.
-- No runtime permission prompts. Permissions go in the manifest; a value that
-  needs a permission the user has not granted is `null`.
+- No runtime permission prompts, except `RECORD_AUDIO`, asked by Dart through
+  permission_handler. Permissions go in the manifest; a value that needs a
+  permission the user has not granted is `null`.
 
 ## Sections
 
@@ -149,7 +150,8 @@ targetSdk, sizeBytes (base APK file length), iconPng (Uint8List, 96×96)}`,
 sorted by name.
 
 ### `tests`
-Capability checks, not interactive tests: `display` (bool), `multitouchPoints`
+Capability checks, not interactive tests (the interactive ones are in
+*Hardware tests* below): `display` (bool), `multitouchPoints`
 (int, from `FEATURE_TOUCHSCREEN_MULTITOUCH_*`), `flashlight`, `loudspeaker`
 (`FEATURE_AUDIO_OUTPUT`), `microphone`, `proximity`, `lightSensor`,
 `vibration` (`Vibrator.hasVibrator`), `fingerprint`
@@ -212,13 +214,40 @@ at boot: only `startHistory` starts it.
 - None of these methods throws to Dart; Dart treats a missing channel as
   empty list / no-op / `false`.
 
+## Hardware tests
+
+Interactive tests use their own channels; the Dart side is
+`core/platform/hardware_test_channel.dart`. A missing channel or a
+`PlatformException` is `UnavailableException` in Dart.
+
+- `MethodChannel('app.spectra/tests')`:
+  - `setTorch {on: bool}`: torch on/off, no camera permission.
+  - `playTone {output: 'speaker'|'earpiece'}`: a 1 kHz sine, looped until
+    `stopTone` (media volume for `speaker`, communication mode for
+    `earpiece`). `stopTone`: stops it.
+  - `vibrate`: pattern 150 on, 100 off, 600 on, 100 off, 150 on (ms).
+  - `openBluetoothSettings`: starts the system Bluetooth settings.
+  - `playRecording`: plays the last recording; the call returns when playback
+    ends. `discardRecording`: drops it from memory.
+  - `authenticate {title, subtitle, cancel}`: `BiometricPrompt` (API 28+),
+    returns `'success'|'failed'|'canceled'|'noneEnrolled'|'unavailable'|
+    'lockout'`.
+- `EventChannel('app.spectra/recording')`: listening starts a 3 s recording
+  kept only in memory. Events `{level: double 0..1, elapsedMs: int}` every
+  100 ms; the stream ends after 3 s. Cancelling stops and discards it.
+  `RECORD_AUDIO` must already be granted (Dart asks).
+- `EventChannel('app.spectra/keys')`: while listened, `MainActivity.onKeyDown`
+  consumes the volume keys (the volume does not change) and emits `'up'` or
+  `'down'`. Cancelling releases them.
+
 ## Android manifest
 
 Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
-`BLUETOOTH` (maxSdk 30), `NFC`, plus `<queries>` for the launcher intent.
+`BLUETOOTH` (maxSdk 30), `NFC`, `VIBRATE`, `USE_BIOMETRIC`, plus `<queries>` for the launcher intent.
 Runtime permissions, asked in context on the Network tab and never at launch:
 `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Wi-Fi name) and
 `READ_PHONE_STATE` (network type). Until granted, those fields stay null.
+`RECORD_AUDIO` is runtime too, asked by Dart for the microphone test.
 History service: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
 (normal) and `POST_NOTIFICATIONS` (runtime on API 33+); `<service
 .device.HistoryService>` with `foregroundServiceType="specialUse"`, not
