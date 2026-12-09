@@ -270,6 +270,75 @@ void main() {
     },
   );
 
+  group('unavailable readings', () {
+    Future<DashboardBloc> readTwice(
+      DeviceOverview first, [
+      DeviceOverview? second,
+    ]) async {
+      final bloc = build();
+      addTearDown(bloc.close);
+      bloc.add(DashboardReadingAdded(first));
+      await pumpEventQueue();
+      expect(bloc.state.unavailable, isEmpty, reason: 'one read never decides');
+      clock = clock.add(const Duration(seconds: 2));
+      bloc.add(DashboardReadingAdded(second ?? first));
+      await pumpEventQueue();
+      return bloc;
+    }
+
+    test('a cpu and gpu absent from two reads are unavailable', () async {
+      final bloc = await readTwice(const DeviceOverview(cpu: CpuInfo()));
+      expect(bloc.state.unavailable, {Reading.cpu, Reading.gpu});
+    });
+
+    test('a cpu with a source is available while it primes', () async {
+      final bloc = await readTwice(
+        const DeviceOverview(cpu: CpuInfo(usageSource: CpuUsageSource.stat)),
+      );
+      expect(bloc.state.unavailable, {Reading.gpu});
+    });
+
+    test('a value on any read keeps the reading available', () async {
+      final bloc = await readTwice(
+        const DeviceOverview(
+          cpu: CpuInfo(usagePercent: 30, usageSource: CpuUsageSource.frequency),
+          gpu: GpuInfo(usagePercent: 12),
+        ),
+        const DeviceOverview(),
+      );
+      expect(bloc.state.unavailable, isEmpty);
+
+      // Later reads without it do not take it back.
+      bloc.add(const DashboardReadingAdded(DeviceOverview()));
+      await pumpEventQueue();
+      expect(bloc.state.unavailable, isEmpty);
+    });
+
+    test('a value in the stored history keeps the reading available', () async {
+      history.stored.add(_cpu(t0.subtract(const Duration(minutes: 1)), 20));
+      final bloc = build()..add(const DashboardStarted());
+      addTearDown(bloc.close);
+      await pumpEventQueue();
+      for (var i = 0; i < 2; i++) {
+        clock = clock.add(const Duration(seconds: 2));
+        bloc.add(const DashboardReadingAdded(DeviceOverview()));
+        await pumpEventQueue();
+      }
+      expect(bloc.state.unavailable, {Reading.gpu});
+    });
+
+    test('only the cpu and gpu are judged', () async {
+      final bloc = await readTwice(
+        const DeviceOverview(
+          cpu: CpuInfo(usagePercent: 1),
+          gpu: GpuInfo(usagePercent: 1),
+        ),
+      );
+      expect(bloc.state.unavailable, isEmpty);
+      expect(bloc.state.series[Reading.battery]!.current, isNull);
+    });
+  });
+
   blocTest<DashboardBloc, DashboardState>(
     'a live sample takes every reading from the overview',
     build: build,

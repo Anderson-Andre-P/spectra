@@ -55,13 +55,19 @@ final class DashboardState extends Equatable {
   const DashboardState({
     this.period = DashboardPeriod.fiveMinutes,
     this.series = const {},
+    this.unavailable = const {},
   });
 
   final DashboardPeriod period;
   final Map<Reading, ReadingSeries> series;
 
+  /// Readings this phone does not give at all: absent from every live read
+  /// since the Home opened (at least [DashboardBloc.unavailableAfter]) and
+  /// from the stored history. Only the CPU and GPU use are judged.
+  final Set<Reading> unavailable;
+
   @override
-  List<Object?> get props => [period, series];
+  List<Object?> get props => [period, series, unavailable];
 }
 
 /// The Home charts: stored history merged with live readings. A store that
@@ -88,7 +94,21 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   /// The clock; tests pass a fake one.
   final DateTime Function() now;
 
+  /// Live reads that must all lack a reading before it is called
+  /// unavailable: the first read alone may be empty while the platform
+  /// primes it, so a single one never decides.
+  static const unavailableAfter = 2;
+
+  /// The readings a phone may not give at all.
+  static const _judged = {Reading.cpu, Reading.gpu};
+
   final ReadingHistory _history = ReadingHistory();
+
+  /// Live overviews read so far.
+  var _reads = 0;
+
+  /// The judged readings the phone gave at least once, live or stored.
+  final Set<Reading> _given = {};
 
   /// The time of the newest sample added, stored or live.
   DateTime? _newest;
@@ -122,7 +142,15 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     DashboardReadingAdded event,
     Emitter<DashboardState> emit,
   ) {
-    _add([_sample(event.overview, now())]);
+    final o = event.overview;
+    _reads++;
+    // The CPU counts as given once the platform names a source, even if
+    // that first read only primed it.
+    if (o.cpu?.usagePercent != null || o.cpu?.usageSource != null) {
+      _given.add(Reading.cpu);
+    }
+    if (o.gpu?.usagePercent != null) _given.add(Reading.gpu);
+    _add([_sample(o, now())]);
     emit(_build(state.period));
   }
 
@@ -147,6 +175,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     if (samples.isEmpty) return;
     _history.addAll(samples);
     for (final s in samples) {
+      for (final r in _judged) {
+        if (s.values[r] != null) _given.add(r);
+      }
       final newest = _newest;
       if (newest == null || s.at.isAfter(newest)) _newest = s.at;
     }
@@ -159,6 +190,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       series: {
         for (final r in Reading.values) r: _history.series(r, period, at),
       },
+      unavailable: _reads < unavailableAfter
+          ? const {}
+          : _judged.difference(_given),
     );
   }
 
