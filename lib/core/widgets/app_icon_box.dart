@@ -7,7 +7,9 @@ import 'app_tone.dart';
 export 'app_tone.dart';
 
 /// Rounded square holding an icon on the subtle colour of its [tone] —
-/// the leading of list rows and menu cards. [circle] for hero icons.
+/// the leading of list rows and menu cards. [circle] for hero icons;
+/// [solid] for a badge filled with the tone and a white icon (stat cards,
+/// permission notices).
 class AppIconBox extends StatelessWidget {
   const AppIconBox({
     super.key,
@@ -15,12 +17,14 @@ class AppIconBox extends StatelessWidget {
     this.tone = AppTone.primary,
     this.size,
     this.circle = false,
+    this.solid = false,
   });
 
   final IconData icon;
   final AppTone tone;
   final double? size;
   final bool circle;
+  final bool solid;
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +35,15 @@ class AppIconBox extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: c.toneBackground(tone),
+        color: solid ? c.toneSolid(tone) : c.toneBackground(tone),
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: circle ? null : AppRadius.brMd,
       ),
-      child: Icon(icon, size: size * .5, color: c.toneForeground(tone)),
+      child: Icon(
+        icon,
+        size: size * .5,
+        color: solid ? c.onPrimary : c.toneForeground(tone),
+      ),
     );
   }
 }

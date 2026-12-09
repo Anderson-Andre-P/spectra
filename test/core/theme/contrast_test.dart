@@ -103,6 +103,7 @@ void main() {
     ('primary', 'card'),
     ('primary', 'screen'),
     ('primary', 'sunken'),
+    ('onPrimary', 'textMuted'),
     ('alert', 'card'),
     ('alert', 'alertSubtle'),
     ('borderStrong', 'card'),

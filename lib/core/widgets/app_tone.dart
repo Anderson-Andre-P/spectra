@@ -17,6 +17,17 @@ extension AppToneColors on AppColors {
     AppTone.info => info,
   };
 
+  /// Solid fill of a badge that carries a white [onPrimary] icon: every
+  /// tone reaches 3:1 under white in both themes.
+  Color toneSolid(AppTone tone) => switch (tone) {
+    AppTone.neutral => textMuted,
+    AppTone.primary => primary,
+    AppTone.success => successStrong,
+    AppTone.alert => alertStrong,
+    AppTone.danger => dangerStrong,
+    AppTone.info => infoStrong,
+  };
+
   Color toneBackground(AppTone tone) => switch (tone) {
     AppTone.neutral => sunken,
     AppTone.primary => primarySubtle,

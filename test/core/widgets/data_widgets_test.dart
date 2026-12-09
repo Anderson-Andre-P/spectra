@@ -66,4 +66,40 @@ void main() {
       c.primaryForeground,
     );
   });
+
+  testBothThemes('a solid icon box fills its tone and draws a white icon', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    final solid = {
+      AppTone.neutral: c.textMuted,
+      AppTone.primary: c.primary,
+      AppTone.success: c.successStrong,
+      AppTone.alert: c.alertStrong,
+      AppTone.danger: c.dangerStrong,
+      AppTone.info: c.infoStrong,
+    };
+    for (final tone in AppTone.values) {
+      await pumpApp(
+        tester,
+        AppIconBox(icon: Icons.memory, tone: tone, solid: true, circle: true),
+        dark: dark,
+      );
+      final box = tester.widget<Container>(
+        find.ancestor(
+          of: find.byIcon(Icons.memory),
+          matching: find.byType(Container),
+        ),
+      );
+      final decoration = box.decoration! as BoxDecoration;
+      expect(decoration.color, solid[tone], reason: tone.name);
+      expect(decoration.shape, BoxShape.circle);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.memory)).color,
+        c.onPrimary,
+        reason: tone.name,
+      );
+    }
+  });
 }
