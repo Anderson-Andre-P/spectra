@@ -81,7 +81,7 @@ class AppErrorView extends StatelessWidget {
       title: title,
       message: code == null
           ? message
-          : '$message ${CommonStrings.errorCode(code!)}',
+          : '$message ${CommonStrings.of(context).errorCode(code!)}',
       action: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

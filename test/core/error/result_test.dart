@@ -12,8 +12,8 @@ void main() {
 
     test('calls onFailure for ResultFailure', () {
       const Result<int> result = ResultFailure(UnavailableFailure());
-      final out = result.fold((v) => 'ok', (f) => f.message);
-      expect(out, const UnavailableFailure().message);
+      final out = result.fold((v) => 'ok', (f) => f);
+      expect(out, const UnavailableFailure());
     });
   });
 
@@ -36,8 +36,8 @@ void main() {
     expect(const Success(1), isNot(const Success(2)));
   });
 
-  test('failures with the same message compare equal', () {
-    expect(const UnexpectedFailure('a'), const UnexpectedFailure('a'));
-    expect(const UnexpectedFailure('a'), isNot(const UnexpectedFailure('b')));
+  test('failures compare by type', () {
+    expect(const UnexpectedFailure(), const UnexpectedFailure());
+    expect(const UnexpectedFailure(), isNot(const UnavailableFailure()));
   });
 }

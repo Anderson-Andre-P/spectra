@@ -38,7 +38,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         leading ??
         (showBack
             ? IconButton(
-                tooltip: CommonStrings.back,
+                tooltip: CommonStrings.of(context).back,
                 icon: Icon(
                   Icons.arrow_back,
                   size: AppSizes.iconTopBar,

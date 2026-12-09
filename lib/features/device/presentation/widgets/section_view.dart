@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/strings/common_strings.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/app_visibility_listener.dart';
 import '../../application/section_bloc.dart';
@@ -31,7 +32,10 @@ class SectionView<T> extends StatelessWidget {
           ),
           SectionStatus.failure => AppErrorView(
             title: DeviceStrings.errorTitle,
-            message: state.failure?.message ?? DeviceStrings.noReading,
+            message: switch (state.failure) {
+              final f? => CommonStrings.of(context).failure(f),
+              null => DeviceStrings.noReading,
+            },
             retryLabel: DeviceStrings.retry,
             onRetry: () =>
                 context.read<SectionBloc<T>>().add(const SectionStarted()),
