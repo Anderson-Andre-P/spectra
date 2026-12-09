@@ -44,7 +44,7 @@ Spectra shows what is inside your phone. It reads the hardware and the system st
 
 The readings are real. A Kotlin collector behind a platform channel asks Android for each value; when the phone does not give one, the app shows "—" instead of inventing a number.
 
-- **Live dashboard.** The home tab charts the device over a 1 min, 5 min, 30 min or 1 h period.
+- **Live dashboard.** The Dashboard tab charts the device over a 1 min, 5 min, 30 min or 1 h period.
 - **History in the background.** An Android foreground service keeps the history while the app is closed. It is turned on and off in **Settings › Dados**, and its notification has a **Parar** button.
 - **No account and no backend.** Nothing leaves the phone.
 
@@ -69,7 +69,7 @@ The app opens on a branded splash, then four tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| **Início** | The dashboard with live charts |
+| **Dashboard** | The dashboard with live charts |
 | **Hardware** | The components of the phone |
 | **Sensores** | The sensors, live |
 | **Sistema** | The software, network and checks |
@@ -78,7 +78,7 @@ The app opens on a branded splash, then four tabs:
 
 | Section | What it does |
 | --- | --- |
-| **Início** | Dashboard with live charts and a 1 min / 5 min / 30 min / 1 h period; notice to turn on the notifications of the history |
+| **Dashboard** | Dashboard with live charts and a 1 min / 5 min / 30 min / 1 h period; notice to turn on the notifications of the history |
 | **Hardware** | CPU and its cores, GPU, memory, storage, battery, display, cameras and thermal |
 | **Sensores** | The phone's sensors, updated live |
 | **Sistema** | Software, device, network, wireless, installed apps and capability checks |

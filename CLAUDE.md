@@ -15,7 +15,7 @@ Readings are **real**: `core/platform/device_channel.dart` talks to a Kotlin
 channel (`android/.../DeviceChannel.kt`, contract in
 `docs/native-contract.md`); a value the phone cannot give is `null` and the UI
 shows "—". iOS has no native side yet and shows the unavailable state. The app
-opens on a branded splash (`features/splash`), then four tabs: Início
+opens on a branded splash (`features/splash`), then four tabs: Dashboard
 (a dashboard of live charts for CPU, GPU, RAM, battery and temperatures),
 Hardware, Sensores, Sistema. On Android a foreground service records those
 readings every 10 s into an app-private file (last 70 min) so the charts

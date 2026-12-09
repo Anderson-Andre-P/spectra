@@ -44,7 +44,7 @@ O Spectra mostra o que há dentro do seu celular. Ele lê o hardware e o sistema
 
 As leituras são reais. Um coletor em Kotlin, atrás de um canal de plataforma, pede cada valor ao Android; quando o celular não fornece um valor, o app mostra "—" em vez de inventar um número.
 
-- **Painel ao vivo.** A aba inicial traça gráficos do aparelho em um período de 1 min, 5 min, 30 min ou 1 h.
+- **Painel ao vivo.** A aba Dashboard traça gráficos do aparelho em um período de 1 min, 5 min, 30 min ou 1 h.
 - **Histórico em segundo plano.** Um serviço em primeiro plano do Android guarda o histórico com o app fechado. Ele liga e desliga em **Configurações › Dados**, e a notificação tem um botão **Parar**.
 - **Sem conta e sem backend.** Nada sai do celular.
 
@@ -69,7 +69,7 @@ O app abre em uma splash com a marca, depois quatro abas:
 
 | Aba | O que mostra |
 | --- | --- |
-| **Início** | O painel com gráficos ao vivo |
+| **Dashboard** | O painel com gráficos ao vivo |
 | **Hardware** | Os componentes do celular |
 | **Sensores** | Os sensores, ao vivo |
 | **Sistema** | O software, a rede e as verificações |
@@ -78,7 +78,7 @@ O app abre em uma splash com a marca, depois quatro abas:
 
 | Seção | O que faz |
 | --- | --- |
-| **Início** | Painel com gráficos ao vivo e período de 1 min / 5 min / 30 min / 1 h; aviso para ligar as notificações do histórico |
+| **Dashboard** | Painel com gráficos ao vivo e período de 1 min / 5 min / 30 min / 1 h; aviso para ligar as notificações do histórico |
 | **Hardware** | CPU e seus núcleos, GPU, memória, armazenamento, bateria, tela, câmeras e térmico |
 | **Sensores** | Os sensores do celular, atualizados ao vivo |
 | **Sistema** | Software, dispositivo, rede, conexões sem fio, apps instalados e verificações de recursos |
