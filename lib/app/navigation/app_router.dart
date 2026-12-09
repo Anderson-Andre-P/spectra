@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +43,7 @@ import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
 import '../../features/settings/application/about_bloc.dart';
+import '../../features/settings/application/background_history_bloc.dart';
 import '../../features/settings/application/help_bloc.dart';
 import '../../features/settings/presentation/about_strings.dart';
 import '../../features/settings/presentation/help_strings.dart';
@@ -134,12 +137,22 @@ abstract final class AppRouter {
       // Outside the shell, so the bottom bar is hidden.
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => SettingsPage(
-          onBack: context.pop,
-          onOpenHelp: () => context.push(AppRoutes.help),
-          onOpenTerms: () => context.push(AppRoutes.terms),
-          onOpenPrivacy: () => context.push(AppRoutes.privacy),
-          onOpenAbout: () => context.push(AppRoutes.about),
+        builder: (context, state) => BlocProvider(
+          // Reads the switch as Settings opens; the page re-reads it when
+          // the app comes back.
+          create: (_) =>
+              sl<BackgroundHistoryBloc>()
+                ..add(const BackgroundHistoryRefreshed()),
+          child: SettingsPage(
+            onBack: context.pop,
+            onOpenHelp: () => context.push(AppRoutes.help),
+            onOpenTerms: () => context.push(AppRoutes.terms),
+            onOpenPrivacy: () => context.push(AppRoutes.privacy),
+            onOpenAbout: () => context.push(AppRoutes.about),
+            // Only Android has the history service.
+            showBackgroundHistory:
+                defaultTargetPlatform == TargetPlatform.android,
+          ),
         ),
       ),
       GoRoute(
