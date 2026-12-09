@@ -334,6 +334,10 @@ abstract final class AppSizes {
   static double get testRow => 60.r;
   static double get testRowChevron => 18.r;
 
+  /// The widest a test row's result badge may grow, as a share of the row:
+  /// at large text it ellipsizes instead of crowding out the test's name.
+  static const double testBadgeMaxShare = .4;
+
   /// What sits between a tests-list card's edge and its rows: the card's 1
   /// border plus its 1 padding.
   static const double testCardInset = 2;
