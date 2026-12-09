@@ -2,14 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 // Sizes follow the screen (flutter_screenutil_plus). Every token is the
-// design-system number on the `AppScreen.designSize` frame, scaled by kind:
-// widths `.w`, heights `.h`, radii and square shapes (icons, avatars,
-// controls) `.r`, fonts `.sp` (in `AppTypography`). Spacing is used both
-// across and down, so it scales with `.r` (the smaller ratio). Widgets keep
-// reading tokens, never `16.w` (golden rule 4). Not scaled, on purpose: the
-// 44px minimum touch target, the focus ring and error border, hairlines,
-// ratios and the full radius; durations and shadows neither. Values are
-// getters, so they are not `const`.
+// design-system number on the 390 × 844 `AppScreen.designSize` frame (the
+// size of every FigCraft frame), scaled by kind: widths `.w`; heights,
+// spacing, radii and square shapes (icons, avatars, controls) `.r`; fonts
+// `.sp` (in `AppTypography`). Heights never use `.h`: a taller screen shows
+// more content, it does not stretch a button, so a box keeps the design's
+// proportions (`.r` is the smaller of the two ratios, the width on a
+// phone). Widgets keep reading tokens, never `16.w` (golden rule 4). Not
+// scaled, on purpose: the 44px minimum touch target, the focus ring and
+// error border, hairlines, ratios and the full radius; durations and shadows
+// neither. Values are getters, so they are not `const`.
 
 /// The frame the sizes are designed on.
 abstract final class AppScreen {
@@ -100,41 +102,41 @@ abstract final class AppSizes {
   static double get splashMark => 96.r;
 
   /// Isolated call to action, onboarding.
-  static double get buttonXl => 58.h;
+  static double get buttonXl => 58.r;
 
   /// The screen's primary action (design system, section 09: 52px).
-  static double get buttonLg => 52.h;
+  static double get buttonLg => 52.r;
 
   /// "Continuar com …" identity-provider buttons (section 10: 48px).
-  static double get socialButton => 48.h;
-  static double get buttonMd => 44.h;
-  static double get buttonSm => 38.h;
+  static double get socialButton => 48.r;
+  static double get buttonMd => 44.r;
+  static double get buttonSm => 38.r;
 
   /// Action inside a table or list row.
-  static double get buttonXs => 30.h;
+  static double get buttonXs => 30.r;
   static const double minTouchTarget = 44;
-  static double get field => 48.h;
+  static double get field => 48.r;
 
   /// Bottom bar without a system inset (design system: 64).
-  static double get bottomNav => 64.h;
+  static double get bottomNav => 64.r;
 
   /// Minimum height of the tabs when a system inset (home indicator, Android
   /// gesture/button bar) sits below them: the inset takes the rest of the 64
   /// instead of stacking on top of it.
-  static double get bottomNavContent => 48.h;
+  static double get bottomNavContent => 48.r;
 
   /// Tabs row of the bottom bar (design: 60, below a 1px top border).
-  static double get navTabs => 60.h;
+  static double get navTabs => 60.r;
 
   /// Selected tab pill of the bottom bar.
-  static double get navPill => 44.h;
+  static double get navPill => 44.r;
 
   /// Width of an unselected, icon-only tab of the bottom bar.
   static double get navTab => 56.w;
 
   /// Largest text scale inside fixed-height bars (bottom navigation).
   static const double barTextScaleMax = 1.5;
-  static double get chip => 32.h;
+  static double get chip => 32.r;
 
   /// Switch track and knob; checkbox and radio box.
   static double get switchWidth => 46.r;
@@ -145,7 +147,7 @@ abstract final class AppSizes {
 
   /// Round FAB side and extended FAB height.
   static double get fab => 58.r;
-  static double get fabExtended => 52.h;
+  static double get fabExtended => 52.r;
 
   /// Coloured bar at the start of a status tile.
   static double get statusBar => 4.w;
@@ -191,14 +193,14 @@ abstract final class AppSizes {
   /// Segmented control (theme selector): the visible height of an option
   /// pill and of its track. The whole track height is the option's touch
   /// target, so a 36 pill still meets [minTouchTarget].
-  static double get segment => 36.h;
-  static double get segmentTrack => 46.h;
+  static double get segment => 36.r;
+  static double get segmentTrack => 46.r;
 
   /// Widest a chat bubble gets, as a share of the row.
   static const double bubbleMaxShare = .78;
 
   /// Media strip of a card, and the thumbnail of a horizontal card.
-  static double get cardMedia => 104.h;
+  static double get cardMedia => 104.r;
   static double get cardThumb => 112.w;
 
   /// Width of the numeric stepper (− value +).
@@ -233,7 +235,7 @@ abstract final class AppSizes {
   static double get goalDay => 44.r;
 
   /// Height of the area chart inside a chart card.
-  static double get areaChart => 88.h;
+  static double get areaChart => 88.r;
 
   /// Goal line across a bar chart.
   static const double chartGoalLine = 2;
@@ -243,14 +245,14 @@ abstract final class AppSizes {
   static double get progressBar => 8.r;
   static double get iconBox => 40.r;
   static double get heroIcon => 80.r;
-  static double get chart => 160.h;
+  static double get chart => 160.r;
 
   /// Thickness of the donut chart's ring.
   static double get donutRing => 26.r;
   static double get sheetHandleWidth => 36.w;
-  static double get sheetHandleHeight => 4.h;
-  static double get pill => 26.h;
-  static double get listTileMin => 56.h;
+  static double get sheetHandleHeight => 4.r;
+  static double get pill => 26.r;
+  static double get listTileMin => 56.r;
   static double get modalMaxWidth => 340.w;
   static const double focusRing = 2;
 
@@ -279,7 +281,7 @@ abstract final class AppSizes {
 
   /// An image placed in a chat bubble.
   static double get chatMediaWidth => 200.w;
-  static double get chatMediaHeight => 90.h;
+  static double get chatMediaHeight => 90.r;
 
   /// Icon box at the top of a dialog.
   static double get dialogIcon => 42.r;
@@ -294,7 +296,7 @@ abstract final class AppSizes {
   static double get statBadgeIcon => 16.r;
 
   /// Plot of a chart card, its line and the colour dot of its legend.
-  static double get chartPlot => 56.h;
+  static double get chartPlot => 56.r;
   static double get chartLine => 2.r;
   static double get legendDot => 6.r;
 
