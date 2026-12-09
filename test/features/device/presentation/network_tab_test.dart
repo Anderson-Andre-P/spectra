@@ -54,12 +54,15 @@ const _denied = PermissionStatus(state: PermissionState.denied);
 const _forever = PermissionStatus(state: PermissionState.permanentlyDenied);
 const _granted = PermissionStatus(state: PermissionState.granted);
 
+Widget _same(Widget tab) => tab;
+
 /// Pumps the tab over [info] and the mocked [permissions].
 Future<_CountingRead> _pumpTab(
   WidgetTester tester,
   _MockPermissionBloc permissions,
   NetworkInfo info, {
   bool dark = false,
+  Widget Function(Widget tab) wrap = _same,
 }) async {
   final read = _CountingRead(info);
   await tester.pumpWidget(
@@ -76,7 +79,7 @@ Future<_CountingRead> _pumpTab(
           ),
           BlocProvider<PermissionBloc>(create: (_) => permissions),
         ],
-        child: const Scaffold(body: NetworkTab()),
+        child: wrap(const Scaffold(body: NetworkTab())),
       ),
     ),
   );
@@ -344,5 +347,73 @@ void main() {
     );
     await _pumpTab(tester, bloc, _wifiNoName);
     expect(find.byType(TextButton), findsNothing);
+  });
+
+  testWidgets('a dismissed notice counts as "not now"', (tester) async {
+    final states = StreamController<PermissionsState>.broadcast();
+    addTearDown(() {
+      unawaited(states.close());
+    });
+    final bloc = _permissionsIn(const PermissionsState(), states.stream);
+    await _pumpTab(tester, bloc, _wifiNoName);
+
+    states.add(
+      const PermissionsState(notice: AppPermission.phone, noticeId: 1),
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(2, 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppPermissionDialog), findsNothing);
+    _expectAdded<PermissionNotNow>(bloc, AppPermission.phone);
+  });
+
+  testWidgets('"Ativar localização" opens the location settings', (
+    tester,
+  ) async {
+    final bloc = _permissionsIn(
+      const PermissionsState(
+        statuses: {
+          AppPermission.location: PermissionStatus(
+            state: PermissionState.granted,
+            serviceOn: false,
+          ),
+        },
+      ),
+    );
+    await _pumpTab(tester, bloc, _wifiNoName);
+    await tester.tap(find.text(pt.enableLocation));
+    _expectAdded<PermissionSettingsOpened>(bloc, AppPermission.location);
+  });
+
+  testWidgets('holds a notice while the tab is hidden, shows it when seen', (
+    tester,
+  ) async {
+    final states = StreamController<PermissionsState>.broadcast();
+    addTearDown(() {
+      unawaited(states.close());
+    });
+    final shown = ValueNotifier(false);
+    addTearDown(shown.dispose);
+    final bloc = _permissionsIn(const PermissionsState(), states.stream);
+    await _pumpTab(
+      tester,
+      bloc,
+      _wifiNoName,
+      wrap: (tab) => ValueListenableBuilder<bool>(
+        valueListenable: shown,
+        builder: (_, on, child) => TickerMode(enabled: on, child: child!),
+        child: tab,
+      ),
+    );
+
+    states.add(
+      const PermissionsState(notice: AppPermission.location, noticeId: 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppPermissionDialog), findsNothing);
+
+    shown.value = true;
+    await tester.pumpAndSettle();
+    expect(find.text(pt.locationNoticeTitle), findsOneWidget);
   });
 }

@@ -99,32 +99,11 @@ class NetworkTab extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AppVisibilityListener(
-      onVisibilityChanged: (visible) {
-        if (visible) {
-          context.read<PermissionBloc>().add(const PermissionsRechecked());
-        }
-      },
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<PermissionBloc, PermissionsState>(
-            listenWhen: (a, b) => a.noticeId != b.noticeId && b.notice != null,
-            listener: (context, state) => _showNotice(context, state),
-          ),
-          BlocListener<PermissionBloc, PermissionsState>(
-            listenWhen: (_, b) => b.justGranted,
-            listener: (context, _) => context
-                .read<SectionBloc<NetworkInfo>>()
-                .add(const SectionResumed()),
-          ),
-        ],
-        child: BlocBuilder<PermissionBloc, PermissionsState>(
-          builder: (context, permissions) => _list(context, permissions),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _NoticeHost(
+    child: BlocBuilder<PermissionBloc, PermissionsState>(
+      builder: (context, permissions) => _list(context, permissions),
+    ),
+  );
 
   Widget _list(BuildContext context, PermissionsState permissions) {
     final s = DeviceStrings.of(context);
@@ -194,4 +173,62 @@ class NetworkTab extends StatelessWidget {
       },
     );
   }
+}
+
+/// Reacts to the permission bloc for [NetworkTab]: shows a notice only while
+/// the tab is seen (the Sistema branch stays alive under the other tabs),
+/// holding it until the tab is visible again, and rechecks on return.
+class _NoticeHost extends StatefulWidget {
+  const _NoticeHost({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_NoticeHost> createState() => _NoticeHostState();
+}
+
+class _NoticeHostState extends State<_NoticeHost> {
+  bool _visible = true;
+  PermissionsState? _held;
+
+  void _onVisibility(bool visible) {
+    _visible = visible;
+    if (!visible) return;
+    context.read<PermissionBloc>().add(const PermissionsRechecked());
+    // Visibility changes arrive while the tree builds: open the dialog after.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final held = _held;
+      if (!mounted || !_visible || held == null) return;
+      _held = null;
+      NetworkTab._showNotice(context, held);
+    });
+  }
+
+  void _onNotice(BuildContext context, PermissionsState state) {
+    if (_visible) {
+      NetworkTab._showNotice(context, state);
+    } else {
+      _held = state;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AppVisibilityListener(
+    onVisibilityChanged: _onVisibility,
+    child: MultiBlocListener(
+      listeners: [
+        BlocListener<PermissionBloc, PermissionsState>(
+          listenWhen: (a, b) => a.noticeId != b.noticeId && b.notice != null,
+          listener: _onNotice,
+        ),
+        BlocListener<PermissionBloc, PermissionsState>(
+          listenWhen: (_, b) => b.justGranted,
+          listener: (context, _) => context
+              .read<SectionBloc<NetworkInfo>>()
+              .add(const SectionResumed()),
+        ),
+      ],
+      child: widget.child,
+    ),
+  );
 }
