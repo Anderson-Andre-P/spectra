@@ -8,12 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spectra/core/error/result.dart';
 import 'package:spectra/core/l10n/app_language.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/usecase/usecase.dart';
-import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
-import 'package:spectra/core/widgets/app_metric_card.dart';
+import 'package:spectra/core/widgets/app_icon_box.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:spectra/features/device/application/dashboard_bloc.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
@@ -166,7 +166,7 @@ Future<_MockDashboard> _pump(
 Finder _chart(String title) =>
     find.byWidgetPredicate((w) => w is AppChartCard && w.title == title);
 
-final _storage = find.byType(AppMetricCard);
+final _storage = _chart(_pt.storage);
 
 /// Frame 30 ("Spectra · Dark Screens", node 140279; light 142900) below
 /// the 44 px status bar, which the test view does not have.
@@ -328,11 +328,10 @@ void main() {
     for (final t in [_pt.cpu, _pt.ramLabel, _pt.temperature]) {
       expect(card(t).collectingLabel, isNull);
     }
-    final storage = tester.widget<AppMetricCard>(_storage);
+    final storage = tester.widget<AppChartCard>(_storage);
     expect(storage.value, '142');
     expect(storage.unit, 'GB');
     expect(storage.caption, 'de 256 GB · 114 GB livres');
-    expect(storage.progress, closeTo(142 / 256, .001));
   });
 
   testBothThemes('every chart of the Home is drawn in the primary blue', (
@@ -353,6 +352,74 @@ void main() {
       c.primary,
       c.chartSecondary,
     ]);
+  });
+
+  testBothThemes('the storage card is styled like the charts', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await _pump(tester, dark: dark, size: const Size(390, 1100));
+    // The same header as the five charts: solid blue badge, white icon.
+    final badge = tester.widget<AppIconBox>(
+      find.descendant(of: _storage, matching: find.byType(AppIconBox)),
+    );
+    expect(badge.solid, isTrue);
+    expect(badge.tone, AppTone.primary);
+    expect(
+      tester
+          .widget<Icon>(
+            find.descendant(
+              of: _storage,
+              matching: find.byIcon(HardwarePart.storage.icon),
+            ),
+          )
+          .color,
+      c.onPrimary,
+    );
+    expect(
+      find.descendant(of: _storage, matching: find.text('ARMAZENAMENTO')),
+      findsOneWidget,
+    );
+    // The same box as its neighbour.
+    expect(tester.getSize(_storage), tester.getSize(_chart(_pt.temperature)));
+    // Still the storage reading, with the used / free bar in blue where
+    // the charts draw their plot.
+    expect(find.descendant(of: _storage, matching: find.text('142')), findsOne);
+    expect(
+      find.descendant(
+        of: _storage,
+        matching: find.text('de 256 GB · 114 GB livres'),
+      ),
+      findsOne,
+    );
+    final bar = find.byKey(OverviewPage.storageBarKey);
+    expect(find.descendant(of: _storage, matching: bar), findsOne);
+    final fill = find.byKey(OverviewPage.storageFillKey);
+    expect(
+      tester.widget<FractionallySizedBox>(fill).widthFactor,
+      closeTo(142 / 256, .001),
+    );
+    expect(
+      tester
+          .widget<ColoredBox>(
+            find.descendant(of: fill, matching: find.byType(ColoredBox)),
+          )
+          .color,
+      c.primary,
+    );
+    expect(
+      tester.getTopLeft(bar).dy - tester.getTopLeft(_storage).dy,
+      tester
+              .getTopLeft(
+                find.descendant(
+                  of: _chart(_pt.temperature),
+                  matching: find.byKey(AppChartCard.plotKey),
+                ),
+              )
+              .dy -
+          tester.getTopLeft(_chart(_pt.temperature)).dy,
+    );
   });
 
   testBothThemes('tapping 1 h asks the dashboard for the hour', (

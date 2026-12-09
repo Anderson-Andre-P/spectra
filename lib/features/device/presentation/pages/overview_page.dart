@@ -9,7 +9,6 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_chart_card.dart';
 import '../../../../core/widgets/app_interactive.dart';
-import '../../../../core/widgets/app_metric_card.dart';
 import '../../../../core/widgets/app_segmented_control.dart';
 import '../../application/dashboard_bloc.dart';
 import '../../domain/entities/dashboard_period.dart';
@@ -37,6 +36,10 @@ class OverviewPage extends StatelessWidget {
 
   /// Opens the detail of the part a card shows.
   final ValueChanged<HardwarePart> onOpen;
+
+  /// The storage card's usage bar, and its filled part.
+  static const storageBarKey = ValueKey('overview-storage-bar');
+  static const storageFillKey = ValueKey('overview-storage-fill');
 
   /// `Pixel 8 Pro · Android 15 · ligado há 3 d 14 h`.
   static String subtitle(DeviceStrings s, DeviceOverview o) {
@@ -291,7 +294,8 @@ class _Dashboard extends StatelessWidget {
 
   static const _celsius = '°C';
 
-  /// Storage does not move by the minute: a static card.
+  /// Storage does not move by the minute: a chart card whose plot is the
+  /// used / free bar.
   Widget _storage(DeviceStrings s, DashboardStrings ds) {
     final storage = overview.storage;
     final usedBytes = storage?.usedBytes;
@@ -302,19 +306,51 @@ class _Dashboard extends StatelessWidget {
         ? null
         : ds.storageCaption(formatMarketedBytes(total), formatBytes(free));
     final value = used?.$1 ?? DeviceStrings.unavailable;
-    return AppMetricCard(
+    final ratio = storage?.usedRatio;
+    return AppChartCard(
       title: s.storage,
       icon: HardwarePart.storage.icon,
       value: value,
       unit: used?.$2,
       caption: caption,
-      progress: storage?.usedRatio,
+      body: ratio == null ? const SizedBox.shrink() : _UsageBar(ratio),
       semanticLabel: [
         s.storage,
         used == null ? s.noReading : '${used.$1} ${used.$2}',
         ?caption,
       ].join(', '),
       onTap: () => onOpen(HardwarePart.storage),
+    );
+  }
+}
+
+/// How full the storage is: a primary fill on the light blue track.
+class _UsageBar extends StatelessWidget {
+  const _UsageBar(this.ratio);
+
+  final double ratio;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ClipRRect(
+      key: OverviewPage.storageBarKey,
+      borderRadius: AppRadius.brFull,
+      child: SizedBox(
+        height: AppSizes.metricBar,
+        child: ColoredBox(
+          color: c.primarySubtle,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              key: OverviewPage.storageFillKey,
+              widthFactor: ratio.clamp(0, 1).toDouble(),
+              heightFactor: 1,
+              child: ColoredBox(color: c.primary),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
