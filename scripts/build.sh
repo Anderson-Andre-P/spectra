@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds a release artefact: apk | appbundle | ipa. Reads .env.json if present.
+# Builds a release artefact: apk | appbundle | ipa.
 # Extra arguments go straight to `flutter build`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,8 +13,4 @@ case "$target" in
     ;;
 esac
 
-args=()
-if [[ -f .env.json ]]; then
-  args+=(--dart-define-from-file=.env.json)
-fi
-exec flutter build "$target" --release "${args[@]}" "$@"
+exec flutter build "$target" --release "$@"
