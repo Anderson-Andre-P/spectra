@@ -363,4 +363,39 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  group('a non-finite reading is a gap', () {
+    const points = <double?>[1, double.nan, 3, double.infinity];
+    for (final (name, lo, hi) in [
+      ('with the data range', null, null),
+      ('with a fixed scale', 0.0, 100.0),
+    ]) {
+      testWidgets(name, (tester) async {
+        await _pump(
+          tester,
+          AppChartCard(
+            title: 'CPU',
+            icon: Icons.memory,
+            tone: AppTone.primary,
+            value: '3',
+            caption: 'mín. 1 · máx. 3',
+            series: const [
+              AppChartSeries(points: points, tone: AppTone.primary),
+            ],
+            semanticLabel: 'CPU',
+            minY: lo,
+            maxY: hi,
+          ),
+        );
+        final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+        expect(data.lineBarsData, hasLength(2));
+        expect(data.lineBarsData[0].spots, const [FlSpot(0, 1)]);
+        expect(data.lineBarsData[1].spots, const [FlSpot(2, 3)]);
+        expect(data.minY.isFinite, isTrue);
+        expect(data.maxY.isFinite, isTrue);
+        expect(data.maxY > data.minY, isTrue);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }

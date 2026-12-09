@@ -327,12 +327,13 @@ class _Plot extends StatelessWidget {
     );
   }
 
-  /// Runs of consecutive readings; each `null` ends a run.
+  /// Runs of consecutive readings; each `null` (or NaN / infinite value,
+  /// which has no place on the axis) ends a run.
   static List<List<FlSpot>> _segments(List<double?> points) {
     final runs = <List<FlSpot>>[];
     var run = <FlSpot>[];
     for (final (i, y) in points.indexed) {
-      if (y == null) {
+      if (y == null || !y.isFinite) {
         if (run.isNotEmpty) runs.add(run);
         run = [];
       } else {
@@ -348,7 +349,8 @@ class _Plot extends StatelessWidget {
   (double, double) _range() {
     final values = [
       for (final s in series)
-        for (final y in s.points) ?y,
+        for (final y in s.points)
+          if (y != null && y.isFinite) y,
     ];
     var lo = minY ?? (values.isEmpty ? 0.0 : values.reduce(_min));
     var hi = maxY ?? (values.isEmpty ? 1.0 : values.reduce(_max));
