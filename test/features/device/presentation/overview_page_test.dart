@@ -66,7 +66,7 @@ void main() {
     await pumpSection<DeviceOverview>(
       tester,
       _overview,
-      const OverviewPage(),
+      OverviewPage(onOpenSettings: () {}),
       dark: dark,
     );
     expect(find.text('Pixel 8 Pro'), findsWidgets);
@@ -85,7 +85,7 @@ void main() {
     await pumpSection<DeviceOverview>(
       tester,
       _overview,
-      const OverviewPage(),
+      OverviewPage(onOpenSettings: () {}),
       dark: dark,
     );
     const s = DeviceStringsPt();
@@ -115,9 +115,20 @@ void main() {
     await pumpSection<DeviceOverview>(
       tester,
       const DeviceOverview(device: DeviceInfo(model: 'X')),
-      const OverviewPage(),
+      OverviewPage(onOpenSettings: () {}),
       dark: dark,
     );
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
+  });
+
+  testWidgets('the gear opens the settings', (tester) async {
+    var opened = 0;
+    await pumpSection<DeviceOverview>(
+      tester,
+      _overview,
+      OverviewPage(onOpenSettings: () => opened++),
+    );
+    await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
+    expect(opened, 1);
   });
 }

@@ -293,7 +293,7 @@ void main() {
       await pumpSection<DeviceOverview>(
         tester,
         _overview,
-        const OverviewPage(),
+        OverviewPage(onOpenSettings: () {}),
         locale: es,
       );
       expect(find.text('BATERÍA'), findsWidgets);
@@ -325,7 +325,7 @@ void main() {
       await pumpSection<DeviceOverview>(
         tester,
         _overview,
-        const OverviewPage(),
+        OverviewPage(onOpenSettings: () {}),
         locale: en,
       );
       expect(find.text('BATTERY'), findsWidgets);

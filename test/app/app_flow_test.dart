@@ -20,6 +20,7 @@ import 'package:spectra/features/settings/application/preferences_bloc.dart';
 import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
 import 'package:spectra/features/settings/domain/usecases/save_language.dart';
 import 'package:spectra/features/settings/domain/usecases/save_theme.dart';
+import 'package:spectra/features/settings/presentation/pages/settings_page.dart';
 import 'package:spectra/features/splash/presentation/pages/splash_page.dart';
 
 import '../helpers/phone_screen.dart';
@@ -150,5 +151,22 @@ void main() {
 
     expect(find.text(const HomeStringsEn().tabHome), findsOneWidget);
     expect(find.text(const HomeStringsPt().tabHome), findsNothing);
+  });
+
+  testWidgets('the gear opens settings without the bottom bar, back returns', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+
+    await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
+    expect(find.text(const HomeStringsPt().tabHardware), findsNothing);
+
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(OverviewPage), findsOneWidget);
+    expect(find.text(const HomeStringsPt().tabHardware), findsOneWidget);
   });
 }

@@ -16,7 +16,10 @@ import '../widgets/stat_row.dart';
 
 /// Home tab: the phone and its vital signs.
 class OverviewPage extends StatelessWidget {
-  const OverviewPage({super.key});
+  const OverviewPage({super.key, required this.onOpenSettings});
+
+  /// Opens the settings screen from the gear next to the title.
+  final VoidCallback onOpenSettings;
 
   /// `Pixel 8 Pro · Android 15 · ligado há 3 d 14 h`.
   static String subtitle(DeviceStrings s, DeviceOverview o) {
@@ -101,9 +104,26 @@ class OverviewPage extends StatelessWidget {
                 AppSpacing.x2l,
               ),
               children: [
-                Text(
-                  DeviceStrings.appName,
-                  style: AppTypography.heading.copyWith(color: c.textPrimary),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        DeviceStrings.appName,
+                        style: AppTypography.heading.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: s.settings,
+                      icon: Icon(
+                        Icons.settings_outlined,
+                        size: AppSizes.iconTopBar,
+                        color: c.textPrimary,
+                      ),
+                      onPressed: onOpenSettings,
+                    ),
+                  ],
                 ),
                 SizedBox(height: AppSpacing.xxs),
                 Text(

@@ -77,7 +77,9 @@ abstract final class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const OverviewPage(),
+                builder: (context, state) => OverviewPage(
+                  onOpenSettings: () => context.push(AppRoutes.settings),
+                ),
               ),
             ],
           ),
