@@ -22,4 +22,25 @@ void main() {
     expect(find.text('husky'), findsOneWidget);
     expect(find.byType(Divider), findsOneWidget);
   });
+
+  testBothThemes('shows a row action and calls it when tapped', (
+    tester,
+    dark,
+  ) async {
+    var taps = 0;
+    await pumpApp(
+      tester,
+      AppInfoRows(
+        rows: [
+          AppInfoRow('Rede', '—', action: ('Permitir', () => taps++)),
+          const AppInfoRow('Sinal', '-50 dBm'),
+        ],
+      ),
+      dark: dark,
+    );
+    expect(find.text('Permitir'), findsOneWidget);
+    expect(find.byType(TextButton), findsOneWidget);
+    await tester.tap(find.text('Permitir'));
+    expect(taps, 1);
+  });
 }

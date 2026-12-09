@@ -7,10 +7,13 @@ import 'app_card.dart';
 
 /// One label / value pair of [AppInfoRows].
 class AppInfoRow {
-  const AppInfoRow(this.label, this.value);
+  const AppInfoRow(this.label, this.value, {this.action});
 
   final String label;
   final String value;
+
+  /// An optional text action under the value, e.g. "Permitir".
+  final (String label, VoidCallback onTap)? action;
 }
 
 /// A card of label / value rows: the label muted on the left, the value in
@@ -30,34 +33,41 @@ class AppInfoRows extends StatelessWidget {
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0) Divider(height: 1, thickness: 1, color: c.border),
-            MergeSemantics(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        rows[i].label,
-                        style: AppTypography.caption.copyWith(
-                          color: c.textMuted,
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  MergeSemantics(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            rows[i].label,
+                            style: AppTypography.caption.copyWith(
+                              color: c.textMuted,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      flex: 3,
-                      child: Text(
-                        rows[i].value,
-                        textAlign: TextAlign.end,
-                        style: AppTypography.captionBold.copyWith(
-                          color: c.textPrimary,
+                        SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            rows[i].value,
+                            textAlign: TextAlign.end,
+                            style: AppTypography.captionBold.copyWith(
+                              color: c.textPrimary,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  if (rows[i].action case (final label, final onTap))
+                    TextButton(onPressed: onTap, child: Text(label)),
+                ],
               ),
             ),
           ],
