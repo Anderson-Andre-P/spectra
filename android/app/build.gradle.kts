@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "app.spectra"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
