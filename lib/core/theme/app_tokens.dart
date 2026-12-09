@@ -330,11 +330,9 @@ abstract final class AppSizes {
   static double get testActionIcon => 24.r;
   static const double testActionBorder = 1.5;
 
-  /// A row of the tests list, its chevron, and how much an unavailable
-  /// row fades.
+  /// A row of the tests list and its chevron.
   static double get testRow => 60.r;
   static double get testRowChevron => 18.r;
-  static const double testDisabledOpacity = .5;
 
   /// Round icon of a running test, the round icon of a result, and the
   /// glyph inside either.
@@ -353,6 +351,16 @@ abstract final class AppSizes {
   static double get iconField => 17.r;
   static double get iconTopBar => 20.r;
   static double get icon => 22.r;
+}
+
+/// Opacity tokens.
+abstract final class AppOpacity {
+  /// Tint of a colour laid over a tinted fill while it is pressed ("pressed
+  /// darkens by 8%", design system section 22).
+  static const double pressedTint = .08;
+
+  /// How much an unavailable row fades (the tests list, frame 36).
+  static const double disabledRow = .5;
 }
 
 /// Motion tokens.

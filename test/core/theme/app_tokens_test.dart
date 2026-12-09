@@ -102,7 +102,8 @@ void main() {
     expect(sizes, [60, 40, 76, 24, 60, 18, 140, 120, 56, 24, 16, 15]);
     expect(AppSizes.testActionBorder, 1.5);
     expect(AppSizes.testStepRing, 2);
-    expect(AppSizes.testDisabledOpacity, .5);
+    expect(AppOpacity.disabledRow, .5);
+    expect(AppOpacity.pressedTint, .08);
   });
 
   test('the display test pattern is pure red, green, blue, white, black', () {

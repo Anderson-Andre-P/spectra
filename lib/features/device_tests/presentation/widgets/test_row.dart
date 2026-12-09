@@ -100,7 +100,7 @@ class TestRow extends StatelessWidget {
         enabled: enabled,
         child: enabled
             ? row
-            : Opacity(opacity: AppSizes.testDisabledOpacity, child: row),
+            : Opacity(opacity: AppOpacity.disabledRow, child: row),
       ),
     );
   }
