@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/settings/application/faq_item.dart';
 import 'package:spectra/features/settings/application/help_bloc.dart';
+import 'package:spectra/features/settings/presentation/help_strings_en.dart';
+import 'package:spectra/features/settings/presentation/help_strings_es.dart';
+import 'package:spectra/features/settings/presentation/help_strings_pt.dart';
 
 const _dash = FaqItem(
   id: 'dash',
@@ -113,4 +116,39 @@ void main() {
       ..add(const HelpQueryChanged('')),
     verify: (b) => expect(b.state.expanded, {'dash'}),
   );
+
+  group('with the real strings', () {
+    Future<List<String>> search(List<FaqItem> faq, String q) async {
+      final bloc = HelpBloc(faq);
+      addTearDown(bloc.close);
+      bloc.add(HelpQueryChanged(q));
+      await bloc.stream.first;
+      return bloc.state.visible.map((i) => i.id).toList();
+    }
+
+    test('pt: "permissao" finds location and phone', () async {
+      expect(await search(const HelpStringsPt().faq, 'permissao'), [
+        'location',
+        'phone',
+      ]);
+    });
+
+    test('en: "permission" finds location and phone', () async {
+      expect(await search(const HelpStringsEn().faq, 'permission'), [
+        'location',
+        'phone',
+      ]);
+    });
+
+    test('es: "permiso" finds location and phone', () async {
+      expect(await search(const HelpStringsEs().faq, 'permiso'), [
+        'location',
+        'phone',
+      ]);
+    });
+
+    test('keywords are not part of the shown copy', () {
+      expect(const HelpStringsPt().faq[1].keywords, contains('permissão'));
+    });
+  });
 }

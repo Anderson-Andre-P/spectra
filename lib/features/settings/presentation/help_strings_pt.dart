@@ -56,6 +56,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'dash',
       icon: Icons.help_outline,
+      keywords: ['traço', 'indisponível', 'sem valor'],
       question: 'Por que alguns valores aparecem como “—”?',
       answer:
           'Nem todo aparelho informa todas as leituras. Quando o Android ou o '
@@ -65,6 +66,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'location',
       icon: Icons.location_on,
+      keywords: ['permissão', 'localização', 'wi-fi', 'gps'],
       question: 'Por que o app pede acesso à localização?',
       answer:
           'O Android só mostra o nome da rede Wi-Fi a apps com acesso à '
@@ -74,6 +76,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'phone',
       icon: Icons.smartphone,
+      keywords: ['permissão', 'telefone', 'operadora', 'rede móvel'],
       question: 'Por que o app pede acesso ao telefone?',
       answer:
           'Para mostrar o tipo de rede móvel (2G, 3G, 4G ou 5G), o Android '
@@ -83,6 +86,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'data',
       icon: Icons.cloud_off,
+      keywords: ['privacidade', 'servidor', 'conta'],
       question: 'Meus dados são enviados para algum lugar?',
       answer:
           'Não. O Spectra não tem conta nem servidor; todas as leituras '
@@ -91,6 +95,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'accuracy',
       icon: Icons.trending_up,
+      keywords: ['precisão', 'estimativa'],
       question: 'As leituras são precisas?',
       answer:
           'Elas vêm direto do Android e do fabricante. Alguns valores são '
@@ -100,6 +105,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'appearance',
       icon: Icons.settings,
+      keywords: ['tema', 'idioma', 'língua', 'escuro', 'claro'],
       question: 'Como mudo o tema ou o idioma?',
       answer:
           'Em Configurações, escolha o tema (Claro, Escuro ou Sistema) e '
@@ -108,6 +114,7 @@ class HelpStringsPt extends HelpStrings {
     FaqItem(
       id: 'ios',
       icon: Icons.info,
+      keywords: ['iphone', 'apple'],
       question: 'Por que o iPhone mostra menos informações?',
       answer:
           'O iOS libera menos dados do hardware para os apps. Por isso, no '

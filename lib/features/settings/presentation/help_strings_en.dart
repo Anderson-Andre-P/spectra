@@ -55,6 +55,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'dash',
       icon: Icons.help_outline,
+      keywords: ['dash', 'unavailable', 'missing'],
       question: 'Why do some values show as “—”?',
       answer:
           'Not every device reports every reading. When Android or the '
@@ -64,6 +65,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'location',
       icon: Icons.location_on,
+      keywords: ['permission', 'location', 'wi-fi', 'gps'],
       question: 'Why does the app ask for location access?',
       answer:
           'Android only shows the Wi-Fi network name to apps with location '
@@ -73,6 +75,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'phone',
       icon: Icons.smartphone,
+      keywords: ['permission', 'phone', 'carrier', 'mobile network'],
       question: 'Why does the app ask for phone access?',
       answer:
           'To show the mobile network type (2G, 3G, 4G or 5G), Android '
@@ -82,6 +85,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'data',
       icon: Icons.cloud_off,
+      keywords: ['privacy', 'server', 'account'],
       question: 'Is my data sent anywhere?',
       answer:
           'No. Spectra has no account and no server; every reading stays on '
@@ -90,6 +94,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'accuracy',
       icon: Icons.trending_up,
+      keywords: ['precision', 'estimate'],
       question: 'Are the readings accurate?',
       answer:
           'They come straight from Android and the manufacturer. Some values '
@@ -99,6 +104,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'appearance',
       icon: Icons.settings,
+      keywords: ['theme', 'language', 'dark', 'light'],
       question: 'How do I change the theme or language?',
       answer:
           'In Settings, choose the theme (Light, Dark or System) and tap '
@@ -107,6 +113,7 @@ class HelpStringsEn extends HelpStrings {
     FaqItem(
       id: 'ios',
       icon: Icons.info,
+      keywords: ['iphone', 'apple'],
       question: 'Why does the iPhone show less information?',
       answer:
           'iOS gives apps less hardware data. That is why, on the iPhone, '
