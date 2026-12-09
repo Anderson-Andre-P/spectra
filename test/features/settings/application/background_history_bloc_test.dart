@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/error/app_exception.dart';
@@ -16,8 +18,16 @@ class _Repo implements BackgroundHistoryRepository {
   bool saveThenFail = false;
   final saved = <bool>[];
 
+  /// Calls in the order they started, e.g. `set(true)`, `read`.
+  final started = <String>[];
+
+  /// When set, `setEnabled` waits for it before saving, so a test can hold
+  /// a write in flight.
+  Completer<void>? gate;
+
   @override
   Future<bool> isEnabled() async {
+    started.add('read');
     final e = readError;
     if (e != null) throw e;
     return enabled;
@@ -25,6 +35,8 @@ class _Repo implements BackgroundHistoryRepository {
 
   @override
   Future<void> setEnabled(bool value) async {
+    started.add('set($value)');
+    await gate?.future;
     final e = setError;
     if (e != null) throw e;
     saved.add(value);
@@ -104,25 +116,38 @@ void main() {
     verify: (b) => expect(b.state.enabled, repo.enabled),
   );
 
-  blocTest<BackgroundHistoryBloc, BackgroundHistoryState>(
-    'quick double flips run in order and end on the last one',
-    build: build,
-    act: (b) => b
-      ..add(const BackgroundHistoryToggled(true))
-      ..add(const BackgroundHistoryToggled(false)),
-    expect: () => [
-      const BackgroundHistoryState(enabled: true),
-      const BackgroundHistoryState(),
-    ],
-    verify: (_) => expect(repo.saved, [true, false]),
-  );
+  test('a second flip does not start until the first write is done', () async {
+    final gate = repo.gate = Completer<void>();
+    final bloc = build();
+    addTearDown(bloc.close);
 
-  blocTest<BackgroundHistoryBloc, BackgroundHistoryState>(
-    'a refresh queued behind a flip waits for it',
-    build: build,
-    act: (b) => b
+    bloc
       ..add(const BackgroundHistoryToggled(true))
-      ..add(const BackgroundHistoryRefreshed()),
-    expect: () => [const BackgroundHistoryState(enabled: true)],
-  );
+      ..add(const BackgroundHistoryToggled(false));
+    await pumpEventQueue();
+    expect(repo.started, ['set(true)'], reason: 'the second flip waits');
+
+    gate.complete();
+    await pumpEventQueue();
+    expect(repo.started, ['set(true)', 'set(false)']);
+    expect(repo.saved, [true, false]);
+    expect(bloc.state.enabled, isFalse);
+  });
+
+  test('a refresh does not read until the flip before it is done', () async {
+    final gate = repo.gate = Completer<void>();
+    final bloc = build();
+    addTearDown(bloc.close);
+
+    bloc
+      ..add(const BackgroundHistoryToggled(true))
+      ..add(const BackgroundHistoryRefreshed());
+    await pumpEventQueue();
+    expect(repo.started, ['set(true)'], reason: 'the read waits');
+
+    gate.complete();
+    await pumpEventQueue();
+    expect(repo.started, ['set(true)', 'read']);
+    expect(bloc.state.enabled, isTrue);
+  });
 }
