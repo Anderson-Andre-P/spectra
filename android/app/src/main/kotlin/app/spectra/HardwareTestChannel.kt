@@ -26,8 +26,9 @@ import kotlin.math.sin
 /**
  * Registers the `app.spectra/tests` method channel: the output side of the
  * hardware tests (torch, tone, vibration, Bluetooth settings, playback of the
- * microphone test, the fingerprint prompt), and the `app.spectra/recording`
- * stream ([MicRecorder]). See `docs/native-contract.md`. Calls arrive and
+ * microphone test, the fingerprint prompt), the `app.spectra/recording`
+ * stream ([MicRecorder]) and the `app.spectra/headphones` stream
+ * ([Headphones]). See `docs/native-contract.md`. Calls arrive and
  * answer on the main thread.
  *
  * Whatever is started here is stopped by [release], which [MainActivity]
@@ -54,9 +55,11 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
 
     private val mic = MicRecorder(app)
     private val fingerprint = FingerprintPrompt(activity)
+    private val headphones = Headphones(app)
 
     private var channel: MethodChannel? = null
     private var recording: EventChannel? = null
+    private var headphonesChannel: EventChannel? = null
 
     fun register(engine: FlutterEngine) {
         val messenger = engine.dartExecutor.binaryMessenger
@@ -65,6 +68,9 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
         }
         recording = EventChannel(messenger, RECORDING_CHANNEL).also {
             it.setStreamHandler(mic)
+        }
+        headphonesChannel = EventChannel(messenger, HEADPHONES_CHANNEL).also {
+            it.setStreamHandler(headphones)
         }
     }
 
@@ -77,6 +83,9 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
         channel = null
         recording?.setStreamHandler(null)
         recording = null
+        headphones.release()
+        headphonesChannel?.setStreamHandler(null)
+        headphonesChannel = null
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -290,6 +299,7 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
     private companion object {
         const val CHANNEL = "app.spectra/tests"
         const val RECORDING_CHANNEL = "app.spectra/recording"
+        const val HEADPHONES_CHANNEL = "app.spectra/headphones"
         const val SAMPLE_RATE = 44100
         const val TONE_HZ = 1000.0
         const val AMPLITUDE = 0.8 * Short.MAX_VALUE
