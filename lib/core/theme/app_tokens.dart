@@ -124,8 +124,8 @@ abstract final class AppSizes {
 
   /// Switch track and knob; checkbox and radio box.
   static double get switchWidth => 46.r;
-  static double get switchHeight => 26.r;
-  static double get switchKnob => 20.r;
+  static double get switchHeight => 28.r;
+  static double get switchKnob => 22.r;
   static double get switchInset => (switchHeight - switchKnob) / 2;
   static double get checkbox => 22.r;
 
@@ -199,7 +199,7 @@ abstract final class AppSizes {
   static double get loadStepper => 171.w;
 
   /// Icon box at the start of a settings row.
-  static double get settingsIcon => 34.r;
+  static double get settingsIcon => 36.r;
 
   /// Countdown ring: full screen, inside a card, and compact (beside other
   /// content). Its stroke is a share of the side.
