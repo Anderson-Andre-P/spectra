@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/error/failure.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/features/device/application/sensors_bloc.dart';
+import 'package:spectra/features/device/domain/entities/sensors_info.dart';
+import 'package:spectra/features/device/domain/repositories/device_repository.dart';
+import 'package:spectra/features/device/domain/usecases/watch_sensors.dart';
+import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
+
+import '../../../helpers/pump_app.dart';
+
+class _Info implements UseCase<SensorsInfo, NoParams> {
+  _Info(this.result);
+
+  final Result<SensorsInfo> result;
+
+  @override
+  Future<Result<SensorsInfo>> call(NoParams params) async => result;
+}
+
+class _Repo implements DeviceRepository {
+  final controller = StreamController<SensorReadings>.broadcast();
+
+  @override
+  Stream<SensorReadings> watchSensors() => controller.stream;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+void main() {
+  test('formats a reading with its unit', () {
+    expect(
+      SensorsPage.reading([0.02, 0.12, 9.81], 'm/s²', 2),
+      '0,02 · 0,12 · 9,81 m/s²',
+    );
+    expect(SensorsPage.reading([4182], '', 0), '4.182');
+    expect(SensorsPage.reading(null, 'lx', 0), DeviceStrings.unavailable);
+    expect(SensorsPage.reading([], 'lx', 0), DeviceStrings.unavailable);
+  });
+
+  test('lists only the sensors the phone has, then the total', () {
+    final rows = SensorsPage.rows(
+      const SensorsInfo(total: 58, available: ['light', 'gyroscope']),
+      const SensorReadings({
+        'light': [320],
+      }),
+    );
+    expect(rows.map((r) => r.label), [
+      DeviceStrings.gyroscope,
+      DeviceStrings.light,
+      DeviceStrings.totalSensors,
+    ]);
+    expect(rows[0].value, DeviceStrings.unavailable);
+    expect(rows[1].value, '320 lx');
+    expect(rows[2].value, '58');
+  });
+
+  for (final dark in [false, true]) {
+    testWidgets('sensors follow the live values (${dark ? 'dark' : 'light'})', (
+      tester,
+    ) async {
+      final repo = _Repo();
+      addTearDown(repo.controller.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+          home: BlocProvider(
+            create: (_) => SensorsBloc(
+              _Info(const Success(SensorsInfo(total: 2, available: ['light']))),
+              WatchSensors(repo),
+            )..add(const SensorsStarted()),
+            child: const SensorsPage(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(DeviceStrings.unavailable), findsOneWidget);
+
+      repo.controller.add(
+        const SensorReadings({
+          'light': [320],
+        }),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('320 lx'), findsOneWidget);
+    });
+  }
+
+  testBothThemes('shows the retry state when the sensors cannot be listed', (
+    tester,
+    dark,
+  ) async {
+    final repo = _Repo();
+    addTearDown(repo.controller.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
+        home: BlocProvider(
+          create: (_) => SensorsBloc(
+            _Info(const ResultFailure(UnavailableFailure())),
+            WatchSensors(repo),
+          )..add(const SensorsStarted()),
+          child: const SensorsPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(DeviceStrings.retry), findsOneWidget);
+  });
+}
