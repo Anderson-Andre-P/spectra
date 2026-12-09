@@ -32,6 +32,7 @@ abstract class DeviceStrings {
   // Home
   static const appName = 'Spectra';
   String get yourDevice;
+  String get settings;
   String ram(String size);
   String api(int level);
   String android(String version);

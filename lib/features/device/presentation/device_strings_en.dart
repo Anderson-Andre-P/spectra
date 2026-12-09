@@ -26,6 +26,9 @@ final class DeviceStringsEn extends DeviceStrings {
 
   // Home
   @override
+  String get settings => 'Settings';
+
+  @override
   String get yourDevice => 'Your device';
   @override
   String ram(String size) => '$size RAM';
