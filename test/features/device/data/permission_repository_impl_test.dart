@@ -39,6 +39,21 @@ class _Channel implements DeviceChannel {
 
   @override
   Future<void> openLocationSettings() async => locationOpened = true;
+
+  @override
+  Future<List<Map<String, Object?>>> history(DateTime since) async => const [];
+
+  @override
+  Future<void> startHistory() async {}
+
+  @override
+  Future<void> stopHistory() async {}
+
+  @override
+  Future<bool> historyEnabled() async => false;
+
+  @override
+  Future<void> setHistoryEnabled(bool on) async {}
 }
 
 Future<(PermissionRepositoryImpl, _Gateway, _Channel)> _make(

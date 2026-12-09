@@ -54,4 +54,55 @@ void main() {
     messenger.setMockMethodCallHandler(method, null);
     expect(channel.openLocationSettings(), completes);
   });
+
+  test('reads the stored history since a time', () async {
+    final since = DateTime.fromMillisecondsSinceEpoch(1000);
+    messenger.setMockMethodCallHandler(method, (call) async {
+      expect(call.method, 'history');
+      expect(call.arguments, {'since': 1000});
+      return [
+        {'at': 1500, 'cpu': 12.5},
+      ];
+    });
+    expect(await channel.history(since), [
+      {'at': 1500, 'cpu': 12.5},
+    ]);
+  });
+
+  test('history without a native side is empty', () async {
+    messenger.setMockMethodCallHandler(method, null);
+    expect(await channel.history(DateTime(2026)), isEmpty);
+  });
+
+  test(
+    'history asks the native side to start, stop and set the flag',
+    () async {
+      final calls = <String>[];
+      Object? args;
+      messenger.setMockMethodCallHandler(method, (call) async {
+        calls.add(call.method);
+        args = call.arguments;
+        return call.method == 'historyEnabled';
+      });
+      await channel.startHistory();
+      await channel.stopHistory();
+      expect(await channel.historyEnabled(), isTrue);
+      await channel.setHistoryEnabled(false);
+      expect(calls, [
+        'startHistory',
+        'stopHistory',
+        'historyEnabled',
+        'setHistoryEnabled',
+      ]);
+      expect(args, {'on': false});
+    },
+  );
+
+  test('history flag methods without a native side are no-ops', () async {
+    messenger.setMockMethodCallHandler(method, null);
+    await channel.startHistory();
+    await channel.stopHistory();
+    await channel.setHistoryEnabled(true);
+    expect(await channel.historyEnabled(), isFalse);
+  });
 }

@@ -14,6 +14,20 @@ abstract interface class DeviceChannel {
 
   /// Opens the system location settings. A no-op where there is no such screen.
   Future<void> openLocationSettings();
+
+  /// The points the background service stored at or after [since], oldest
+  /// first (see `docs/native-contract.md`). Empty when there are none.
+  Future<List<Map<String, Object?>>> history(DateTime since);
+
+  /// Starts the background history service, if the flag is on.
+  Future<void> startHistory();
+
+  Future<void> stopHistory();
+
+  /// Whether the user wants the history recorded in the background.
+  Future<bool> historyEnabled();
+
+  Future<void> setHistoryEnabled(bool on);
 }
 
 /// [DeviceChannel] over the `app.spectra` method and event channels.
@@ -54,6 +68,54 @@ final class PlatformDeviceChannel implements DeviceChannel {
       // The settings screen could not be opened; the caller has no fallback.
     }
   }
+
+  @override
+  Future<List<Map<String, Object?>>> history(DateTime since) async {
+    try {
+      final raw = await method.invokeListMethod<Object?>('history', {
+        'since': since.millisecondsSinceEpoch,
+      });
+      return [
+        for (final e in raw ?? const <Object?>[])
+          if (e is Map) Map<String, Object?>.from(e),
+      ];
+    } on MissingPluginException {
+      return const [];
+    } on PlatformException {
+      return const [];
+    }
+  }
+
+  Future<void> _call(String name, [Object? arguments]) async {
+    try {
+      await method.invokeMethod<bool>(name, arguments);
+    } on MissingPluginException {
+      // No native side (iOS): nothing to do.
+    } on PlatformException {
+      // The native side refused; the history is a best-effort feature.
+    }
+  }
+
+  @override
+  Future<void> startHistory() => _call('startHistory');
+
+  @override
+  Future<void> stopHistory() => _call('stopHistory');
+
+  @override
+  Future<bool> historyEnabled() async {
+    try {
+      return await method.invokeMethod<bool>('historyEnabled') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> setHistoryEnabled(bool on) =>
+      _call('setHistoryEnabled', {'on': on});
 
   @override
   Stream<Map<String, Object?>> sensors() => events
