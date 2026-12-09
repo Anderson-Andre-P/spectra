@@ -5,7 +5,7 @@ class HomeStringsPt extends HomeStrings {
   const HomeStringsPt();
 
   @override
-  String get tabHome => 'Início';
+  String get tabDashboard => 'Dashboard';
 
   @override
   String get tabHardware => 'Hardware';

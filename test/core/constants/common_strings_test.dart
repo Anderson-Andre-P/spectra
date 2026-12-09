@@ -14,7 +14,7 @@ void main() {
       back: 'Voltar',
       unexpected: 'Algo deu errado. Tente de novo.',
       unavailable: 'Este dado não está disponível neste aparelho.',
-      tabs: ['Início', 'Hardware', 'Sensores', 'Sistema'],
+      tabs: ['Dashboard', 'Hardware', 'Sensores', 'Sistema'],
       tagline: 'Seu aparelho, por dentro',
     ),
     (
@@ -22,7 +22,7 @@ void main() {
       back: 'Back',
       unexpected: 'Something went wrong. Try again.',
       unavailable: 'This reading is not available on this phone.',
-      tabs: ['Home', 'Hardware', 'Sensors', 'System'],
+      tabs: ['Dashboard', 'Hardware', 'Sensors', 'System'],
       tagline: 'Your phone, inside out',
     ),
     (
@@ -30,7 +30,7 @@ void main() {
       back: 'Volver',
       unexpected: 'Algo salió mal. Inténtalo de nuevo.',
       unavailable: 'Este dato no está disponible en este teléfono.',
-      tabs: ['Inicio', 'Hardware', 'Sensores', 'Sistema'],
+      tabs: ['Panel', 'Hardware', 'Sensores', 'Sistema'],
       tagline: 'Tu teléfono, por dentro',
     ),
   ];
@@ -57,7 +57,7 @@ void main() {
       expect(common.failure(const UnavailableFailure()), want.unavailable);
       expect(common.errorCode('E1'), contains('E1'));
       expect([
-        home.tabHome,
+        home.tabDashboard,
         home.tabHardware,
         home.tabSensors,
         home.tabSystem,

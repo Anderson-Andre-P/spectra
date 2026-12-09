@@ -17,7 +17,7 @@ abstract class HomeStrings {
         AppLanguage.es => const HomeStringsEs(),
       };
 
-  String get tabHome;
+  String get tabDashboard;
   String get tabHardware;
   String get tabSensors;
   String get tabSystem;

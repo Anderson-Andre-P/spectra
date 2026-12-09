@@ -21,7 +21,7 @@ import 'package:spectra/features/device/domain/entities/dashboard_period.dart';
 import 'package:spectra/features/device/domain/repositories/permission_repository.dart';
 import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
-import 'package:spectra/features/home/presentation/home_strings_en.dart';
+import 'package:spectra/features/home/presentation/home_strings_es.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
@@ -285,16 +285,17 @@ void main() {
   ) async {
     await _start(tester);
     await _leaveSplash(tester);
-    expect(find.text(const HomeStringsPt().tabHome), findsOneWidget);
+    expect(find.text(const HomeStringsPt().tabDashboard), findsOneWidget);
 
     tester
         .element(find.byType(App))
         .read<PreferencesBloc>()
-        .add(const LanguageChanged(LanguageChoice.enUs));
+        .add(const LanguageChanged(LanguageChoice.es));
     await tester.pumpAndSettle();
 
-    expect(find.text(const HomeStringsEn().tabHome), findsOneWidget);
-    expect(find.text(const HomeStringsPt().tabHome), findsNothing);
+    // "Dashboard" is the same in English, so the check uses Spanish.
+    expect(find.text(const HomeStringsEs().tabDashboard), findsOneWidget);
+    expect(find.text(const HomeStringsPt().tabDashboard), findsNothing);
   });
 
   testWidgets('the gear opens settings without the bottom bar, back returns', (

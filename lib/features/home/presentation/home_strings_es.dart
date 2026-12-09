@@ -5,7 +5,7 @@ class HomeStringsEs extends HomeStrings {
   const HomeStringsEs();
 
   @override
-  String get tabHome => 'Inicio';
+  String get tabDashboard => 'Panel';
 
   @override
   String get tabHardware => 'Hardware';

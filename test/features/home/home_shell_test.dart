@@ -23,7 +23,7 @@ void main() {
     );
     // The selected tab shows its label; the others are icon-only and keep
     // theirs for screen readers.
-    expect(find.text(const HomeStringsPt().tabHome), findsOneWidget);
+    expect(find.text(const HomeStringsPt().tabDashboard), findsOneWidget);
     for (final label in [
       const HomeStringsPt().tabHardware,
       const HomeStringsPt().tabSensors,
@@ -31,7 +31,7 @@ void main() {
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget);
     }
-    expect(find.byIcon(Icons.home), findsOneWidget);
+    expect(find.byIcon(Icons.space_dashboard), findsOneWidget);
     expect(find.byIcon(Icons.tune), findsOneWidget);
     expect(find.byIcon(Icons.insights), findsOneWidget);
     expect(find.byIcon(Icons.info), findsOneWidget);
