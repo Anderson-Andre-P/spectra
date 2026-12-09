@@ -36,6 +36,7 @@ import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import 'app_routes.dart';
 
@@ -114,6 +115,17 @@ abstract final class AppRouter {
             ],
           ),
         ],
+      ),
+      // Outside the shell, so the bottom bar is hidden.
+      GoRoute(
+        path: AppRoutes.settings,
+        builder: (context, state) => SettingsPage(
+          onBack: context.pop,
+          onOpenHelp: () => context.push(AppRoutes.help),
+          onOpenTerms: () => context.push(AppRoutes.terms),
+          onOpenPrivacy: () => context.push(AppRoutes.privacy),
+          onOpenAbout: () => context.push(AppRoutes.about),
+        ),
       ),
     ],
   );

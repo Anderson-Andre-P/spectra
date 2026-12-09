@@ -6,6 +6,13 @@ abstract final class AppRoutes {
   static const sensors = '/sensores';
   static const system = '/sistema';
 
+  // Settings opens over the tabs (no bottom bar); its pages are nested.
+  static const settings = '/configuracoes';
+  static const help = '$settings/ajuda';
+  static const terms = '$settings/termos';
+  static const privacy = '$settings/privacidade';
+  static const about = '$settings/sobre';
+
   // Hardware details, nested under the hardware tab so the bar stays.
   static const cpu = '$hardware/cpu';
   static const cpuCores = '$cpu/nucleos';
