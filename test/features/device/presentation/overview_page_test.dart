@@ -11,6 +11,7 @@ import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/core/widgets/app_metric_card.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
@@ -34,6 +35,7 @@ import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
 import 'package:spectra/features/device/presentation/widgets/device_hero_card.dart';
 
+import '../../../helpers/blue_chart.dart';
 import '../../../helpers/pump_app.dart' show testBothThemes;
 
 class _MockDashboard extends MockBloc<DashboardEvent, DashboardState>
@@ -309,22 +311,18 @@ void main() {
     expect(card(_pt.cpu).startLabel, '−5 min');
     expect(card(_pt.cpu).endLabel, 'agora');
     expect(card(_pt.cpu).maxY, 100);
-    expect(card(_pt.cpu).tone, AppTone.primary);
     expect(card(_pt.gpu).caption, 'mín. 16 % · máx. 31 %');
     expect(card(_pt.ramLabel).value, '5,2');
     expect(card(_pt.ramLabel).unit, 'GB');
     expect(card(_pt.ramLabel).caption, 'mín. 5,1 · máx. 5,5 GB');
-    expect(card(_pt.ramLabel).tone, AppTone.success);
     expect(card(_pt.battery).caption, 'mín. 82 % · máx. 83 %');
-    expect(card(_pt.battery).tone, AppTone.success);
     final temp = card(_pt.temperature);
     expect(temp.value, '41');
     expect(temp.unit, '°C');
     expect(temp.caption, 'mín. 34 °C · máx. 45 °C');
-    expect(temp.tone, AppTone.alert);
-    expect(temp.series.map((s) => (s.legend, s.tone)), [
-      ('CPU', AppTone.alert),
-      ('Bateria', AppTone.success),
+    expect(temp.series.map((s) => (s.legend, s.shade)), [
+      ('CPU', AppChartShade.primary),
+      ('Bateria', AppChartShade.secondary),
     ]);
     expect(card(_pt.cpu).semanticLabel, 'CPU, 37 %, últimos 5 min');
     for (final t in [_pt.cpu, _pt.ramLabel, _pt.temperature]) {
@@ -335,6 +333,26 @@ void main() {
     expect(storage.unit, 'GB');
     expect(storage.caption, 'de 256 GB · 114 GB livres');
     expect(storage.progress, closeTo(142 / 256, .001));
+  });
+
+  testBothThemes('every chart of the Home is drawn in the primary blue', (
+    tester,
+    dark,
+  ) async {
+    await _pump(tester, dark: dark, size: const Size(390, 1100));
+    for (final title in [_pt.cpu, _pt.gpu, _pt.ramLabel, _pt.battery]) {
+      expect(
+        expectBlueChart(tester, _chart(title), dark: dark),
+        hasLength(1),
+        reason: title,
+      );
+    }
+    // The temperature's two lines are both blue, told apart by shade.
+    final c = dark ? AppColors.dark : AppColors.light;
+    expect(expectBlueChart(tester, _chart(_pt.temperature), dark: dark), [
+      c.primary,
+      c.chartSecondary,
+    ]);
   });
 
   testBothThemes('tapping 1 h asks the dashboard for the hour', (

@@ -17,7 +17,6 @@ class DetailChartCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
-    required this.tone,
     required this.current,
     required this.unit,
     required this.history,
@@ -28,7 +27,6 @@ class DetailChartCard extends StatelessWidget {
 
   final String title;
   final IconData icon;
-  final AppTone tone;
   final double? current;
 
   /// Unit of every figure: "%" or "°C".
@@ -63,11 +61,10 @@ class DetailChartCard extends StatelessWidget {
     return AppChartCard(
       title: title,
       icon: icon,
-      tone: tone,
       value: value,
       unit: now == null ? null : unit,
       caption: caption,
-      series: [AppChartSeries(points: history, tone: tone)],
+      series: [AppChartSeries(points: history)],
       semanticLabel: s.chartSemantics(
         title,
         now == null ? value : _figure(now, unit),

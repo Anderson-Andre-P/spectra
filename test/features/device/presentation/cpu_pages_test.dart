@@ -6,6 +6,7 @@ import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_cores_page.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 
+import '../../../helpers/blue_chart.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
 
@@ -54,7 +55,8 @@ void main() {
     final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
     expect(chart.title, 'Uso da CPU');
     expect(chart.size, AppChartSize.full);
-    expect(chart.tone, AppTone.primary);
+    expect(chart.series.single.shade, AppChartShade.primary);
+    expectBlueChart(tester, find.byType(AppChartCard), dark: dark);
     expect(chart.value, '38');
     expect(chart.unit, '%');
     expect(chart.caption, 'mín. 38 % · máx. 38 % · últimos 60 s');

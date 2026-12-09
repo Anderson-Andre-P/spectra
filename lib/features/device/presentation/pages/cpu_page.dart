@@ -63,7 +63,6 @@ class CpuPage extends StatelessWidget {
         DetailChartCard(
           title: s.cpuUsageChart,
           icon: Icons.memory,
-          tone: AppTone.primary,
           current: cpu.usage,
           unit: '%',
           history: history,

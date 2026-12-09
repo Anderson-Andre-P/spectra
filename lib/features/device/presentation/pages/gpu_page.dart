@@ -70,7 +70,6 @@ class GpuPage extends StatelessWidget {
             DetailChartCard(
               title: s.gpuUsageChart,
               icon: Icons.developer_board,
-              tone: AppTone.primary,
               current: usage,
               unit: '%',
               history: history,

@@ -4,6 +4,7 @@ import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/widgets/detail_chart_card.dart';
 
+import '../../../helpers/blue_chart.dart';
 import '../../../helpers/pump_app.dart';
 
 void main() {
@@ -16,7 +17,6 @@ void main() {
       const DetailChartCard(
         title: 'Uso da GPU',
         icon: Icons.developer_board,
-        tone: AppTone.primary,
         current: null,
         unit: '%',
         history: [],
@@ -37,7 +37,6 @@ void main() {
       const DetailChartCard(
         title: 'Temperatura da CPU',
         icon: Icons.thermostat,
-        tone: AppTone.alert,
         current: 41,
         unit: '°C',
         history: [36, 38.4, 42, 41],
@@ -48,5 +47,8 @@ void main() {
     final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
     expect(chart.caption, 'mín. 36 °C · máx. 42 °C · últimos 10 min');
     expect(chart.collectingLabel, isNull);
+    // A warm reading no longer recolours the chart.
+    expect(chart.series.single.shade, AppChartShade.primary);
+    expectBlueChart(tester, find.byType(AppChartCard), dark: dark);
   });
 }

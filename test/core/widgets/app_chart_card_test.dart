@@ -15,7 +15,7 @@ const _fullWidth = 342.0;
 AppChartCard _card({
   AppChartSize size = AppChartSize.half,
   List<AppChartSeries> series = const [
-    AppChartSeries(points: [19, 30, 51, 37], tone: AppTone.primary),
+    AppChartSeries(points: [19, 30, 51, 37]),
   ],
   String? collectingLabel,
   VoidCallback? onTap,
@@ -24,7 +24,6 @@ AppChartCard _card({
 }) => AppChartCard(
   title: 'CPU',
   icon: Icons.memory,
-  tone: AppTone.primary,
   value: '37',
   unit: '%',
   caption: 'mín. 19 % · máx. 51 %',
@@ -86,12 +85,12 @@ void main() {
       expect(glyph.color, c.onPrimary);
       expect(glyph.size, AppSizes.statBadgeIcon);
       final bar = _bars(tester).single;
-      expect(bar.color, c.toneSolid(AppTone.primary));
+      expect(bar.color, c.primary);
       expect(bar.barWidth, AppSizes.chartLine);
       expect(bar.belowBarData.show, isFalse);
       final area = _area(tester).lineBarsData.single;
       expect(area.belowBarData.show, isTrue);
-      expect(area.belowBarData.color, c.toneBackground(AppTone.primary));
+      expect(area.belowBarData.color, c.primarySubtle);
       expect(area.barWidth, 0);
       expect(tester.takeException(), isNull);
     });
@@ -117,10 +116,7 @@ void main() {
       tester,
       _card(
         series: const [
-          AppChartSeries(
-            points: [10, 20, null, null, 40, 50, 60],
-            tone: AppTone.primary,
-          ),
+          AppChartSeries(points: [10, 20, null, null, 40, 50, 60]),
         ],
       ),
     );
@@ -135,7 +131,7 @@ void main() {
       tester,
       _card(
         series: const [
-          AppChartSeries(points: [null, null, 5, 6], tone: AppTone.primary),
+          AppChartSeries(points: [null, null, 5, 6]),
         ],
       ),
     );
@@ -151,7 +147,7 @@ void main() {
       tester,
       _card(
         series: const [
-          AppChartSeries(points: [null, 7, null], tone: AppTone.primary),
+          AppChartSeries(points: [null, 7, null]),
         ],
       ),
     );
@@ -167,7 +163,7 @@ void main() {
       tester,
       _card(
         series: const [
-          AppChartSeries(points: [null, null, null], tone: AppTone.primary),
+          AppChartSeries(points: [null, null, null]),
         ],
       ),
     );
@@ -181,12 +177,11 @@ void main() {
       const AppChartCard(
         title: 'RAM',
         icon: Icons.sd_card,
-        tone: AppTone.success,
         value: '5,2',
         unit: 'GB',
         caption: 'mín. 5,1 · máx. 5,5 GB',
         series: [
-          AppChartSeries(points: [5.1, 5.5, 5.2], tone: AppTone.success),
+          AppChartSeries(points: [5.1, 5.5, 5.2]),
         ],
         semanticLabel: 'RAM',
       ),
@@ -202,11 +197,10 @@ void main() {
       const AppChartCard(
         title: 'Bateria',
         icon: Icons.battery_full,
-        tone: AppTone.success,
         value: '82',
         caption: 'mín. 82 % · máx. 82 %',
         series: [
-          AppChartSeries(points: [82, 82], tone: AppTone.success),
+          AppChartSeries(points: [82, 82]),
         ],
         semanticLabel: 'Bateria',
       ),
@@ -225,14 +219,10 @@ void main() {
       tester,
       _card(
         series: const [
-          AppChartSeries(
-            points: [34, 45, 41],
-            tone: AppTone.alert,
-            legend: 'CPU',
-          ),
+          AppChartSeries(points: [34, 45, 41], legend: 'CPU'),
           AppChartSeries(
             points: [30, 31, 31],
-            tone: AppTone.success,
+            shade: AppChartShade.secondary,
             legend: 'Bateria',
           ),
         ],
@@ -241,16 +231,28 @@ void main() {
     );
     final bars = _bars(tester);
     expect(bars, hasLength(2));
-    expect(bars[0].color, c.toneSolid(AppTone.alert));
-    expect(bars[1].color, c.toneSolid(AppTone.success));
+    // Both blue, told apart by shade.
+    expect(bars[0].color, c.primary);
+    expect(bars[1].color, c.chartSecondary);
+    expect(bars[0].color, isNot(bars[1].color));
     expect(bars.every((b) => !b.belowBarData.show), isTrue);
     final area = _area(tester).lineBarsData.single;
-    expect(area.belowBarData.color, c.toneBackground(AppTone.alert));
+    expect(area.belowBarData.color, c.primarySubtle);
     expect(area.spots, bars[0].spots);
     expect(find.byKey(AppChartCard.legendKey), findsOneWidget);
     expect(find.text('Bateria'), findsOneWidget);
     // "CPU" is both the title and a legend entry.
     expect(find.text('CPU'), findsNWidgets(2));
+    // The legend dots follow the lines.
+    final dots = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byKey(AppChartCard.legendKey),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((d) => (d.decoration as BoxDecoration).color);
+    expect(dots, [c.primary, c.chartSecondary]);
   });
 
   testWidgets('one series has no legend', (tester) async {
@@ -318,10 +320,10 @@ void main() {
         tester,
         _card(
           series: const [
-            AppChartSeries(points: [1, 2], tone: AppTone.alert, legend: 'CPU'),
+            AppChartSeries(points: [1, 2], legend: 'CPU'),
             AppChartSeries(
               points: [2, 1],
-              tone: AppTone.success,
+              shade: AppChartShade.secondary,
               legend: 'Bateria',
             ),
           ],
@@ -356,14 +358,10 @@ void main() {
           width: _halfWidth,
           child: _card(
             series: const [
-              AppChartSeries(
-                points: [1, 2],
-                tone: AppTone.alert,
-                legend: 'CPU',
-              ),
+              AppChartSeries(points: [1, 2], legend: 'CPU'),
               AppChartSeries(
                 points: [2, 1],
-                tone: AppTone.success,
+                shade: AppChartShade.secondary,
                 legend: 'Bateria',
               ),
             ],
@@ -386,12 +384,9 @@ void main() {
           AppChartCard(
             title: 'CPU',
             icon: Icons.memory,
-            tone: AppTone.primary,
             value: '3',
             caption: 'mín. 1 · máx. 3',
-            series: const [
-              AppChartSeries(points: points, tone: AppTone.primary),
-            ],
+            series: const [AppChartSeries(points: points)],
             semanticLabel: 'CPU',
             minY: lo,
             maxY: hi,

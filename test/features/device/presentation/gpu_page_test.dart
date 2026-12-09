@@ -5,6 +5,7 @@ import 'package:spectra/features/device/domain/entities/gpu_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/pages/gpu_page.dart';
 
+import '../../../helpers/blue_chart.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
 
@@ -37,6 +38,7 @@ void main() {
     expect(chart.size, AppChartSize.full);
     expect(chart.caption, 'mín. 24 % · máx. 24 % · últimos 60 s');
     expect(chart.endLabel, 'agora');
+    expectBlueChart(tester, find.byType(AppChartCard), dark: dark);
   });
 
   testBothThemes('GPU without readings shows dashes and no chart', (

@@ -76,7 +76,6 @@ class ThermalPage extends StatelessWidget {
             DetailChartCard(
               title: s.cpuTemperatureChart,
               icon: Icons.thermostat,
-              tone: toneFor(cpu),
               current: cpu,
               unit: '°C',
               history: history,

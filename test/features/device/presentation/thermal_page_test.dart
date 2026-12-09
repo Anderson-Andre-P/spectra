@@ -5,6 +5,7 @@ import 'package:spectra/features/device/domain/entities/thermal_info.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/thermal_page.dart';
 
+import '../../../helpers/blue_chart.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
 
@@ -42,7 +43,8 @@ void main() {
     final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
     expect(chart.title, 'Temperatura da CPU');
     expect(chart.size, AppChartSize.full);
-    expect(chart.tone, AppTone.alert);
+    // 41 °C used to turn the chart orange; it stays blue.
+    expectBlueChart(tester, find.byType(AppChartCard), dark: dark);
     expect(chart.value, '41');
     expect(chart.unit, '°C');
     expect(chart.caption, 'mín. 41 °C · máx. 41 °C · últimos 10 min');

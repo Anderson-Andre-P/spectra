@@ -22,7 +22,6 @@ import '../widgets/device_hero_card.dart';
 import '../widgets/section_view.dart';
 import '../widgets/stat_row.dart';
 import 'hardware_page.dart';
-import 'thermal_page.dart';
 
 /// Home tab (frame 30): the phone, the period selector and a 2-column grid
 /// of charts — CPU | GPU, RAM | Bateria, Temperatura | Armazenamento.
@@ -121,7 +120,6 @@ class _Dashboard extends StatelessWidget {
 
     AppChartCard chart({
       required HardwarePart part,
-      required AppTone tone,
       required String title,
       required String value,
       required String? unit,
@@ -138,7 +136,6 @@ class _Dashboard extends StatelessWidget {
       return AppChartCard(
         title: title,
         icon: part.icon,
-        tone: tone,
         value: value,
         unit: unit,
         caption: caption,
@@ -146,7 +143,7 @@ class _Dashboard extends StatelessWidget {
             // While collecting, the frame has no legend.
             ? [
                 for (final x in series)
-                  AppChartSeries(points: x.points, tone: x.tone),
+                  AppChartSeries(points: x.points, shade: x.shade),
               ]
             : series,
         collectingLabel: collecting ? ds.collecting : null,
@@ -159,23 +156,17 @@ class _Dashboard extends StatelessWidget {
       );
     }
 
-    AppChartCard percent(
-      HardwarePart part,
-      Reading reading,
-      String title,
-      AppTone tone,
-    ) {
+    AppChartCard percent(HardwarePart part, Reading reading, String title) {
       final r = _series(reading);
       final current = r.current;
       return chart(
         part: part,
-        tone: tone,
         title: title,
         value: _whole(current),
         unit: current == null ? null : '%',
         caption: ds.range(_withUnit(r.min, '%'), _withUnit(r.max, '%')),
         readings: [r],
-        series: [AppChartSeries(points: r.points, tone: tone)],
+        series: [AppChartSeries(points: r.points)],
         minY: 0,
         maxY: _percentMax,
       );
@@ -220,20 +211,15 @@ class _Dashboard extends StatelessWidget {
           gap,
           StatRow(
             children: [
-              percent(HardwarePart.cpu, Reading.cpu, s.cpu, AppTone.primary),
-              percent(HardwarePart.gpu, Reading.gpu, s.gpu, AppTone.primary),
+              percent(HardwarePart.cpu, Reading.cpu, s.cpu),
+              percent(HardwarePart.gpu, Reading.gpu, s.gpu),
             ],
           ),
           gap,
           StatRow(
             children: [
               _ram(s, ds, chart),
-              percent(
-                HardwarePart.battery,
-                Reading.battery,
-                s.battery,
-                AppTone.success,
-              ),
+              percent(HardwarePart.battery, Reading.battery, s.battery),
             ],
           ),
           gap,
@@ -254,7 +240,6 @@ class _Dashboard extends StatelessWidget {
     final (min, max) = (bytes(r.min), bytes(r.max));
     return chart(
       part: HardwarePart.memory,
-      tone: AppTone.success,
       title: s.ramLabel,
       value: current?.$1 ?? DeviceStrings.unavailable,
       unit: current?.$2,
@@ -268,7 +253,7 @@ class _Dashboard extends StatelessWidget {
         max == null ? DeviceStrings.unavailable : '${max.$1} ${max.$2}',
       ),
       readings: [r],
-      series: [AppChartSeries(points: r.points, tone: AppTone.success)],
+      series: [AppChartSeries(points: r.points)],
       minY: 0,
       maxY: _percentMax,
     );
@@ -285,7 +270,6 @@ class _Dashboard extends StatelessWidget {
     final current = cpu.current;
     return chart(
       part: HardwarePart.thermal,
-      tone: ThermalPage.toneFor(current),
       title: s.temperature,
       value: _whole(current),
       unit: current == null ? null : _celsius,
@@ -295,10 +279,10 @@ class _Dashboard extends StatelessWidget {
       ),
       readings: [cpu, battery],
       series: [
-        AppChartSeries(points: cpu.points, tone: AppTone.alert, legend: s.cpu),
+        AppChartSeries(points: cpu.points, legend: s.cpu),
         AppChartSeries(
           points: battery.points,
-          tone: AppTone.success,
+          shade: AppChartShade.secondary,
           legend: s.battery,
         ),
       ],
@@ -337,7 +321,6 @@ class _Dashboard extends StatelessWidget {
 
 typedef _ChartBuilder = AppChartCard Function({
   required HardwarePart part,
-  required AppTone tone,
   required String title,
   required String value,
   required String? unit,

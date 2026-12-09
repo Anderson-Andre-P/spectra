@@ -14,21 +14,36 @@ export 'app_tone.dart';
 /// whole row.
 enum AppChartSize { half, full }
 
+/// Blue of an [AppChartSeries]: every chart is drawn in the primary blue;
+/// a second line on the same card takes the lighter one.
+enum AppChartShade { primary, secondary }
+
 /// One line of an [AppChartCard]: readings oldest first, one per time slot;
 /// `null` is a slot with no reading, which breaks the line instead of
 /// drawing a zero.
 @immutable
 class AppChartSeries {
-  const AppChartSeries({required this.points, required this.tone, this.legend});
+  const AppChartSeries({
+    required this.points,
+    this.shade = AppChartShade.primary,
+    this.legend,
+  });
 
   final List<double?> points;
-  final AppTone tone;
+  final AppChartShade shade;
 
   /// Name in the legend row, shown when the card has two or more series.
   final String? legend;
 }
 
-/// The "Cartão de gráfico": a solid [tone] badge and the [title] in caps,
+/// Colour of a line of [shade].
+Color _lineColor(AppColors c, AppChartShade shade) => switch (shade) {
+  AppChartShade.primary => c.primary,
+  AppChartShade.secondary => c.chartSecondary,
+};
+
+/// The "Cartão de gráfico", always blue: a solid primary badge with a white
+/// icon and the [title] in caps,
 /// the current [value] with its [unit], a [caption] ("mín. … · máx. …") and
 /// a plot of [series] over three grid lines, with the legend (two or more
 /// series) and the axis ends ([startLabel], [endLabel]) below it.
@@ -42,7 +57,6 @@ class AppChartCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.icon,
-    required this.tone,
     required this.value,
     this.unit,
     required this.caption,
@@ -59,7 +73,6 @@ class AppChartCard extends StatelessWidget {
 
   final String title;
   final IconData icon;
-  final AppTone tone;
   final String value;
   final String? unit;
   final String caption;
@@ -89,7 +102,7 @@ class AppChartCard extends StatelessWidget {
     final gap = SizedBox(height: AppSpacing.xsPlus);
     final legend = [
       for (final s in series)
-        if (s.legend case final name?) (name, c.toneSolid(s.tone)),
+        if (s.legend case final name?) (name, _lineColor(c, s.shade)),
     ];
     final start = startLabel;
     final end = endLabel;
@@ -102,7 +115,7 @@ class AppChartCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Header(icon: icon, tone: tone, title: title),
+          _Header(icon: icon, title: title),
           gap,
           _Reading(value: value, unit: unit),
           gap,
@@ -143,10 +156,9 @@ class AppChartCard extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.icon, required this.tone, required this.title});
+  const _Header({required this.icon, required this.title});
 
   final IconData icon;
-  final AppTone tone;
   final String title;
 
   @override
@@ -154,7 +166,7 @@ class _Header extends StatelessWidget {
     children: [
       AppIconBox(
         icon: icon,
-        tone: tone,
+        tone: AppTone.primary,
         solid: true,
         size: AppSizes.statBadge,
         iconSize: AppSizes.statBadgeIcon,
@@ -305,32 +317,30 @@ class _Plot extends StatelessWidget {
       children: [
         chart(AppChartCard.areaKey, [
           if (series.firstOrNull case final first?)
-            for (final segment in _segments(first.points))
-              _area(c, first.tone, segment),
+            for (final segment in _segments(first.points)) _area(c, segment),
         ]),
         const _Grid(key: AppChartCard.gridKey),
         chart(AppChartCard.linesKey, [
           for (final s in series)
-            for (final segment in _segments(s.points)) _bar(c, s.tone, segment),
+            for (final segment in _segments(s.points))
+              _bar(_lineColor(c, s.shade), segment),
         ]),
       ],
     );
   }
 
   /// The fill under a run, without a stroke.
-  LineChartBarData _area(AppColors c, AppTone tone, List<FlSpot> spots) =>
-      LineChartBarData(
-        spots: spots,
-        color: Colors.transparent,
-        barWidth: 0,
-        isCurved: true,
-        preventCurveOverShooting: true,
-        dotData: const FlDotData(show: false),
-        belowBarData: BarAreaData(show: true, color: c.toneBackground(tone)),
-      );
+  LineChartBarData _area(AppColors c, List<FlSpot> spots) => LineChartBarData(
+    spots: spots,
+    color: Colors.transparent,
+    barWidth: 0,
+    isCurved: true,
+    preventCurveOverShooting: true,
+    dotData: const FlDotData(show: false),
+    belowBarData: BarAreaData(show: true, color: c.primarySubtle),
+  );
 
-  LineChartBarData _bar(AppColors c, AppTone tone, List<FlSpot> spots) {
-    final color = c.toneSolid(tone);
+  LineChartBarData _bar(Color color, List<FlSpot> spots) {
     return LineChartBarData(
       spots: spots,
       color: color,
