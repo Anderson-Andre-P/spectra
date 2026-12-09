@@ -280,6 +280,8 @@ abstract class DeviceStrings {
   String get locationNoticeBody;
   String get phoneNoticeTitle;
   String get phoneNoticeBody;
+  String get notificationNoticeTitle;
+  String get notificationNoticeBody;
   String get permissionAllow;
   String get permissionNotNow;
   String get permissionOpenSettings;

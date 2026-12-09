@@ -502,6 +502,13 @@ final class DeviceStringsEn extends DeviceStrings {
       'To show the mobile network type (2G, 3G, 4G or 5G), Android requires the phone permission. Spectra does not read calls, contacts or your number.';
 
   @override
+  String get notificationNoticeTitle => 'Allow notifications';
+
+  @override
+  String get notificationNoticeBody =>
+      'Android shows a notification while Spectra records the history in the background. You can stop at any time.';
+
+  @override
   String get permissionAllow => 'Allow';
 
   @override

@@ -504,6 +504,13 @@ final class DeviceStringsEs extends DeviceStrings {
       'Para mostrar el tipo de red móvil (2G, 3G, 4G o 5G), Android exige el permiso de teléfono. Spectra no lee llamadas, contactos ni tu número.';
 
   @override
+  String get notificationNoticeTitle => 'Permitir notificaciones';
+
+  @override
+  String get notificationNoticeBody =>
+      'Android muestra una notificación mientras Spectra registra el historial en segundo plano. Puedes detenerlo en cualquier momento.';
+
+  @override
   String get permissionAllow => 'Permitir';
 
   @override
