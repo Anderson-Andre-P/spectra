@@ -10,6 +10,8 @@ import 'package:spectra/app/navigation/app_routes.dart';
 import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/platform/device_channel.dart';
+import 'package:spectra/features/device/domain/entities/app_permission.dart';
+import 'package:spectra/features/device/domain/repositories/permission_repository.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/home/presentation/home_strings_en.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
@@ -62,12 +64,37 @@ class _FakeChannel implements DeviceChannel {
   Future<void> openLocationSettings() async {}
 }
 
+/// Both permissions denied and not yet asked; "not now" is remembered.
+class _DeniedPermissions implements PermissionRepository {
+  final declined = <AppPermission>{};
+
+  @override
+  Future<PermissionStatus> status(AppPermission p) async => PermissionStatus(
+    state: PermissionState.denied,
+    declined: declined.contains(p),
+  );
+
+  @override
+  Future<PermissionStatus> request(AppPermission p) => status(p);
+
+  @override
+  Future<void> decline(AppPermission p) async => declined.add(p);
+
+  @override
+  Future<void> openAppSettings() async {}
+
+  @override
+  Future<void> openLocationSettings() async {}
+}
+
 Future<GoRouter> _start(WidgetTester tester) async {
   await sl.reset();
   SharedPreferences.setMockInitialValues({});
   setupDependencies(await SharedPreferences.getInstance());
   await sl.unregister<DeviceChannel>();
   sl.registerSingleton<DeviceChannel>(_FakeChannel());
+  await sl.unregister<PermissionRepository>();
+  sl.registerSingleton<PermissionRepository>(_DeniedPermissions());
   usePhoneScreen(tester);
   final router = AppRouter.create();
   await tester.pumpWidget(
@@ -230,5 +257,29 @@ void main() {
     await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
+  });
+
+  testWidgets('the network tab asks for location, then for phone', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    await tester.tap(find.text(const HomeStringsPt().tabSystem));
+    await tester.pumpAndSettle();
+    const pt = DeviceStringsPt();
+    expect(find.text(pt.locationNoticeTitle), findsNothing);
+
+    await tester.tap(find.text(pt.tabNetwork));
+    await tester.pumpAndSettle();
+    expect(find.text(pt.locationNoticeTitle), findsOneWidget);
+
+    await tester.tap(find.text(pt.permissionNotNow));
+    await tester.pumpAndSettle();
+    expect(find.text(pt.locationNoticeTitle), findsNothing);
+    expect(find.text(pt.phoneNoticeTitle), findsOneWidget);
+
+    await tester.tap(find.text(pt.permissionNotNow));
+    await tester.pumpAndSettle();
+    expect(find.text(pt.phoneNoticeTitle), findsNothing);
   });
 }

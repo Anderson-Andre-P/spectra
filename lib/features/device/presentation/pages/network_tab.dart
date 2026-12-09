@@ -1,6 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_info_rows.dart';
+import '../../../../core/widgets/app_permission_dialog.dart';
+import '../../../../core/widgets/app_visibility_listener.dart';
 import '../../../../core/widgets/section_overline.dart';
+import '../../application/permission_bloc.dart';
+import '../../application/section_bloc.dart';
+import '../../domain/entities/app_permission.dart';
 import '../../domain/entities/network_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
@@ -34,8 +41,92 @@ class NetworkTab extends StatelessWidget {
   static String _dbm(int? v) =>
       v == null ? DeviceStrings.unavailable : '$v dBm';
 
+  /// The notice for [permission], in the app's own words, before the system
+  /// prompt. Dismissing it counts as "not now".
+  static Future<void> _showNotice(
+    BuildContext context,
+    PermissionsState state,
+  ) async {
+    final permission = state.notice;
+    if (permission == null) return;
+    final bloc = context.read<PermissionBloc>();
+    final s = DeviceStrings.of(context);
+    final forever =
+        state.statuses[permission]?.state == PermissionState.permanentlyDenied;
+    final location = permission == AppPermission.location;
+    final allowed = await showAppPermissionDialog(
+      context,
+      icon: location ? Icons.location_on_outlined : Icons.phone_outlined,
+      title: location ? s.locationNoticeTitle : s.phoneNoticeTitle,
+      body: location ? s.locationNoticeBody : s.phoneNoticeBody,
+      allowLabel: forever ? s.permissionOpenSettings : s.permissionAllow,
+      notNowLabel: s.permissionNotNow,
+    );
+    if (allowed ?? false) {
+      bloc.add(
+        forever
+            ? PermissionSettingsOpened(permission)
+            : PermissionAllowed(permission),
+      );
+    } else {
+      bloc.add(PermissionNotNow(permission));
+    }
+  }
+
+  /// The row action that fixes a missing permission, or `null`.
+  static (String, VoidCallback)? _actionFor(
+    BuildContext context,
+    PermissionsState state,
+    AppPermission permission,
+  ) {
+    final status = state.statuses[permission];
+    if (status == null) return null;
+    final s = DeviceStrings.of(context);
+    final bloc = context.read<PermissionBloc>();
+    if (status.state == PermissionState.granted) {
+      if (status.serviceOn) return null;
+      return (
+        s.enableLocation,
+        () => bloc.add(PermissionSettingsOpened(permission)),
+      );
+    }
+    return status.state == PermissionState.permanentlyDenied
+        ? (
+            s.permissionOpenSettings,
+            () => bloc.add(PermissionSettingsOpened(permission)),
+          )
+        : (s.permissionAllow, () => bloc.add(PermissionAllowed(permission)));
+  }
+
   @override
   Widget build(BuildContext context) {
+    return AppVisibilityListener(
+      onVisibilityChanged: (visible) {
+        if (visible) {
+          context.read<PermissionBloc>().add(const PermissionsRechecked());
+        }
+      },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<PermissionBloc, PermissionsState>(
+            listenWhen: (a, b) => a.noticeId != b.noticeId && b.notice != null,
+            listener: (context, state) => _showNotice(context, state),
+          ),
+          BlocListener<PermissionBloc, PermissionsState>(
+            listenWhen: (_, b) => b.justGranted,
+            listener: (context, _) => context
+                .read<SectionBloc<NetworkInfo>>()
+                .add(const SectionResumed()),
+          ),
+        ],
+        child: BlocBuilder<PermissionBloc, PermissionsState>(
+          builder: (context, permissions) => _list(context, permissions),
+        ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context, PermissionsState permissions) {
     final s = DeviceStrings.of(context);
     return SectionView<NetworkInfo>(
       builder: (context, n, _) {
@@ -50,7 +141,13 @@ class NetworkTab extends StatelessWidget {
           else
             AppInfoRows(
               rows: [
-                AppInfoRow(s.network, DeviceFormat.text(wifi.ssid)),
+                AppInfoRow(
+                  s.network,
+                  DeviceFormat.text(wifi.ssid),
+                  action: wifi.ssid == null
+                      ? _actionFor(context, permissions, AppPermission.location)
+                      : null,
+                ),
                 AppInfoRow(
                   s.signal,
                   wifi.rssiDbm == null
@@ -86,6 +183,9 @@ class NetworkTab extends StatelessWidget {
               AppInfoRow(
                 s.technology,
                 DeviceFormat.text(cell?.technology?.toUpperCase()),
+                action: cell?.technology == null
+                    ? _actionFor(context, permissions, AppPermission.phone)
+                    : null,
               ),
               AppInfoRow(s.signal, _dbm(cell?.signalDbm)),
             ],
