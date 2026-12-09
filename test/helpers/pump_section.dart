@@ -1,0 +1,43 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/features/device/application/section_bloc.dart';
+
+class _Fixed<T> implements UseCase<T, NoParams> {
+  _Fixed(this.value);
+
+  final T value;
+
+  @override
+  Future<Result<T>> call(NoParams params) async => Success(value);
+}
+
+/// Pumps [page] with a [SectionBloc<T>] that has read [data] once.
+/// [history] is not plotted by the fake: use [sample] to feed it.
+Future<void> pumpSection<T>(
+  WidgetTester tester,
+  T data,
+  Widget page, {
+  bool dark = false,
+  double? Function(T)? sample,
+}) async {
+  tester.view.physicalSize = const Size(390, 844) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: dark ? AppTheme.dark() : AppTheme.light(),
+      home: BlocProvider(
+        create: (_) =>
+            SectionBloc<T>(_Fixed(data), sample: sample)
+              ..add(const SectionStarted()),
+        child: page,
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+}
