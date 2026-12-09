@@ -49,6 +49,7 @@ import '../../features/device_tests/application/tests_list_bloc.dart';
 import '../../features/device_tests/domain/entities/device_test.dart';
 import '../../features/device_tests/domain/usecases/read_tests_overview.dart';
 import '../../features/device_tests/presentation/pages/tests_list_page.dart';
+import '../../features/device_tests/presentation/widgets/tests_shortcut_card.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
 import '../../features/settings/application/about_bloc.dart';
 import '../../features/settings/application/background_history_bloc.dart';
@@ -151,6 +152,14 @@ abstract final class AppRouter {
                   OverviewPage(
                     onOpenSettings: () => context.push(AppRoutes.settings),
                     onOpen: (part) => context.push(_hardwareRoute(part)),
+                    testsShortcut: TestsShortcutCard(
+                      onTap: () {
+                        context.read<TabBloc>().add(
+                          TabSelected(SystemTab.tests.index),
+                        );
+                        context.go(AppRoutes.system);
+                      },
+                    ),
                   ),
                 ),
               ),

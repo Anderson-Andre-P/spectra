@@ -29,13 +29,14 @@ import 'package:spectra/features/home/presentation/home_strings_es.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
-import 'package:spectra/features/device/presentation/pages/overview_page.dart';
 import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
+import 'package:spectra/features/device/presentation/pages/overview_page.dart';
 import 'package:spectra/features/device/presentation/pages/system_page.dart';
 import 'package:spectra/features/device_tests/application/test_session_bloc.dart';
 import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/pages/tests_list_page.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/tests_shortcut_card.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_header.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
 import 'package:spectra/features/settings/application/preferences_bloc.dart';
@@ -491,6 +492,51 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TestScaffold), findsNothing);
       expect(find.byType(TestsListPage), findsOneWidget);
+    });
+
+    testWidgets('the home shortcut opens Sistema on Testes, every time', (
+      tester,
+    ) async {
+      await _start(tester);
+      await _leaveSplash(tester);
+      final card = find.byType(TestsShortcutCard);
+      final network = find.text(const DeviceStringsPt().tabNetwork);
+
+      for (var i = 0; i < 2; i++) {
+        // Leave Sistema on another tab, so a stale tab would show.
+        await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-3')));
+        await tester.pumpAndSettle();
+        await tester.tap(network);
+        await tester.pumpAndSettle();
+        expect(find.byType(TestsListPage), findsNothing);
+        // The Rede tab asks for permissions on its own; not now.
+        final notNow = find.text(const DeviceStringsPt().permissionNotNow);
+        while (notNow.evaluate().isNotEmpty) {
+          await tester.tap(notNow.first);
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-0')));
+        await tester.pumpAndSettle();
+        // The list builds the card only near the end; then bring it fully
+        // above the bottom bar.
+        await tester.scrollUntilVisible(
+          card,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(OverviewPage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.ensureVisible(card);
+        await tester.pumpAndSettle();
+        await tester.tap(card);
+        await tester.pumpAndSettle();
+        expect(find.byType(SystemPage), findsOneWidget);
+        expect(find.byType(TestsListPage), findsOneWidget);
+      }
     });
 
     testWidgets('"Testar tudo" opens the first available test', (tester) async {

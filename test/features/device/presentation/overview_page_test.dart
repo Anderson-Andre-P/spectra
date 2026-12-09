@@ -239,7 +239,7 @@ void main() {
         await tester.scrollUntilVisible(target, 200);
         final rect = tester.getRect(target);
         expect(rect.top, greaterThan(tester.getRect(_sd).bottom));
-        expect(rect.top - tester.getRect(_sd).bottom, 14 - 0);
+        expect(rect.top - tester.getRect(_sd).bottom, 14);
         expect(rect.left, 24);
         expect(rect.width, 342);
         expect(
