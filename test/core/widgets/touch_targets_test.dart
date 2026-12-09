@@ -98,7 +98,7 @@ void main() {
       tester,
       AppBottomNav(
         items: const [
-          AppBottomNavItem(icon: Icons.home, label: 'Início'),
+          AppBottomNavItem(icon: Icons.space_dashboard, label: 'Dashboard'),
           AppBottomNavItem(icon: Icons.memory, label: 'Hardware'),
         ],
         currentIndex: 0,

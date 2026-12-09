@@ -9,7 +9,7 @@ import 'package:spectra/core/widgets/app_bottom_nav.dart';
 import '../../helpers/pump_app.dart';
 
 const _items = [
-  AppBottomNavItem(icon: Icons.home, label: 'Início'),
+  AppBottomNavItem(icon: Icons.space_dashboard, label: 'Dashboard'),
   AppBottomNavItem(icon: Icons.tune, label: 'Hardware'),
   AppBottomNavItem(icon: Icons.insights, label: 'Sensores'),
   AppBottomNavItem(icon: Icons.info, label: 'Sistema'),
@@ -27,7 +27,7 @@ void main() {
   ) async {
     await pumpApp(tester, _nav(index: 1), dark: dark);
     expect(find.text('Hardware'), findsOneWidget);
-    expect(find.text('Início'), findsNothing);
+    expect(find.text('Dashboard'), findsNothing);
     expect(find.text('Sensores'), findsNothing);
     expect(find.text('Sistema'), findsNothing);
   });
@@ -43,17 +43,17 @@ void main() {
     final deco = box.decoration as BoxDecoration;
     expect(deco.color, c.primarySubtle);
     expect(deco.borderRadius, AppRadius.brXl);
-    final label = tester.widget<Text>(find.text('Início'));
+    final label = tester.widget<Text>(find.text('Dashboard'));
     expect(label.style!.fontSize, AppTypography.navLabel.fontSize);
     expect(label.style!.fontWeight, FontWeight.w700);
     expect(label.style!.color, c.primaryForeground);
-    final icon = tester.widget<Icon>(find.byIcon(Icons.home));
+    final icon = tester.widget<Icon>(find.byIcon(Icons.space_dashboard));
     expect(icon.color, c.primaryForeground);
     expect(icon.size, AppSizes.icon);
     // icon and label side by side, 8 apart
     expect(
-      tester.getTopLeft(find.text('Início')).dx -
-          tester.getTopRight(find.byIcon(Icons.home)).dx,
+      tester.getTopLeft(find.text('Dashboard')).dx -
+          tester.getTopRight(find.byIcon(Icons.space_dashboard)).dx,
       AppSpacing.sm,
     );
   });
@@ -141,7 +141,7 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(const ValueKey('bottom-nav-tab-0'))),
       matchesSemantics(
-        label: 'Início',
+        label: 'Dashboard',
         isButton: true,
         isSelected: true,
         hasSelectedState: true,
