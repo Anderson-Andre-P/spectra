@@ -39,4 +39,14 @@ class SettingsStringsEn extends SettingsStrings {
 
   @override
   String get about => 'About';
+
+  @override
+  String get data => 'Data';
+
+  @override
+  String get backgroundHistory => 'Background history';
+
+  @override
+  String get backgroundHistoryHint =>
+      'Records CPU, memory, battery and temperature while the app is closed';
 }

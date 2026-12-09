@@ -39,4 +39,14 @@ class SettingsStringsPt extends SettingsStrings {
 
   @override
   String get about => 'Sobre';
+
+  @override
+  String get data => 'Dados';
+
+  @override
+  String get backgroundHistory => 'Histórico em segundo plano';
+
+  @override
+  String get backgroundHistoryHint =>
+      'Registra CPU, memória, bateria e temperatura com o app fechado';
 }

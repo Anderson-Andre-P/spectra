@@ -33,4 +33,8 @@ abstract class SettingsStrings {
   String get terms;
   String get privacy;
   String get about;
+
+  String get data;
+  String get backgroundHistory;
+  String get backgroundHistoryHint;
 }
