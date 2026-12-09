@@ -2,8 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_info_rows.dart';
-import '../../../../core/widgets/app_permission_dialog.dart';
-import '../../../../core/widgets/app_visibility_listener.dart';
 import '../../../../core/widgets/section_overline.dart';
 import '../../application/permission_bloc.dart';
 import '../../application/section_bloc.dart';
@@ -11,6 +9,7 @@ import '../../domain/entities/app_permission.dart';
 import '../../domain/entities/network_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
+import '../widgets/permission_notice_listener.dart';
 import '../widgets/section_view.dart';
 import '../widgets/tab_list.dart';
 
@@ -40,38 +39,6 @@ class NetworkTab extends StatelessWidget {
 
   static String _dbm(int? v) =>
       v == null ? DeviceStrings.unavailable : '$v dBm';
-
-  /// The notice for [permission], in the app's own words, before the system
-  /// prompt. Dismissing it counts as "not now".
-  static Future<void> _showNotice(
-    BuildContext context,
-    PermissionsState state,
-  ) async {
-    final permission = state.notice;
-    if (permission == null) return;
-    final bloc = context.read<PermissionBloc>();
-    final s = DeviceStrings.of(context);
-    final forever =
-        state.statuses[permission]?.state == PermissionState.permanentlyDenied;
-    final location = permission == AppPermission.location;
-    final allowed = await showAppPermissionDialog(
-      context,
-      icon: location ? Icons.location_on_outlined : Icons.phone_outlined,
-      title: location ? s.locationNoticeTitle : s.phoneNoticeTitle,
-      body: location ? s.locationNoticeBody : s.phoneNoticeBody,
-      allowLabel: forever ? s.permissionOpenSettings : s.permissionAllow,
-      notNowLabel: s.permissionNotNow,
-    );
-    if (allowed ?? false) {
-      bloc.add(
-        forever
-            ? PermissionSettingsOpened(permission)
-            : PermissionAllowed(permission),
-      );
-    } else {
-      bloc.add(PermissionNotNow(permission));
-    }
-  }
 
   /// The row action that fixes a missing permission, or `null`.
   static _RowAction? _actionFor(
@@ -108,9 +75,11 @@ class NetworkTab extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => _NoticeHost(
-    child: BlocBuilder<PermissionBloc, PermissionsState>(
-      builder: (context, permissions) => _list(context, permissions),
+  Widget build(BuildContext context) => PermissionNoticeListener(
+    child: _GrantedRefresh(
+      child: BlocBuilder<PermissionBloc, PermissionsState>(
+        builder: (context, permissions) => _list(context, permissions),
+      ),
     ),
   );
 
@@ -188,62 +157,21 @@ class NetworkTab extends StatelessWidget {
   }
 }
 
-/// Reacts to the permission bloc for [NetworkTab]: shows a notice only while
-/// the tab is seen (the Sistema branch stays alive under the other tabs),
-/// holding it until the tab is visible again, and rechecks on return.
-class _NoticeHost extends StatefulWidget {
-  const _NoticeHost({required this.child});
+/// Refreshes the Wi-Fi reading when a permission is just granted.
+class _GrantedRefresh extends StatelessWidget {
+  const _GrantedRefresh({required this.child});
 
   final Widget child;
 
   @override
-  State<_NoticeHost> createState() => _NoticeHostState();
-}
-
-class _NoticeHostState extends State<_NoticeHost> {
-  bool _visible = true;
-  PermissionsState? _held;
-
-  void _onVisibility(bool visible) {
-    _visible = visible;
-    if (!visible) return;
-    context.read<PermissionBloc>().add(const PermissionsRechecked());
-    // Visibility changes arrive while the tree builds: open the dialog after.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final held = _held;
-      if (!mounted || !_visible || held == null) return;
-      _held = null;
-      NetworkTab._showNotice(context, held);
-    });
-  }
-
-  void _onNotice(BuildContext context, PermissionsState state) {
-    if (_visible) {
-      NetworkTab._showNotice(context, state);
-    } else {
-      _held = state;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => AppVisibilityListener(
-    onVisibilityChanged: _onVisibility,
-    child: MultiBlocListener(
-      listeners: [
-        BlocListener<PermissionBloc, PermissionsState>(
-          listenWhen: (a, b) => a.noticeId != b.noticeId && b.notice != null,
-          listener: _onNotice,
-        ),
-        BlocListener<PermissionBloc, PermissionsState>(
-          listenWhen: (_, b) => b.justGranted,
-          listener: (context, _) => context
-              .read<SectionBloc<NetworkInfo>>()
-              .add(const SectionResumed()),
-        ),
-      ],
-      child: widget.child,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      BlocListener<PermissionBloc, PermissionsState>(
+        listenWhen: (_, b) => b.justGranted,
+        listener: (context, _) => context
+            .read<SectionBloc<NetworkInfo>>()
+            .add(const SectionResumed()),
+        child: child,
+      );
 }
 
 /// A row action with the words a screen reader says for it.
