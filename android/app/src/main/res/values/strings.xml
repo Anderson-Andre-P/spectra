@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_channel_name">History</string>
+    <string name="history_notification_title">Background history</string>
+    <string name="history_notification_text">Spectra is recording the device history</string>
+    <string name="history_notification_stop">Stop</string>
+</resources>

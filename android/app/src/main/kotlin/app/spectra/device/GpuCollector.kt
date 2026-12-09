@@ -74,7 +74,8 @@ class GpuCollector(private val context: Context) {
         }
     }
 
-    private fun usage(): Double? = safe {
+    /** GPU use in percent from kgsl; null where the kernel does not expose it. */
+    fun usage(): Double? = safe {
         val raw = readText("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage")
             ?: readText("/sys/class/kgsl/kgsl-3d0/devfreq/gpu_load")
         raw?.filter { it.isDigit() || it == '.' }?.toDoubleOrNull()

@@ -13,6 +13,8 @@ import app.spectra.device.CpuCollector
 import app.spectra.device.DeviceInfoCollector
 import app.spectra.device.DisplayCollector
 import app.spectra.device.GpuCollector
+import app.spectra.device.HistoryService
+import app.spectra.device.HistoryStore
 import app.spectra.device.MemoryCollector
 import app.spectra.device.NetworkCollector
 import app.spectra.device.SensorsCollector
@@ -25,6 +27,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import app.spectra.device.safe
 import java.util.concurrent.Executors
 
 /** Registers the `app.spectra/device` method channel and `app.spectra/sensors` stream. */
@@ -64,9 +67,13 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method == "openLocationSettings") {
-            openLocationSettings(result)
-            return
+        when (call.method) {
+            "openLocationSettings" -> return openLocationSettings(result)
+            "history" -> return history(call, result)
+            "startHistory" -> return result.success(safe { HistoryService.start(app) } ?: false)
+            "stopHistory" -> return result.success(safe { HistoryService.stop(app) } ?: false)
+            "historyEnabled" -> return result.success(safe { HistoryService.isEnabled(app) } ?: true)
+            "setHistoryEnabled" -> return setHistoryEnabled(call, result)
         }
         if (call.method != "read") {
             result.notImplemented()
@@ -87,6 +94,29 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
             }
             main.post { result.success(data) }
         }
+    }
+
+    /** Stored history points with `at >= since` (epoch ms), oldest first. */
+    private fun history(call: MethodCall, result: MethodChannel.Result) {
+        val since = safe { (call.argument<Any>("since") as? Number)?.toLong() } ?: 0L
+        worker.execute {
+            val points = safe { HistoryStore(app).since(since) } ?: emptyList()
+            main.post { result.success(points) }
+        }
+    }
+
+    /** Stores the flag; turning it off also stops the service. */
+    private fun setHistoryEnabled(call: MethodCall, result: MethodChannel.Result) {
+        val on = safe { call.argument<Boolean>("on") }
+        if (on == null) {
+            result.success(false)
+            return
+        }
+        safe {
+            HistoryService.setEnabled(app, on)
+            if (!on) HistoryService.stop(app)
+        }
+        result.success(true)
     }
 
     private fun openLocationSettings(result: MethodChannel.Result) {

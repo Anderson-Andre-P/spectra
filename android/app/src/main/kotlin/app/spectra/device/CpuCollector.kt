@@ -71,8 +71,9 @@ class CpuCollector {
         result
     } ?: emptyMap()
 
+    /** CPU use in percent since the previous call; null on the first call. */
     @Synchronized
-    private fun usage(): Double? = safe {
+    fun usage(): Double? = safe {
         val line = File("/proc/stat").useLines { it.firstOrNull() } ?: return@safe null
         val f = line.trim().split(Regex("\\s+")).drop(1).mapNotNull { it.toLongOrNull() }
         if (f.size < 4) return@safe null

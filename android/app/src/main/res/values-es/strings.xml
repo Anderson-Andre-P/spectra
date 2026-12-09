@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_channel_name">Historial</string>
+    <string name="history_notification_title">Historial en segundo plano</string>
+    <string name="history_notification_text">Spectra está registrando el historial del dispositivo</string>
+    <string name="history_notification_stop">Detener</string>
+</resources>

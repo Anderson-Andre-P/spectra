@@ -144,6 +144,44 @@ This app's own version from `PackageManager.getPackageInfo(packageName, 0)`:
 `versionName` (string) and `versionCode` (int; `longVersionCode` on API 28+,
 else `versionCode`). Either is `null` when the lookup fails.
 
+## History (background readings)
+
+A foreground service (`device/HistoryService.kt`) samples the overview
+readings every **10 s** while the "background history" flag is on, and
+`device/HistoryStore.kt` keeps them in an app-private file
+(`files/history.csv`, one point per line), trimmed to the last **70 min**
+on every write. The service samples at the same rate whether the app is
+open or not; the 2-s live resolution comes from Dart. It is never started
+at boot: only `startHistory` starts it.
+
+- Method `history`, argument `{'since': <epoch ms>}`, returns
+  `List<Map<String, Object?>>`, oldest first, the points with
+  `at >= since`. Each point:
+  `{at: int (epoch ms), cpu, gpu, ram, battery, cpuTemp, batteryTemp: double?}`
+  — `cpu`/`gpu` use %, `ram` % in use (`(total − available) / total × 100`),
+  `battery` level %, `cpuTemp` a `cpu`/`soc`/`tsens` zone else the hottest
+  zone (same rule as `ThermalInfo.cpuTemperatureC`), `batteryTemp` °C. A
+  reading the phone does not give is `null` (a gap, never `0`). No file or a
+  read error → empty list.
+- Method `startHistory`, no arguments, returns `bool`: starts the service
+  (`startForegroundService` on API 26+) only when the flag is on; `false`
+  when the flag is off or the system refuses.
+- Method `stopHistory`, no arguments, returns `bool` (`stopService`).
+- Method `historyEnabled`, no arguments, returns `bool`: the flag
+  (`SharedPreferences` `spectra_history`, key `enabled`, default `true`).
+- Method `setHistoryEnabled`, argument `{'on': bool}`, returns `bool`
+  (`false` when `on` is missing): stores the flag; `false` also stops the
+  service. `true` does not start it — Dart calls `startHistory`.
+- Notification: channel `history` ("Histórico", low importance, silent),
+  ongoing, title "Histórico em segundo plano", text "Spectra está
+  registrando o histórico do aparelho", tap opens the app, action "Parar"
+  sets the flag to `false` and stops the service. Copy in
+  `res/values{,-pt-rBR,-es}/strings.xml`. If `POST_NOTIFICATIONS` (API 33+,
+  asked by Dart) is denied, the service still runs and the system hides
+  the notification.
+- None of these methods throws to Dart; Dart treats a missing channel as
+  empty list / no-op / `false`.
+
 ## Android manifest
 
 Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
@@ -151,6 +189,10 @@ Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
 Runtime permissions, asked in context on the Network tab and never at launch:
 `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Wi-Fi name) and
 `READ_PHONE_STATE` (network type). Until granted, those fields stay null.
+History service: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
+(normal) and `POST_NOTIFICATIONS` (runtime on API 33+); `<service
+.device.HistoryService>` with `foregroundServiceType="specialUse"`, not
+exported, subtype property "device health monitoring charts".
 
 ## iOS
 
