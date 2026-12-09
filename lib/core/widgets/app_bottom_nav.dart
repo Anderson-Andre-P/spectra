@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
 import '../theme/theme_context.dart';
+import 'app_interactive.dart';
 
 class AppBottomNavItem {
   const AppBottomNavItem({required this.icon, required this.label});
@@ -39,7 +40,10 @@ class AppBottomNav extends StatelessWidget {
           DecoratedBox(
             key: const ValueKey('bottom-nav-border'),
             decoration: BoxDecoration(color: c.border),
-            child: const SizedBox(height: AppSizes.hairline, width: double.infinity),
+            child: const SizedBox(
+              height: AppSizes.hairline,
+              width: double.infinity,
+            ),
           ),
           // The bar's height is fixed by the design system, so its label
           // scales at most 1.5× (as platform tab bars do); the screens above
@@ -79,33 +83,37 @@ class AppBottomNav extends StatelessWidget {
       excludeSemantics: true,
       label: item.label,
       onTap: () => onTap(i),
-      child: InkWell(
-        borderRadius: AppRadius.brXl,
-        onTap: () => onTap(i),
-        child: DecoratedBox(
-          key: const ValueKey('bottom-nav-pill'),
-          decoration: BoxDecoration(
-            color: c.primarySubtle,
-            borderRadius: AppRadius.brXl,
-          ),
-          child: SizedBox(
-            height: AppSizes.navPill,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(item.icon, size: AppSizes.icon, color: color),
-                  SizedBox(width: AppSpacing.sm),
-                  Flexible(
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.navLabel.copyWith(color: color),
+      // The pill can be drawn under 44 on a narrow screen; the touch target
+      // never is.
+      child: AppTapTarget(
+        child: InkWell(
+          borderRadius: AppRadius.brXl,
+          onTap: () => onTap(i),
+          child: DecoratedBox(
+            key: const ValueKey('bottom-nav-pill'),
+            decoration: BoxDecoration(
+              color: c.primarySubtle,
+              borderRadius: AppRadius.brXl,
+            ),
+            child: SizedBox(
+              height: AppSizes.navPill,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(item.icon, size: AppSizes.icon, color: color),
+                    SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.navLabel.copyWith(color: color),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -123,13 +131,15 @@ class AppBottomNav extends StatelessWidget {
       excludeSemantics: true,
       label: item.label,
       onTap: () => onTap(i),
-      child: InkWell(
-        borderRadius: AppRadius.brXl,
-        onTap: () => onTap(i),
-        child: SizedBox(
-          width: AppSizes.navTab,
-          height: AppSizes.navPill,
-          child: Icon(item.icon, size: AppSizes.icon, color: color),
+      child: AppTapTarget(
+        child: InkWell(
+          borderRadius: AppRadius.brXl,
+          onTap: () => onTap(i),
+          child: SizedBox(
+            width: AppSizes.navTab,
+            height: AppSizes.navPill,
+            child: Icon(item.icon, size: AppSizes.icon, color: color),
+          ),
         ),
       ),
     );

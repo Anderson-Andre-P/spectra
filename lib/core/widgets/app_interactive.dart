@@ -137,21 +137,22 @@ class _AppInteractiveState extends State<AppInteractive> {
     // smaller (a 32px chip, a 30px button): the extra area is invisible and
     // forwards the touch to the control, and the screen-reader node takes
     // the full size.
-    return Semantics(
-      container: true,
-      child: _TapTarget(
-        minSize: const Size.square(AppSizes.minTouchTarget),
-        child: control,
-      ),
-    );
+    return Semantics(container: true, child: AppTapTarget(child: control));
   }
 }
 
 /// Lays out [child] at its own size, takes at least [minSize] itself and
 /// sends any touch inside that area to the child's centre — the same thing
-/// Material's padded tap target does.
-class _TapTarget extends SingleChildRenderObjectWidget {
-  const _TapTarget({required this.minSize, required super.child});
+/// Material's padded tap target does. [AppInteractive] wraps every control
+/// in one; use it directly for a tappable that is not an [AppInteractive]
+/// and can be drawn under 44 (tokens shrink on screens narrower than the
+/// design).
+class AppTapTarget extends SingleChildRenderObjectWidget {
+  const AppTapTarget({
+    super.key,
+    this.minSize = const Size.square(AppSizes.minTouchTarget),
+    required super.child,
+  });
 
   final Size minSize;
 
