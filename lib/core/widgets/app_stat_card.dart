@@ -4,12 +4,13 @@ import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
 import '../theme/theme_context.dart';
 import 'app_card.dart';
+import 'app_icon_box.dart';
 import 'app_progress_bar.dart';
-import 'app_tone.dart';
 
-/// A live reading as a tile: the label in caps with a trend icon, the value
-/// with its unit, a caption and a bar. The [tone] colours the icon and the
-/// bar (primary for load, success for good, alert/danger for heat).
+/// A live reading as a tile: the label in caps with a tone badge, the value
+/// with its unit, a caption and a bar. The [tone] fills the icon's solid
+/// badge (white glyph) and colours the bar (primary for load, success for
+/// good, alert/danger for heat).
 class AppStatCard extends StatelessWidget {
   const AppStatCard({
     super.key,
@@ -56,7 +57,13 @@ class AppStatCard extends StatelessWidget {
                     style: AppTypography.overline.copyWith(color: c.textMuted),
                   ),
                 ),
-                Icon(icon, size: AppSizes.iconChip, color: color),
+                AppIconBox(
+                  icon: icon,
+                  tone: tone,
+                  solid: true,
+                  size: AppSizes.statBadge,
+                  borderRadius: AppRadius.brSm,
+                ),
               ],
             ),
             SizedBox(height: AppSpacing.xs),

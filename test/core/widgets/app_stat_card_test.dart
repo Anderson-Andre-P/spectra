@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
+import 'package:spectra/core/widgets/app_icon_box.dart';
 import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_progress_bar.dart';
 import 'package:spectra/core/widgets/app_stat_card.dart';
-import 'package:spectra/core/widgets/app_tone.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -40,4 +42,41 @@ void main() {
     );
     expect(find.byType(AppProgressBar), findsNothing);
   });
+
+  for (final tone in [AppTone.primary, AppTone.success, AppTone.alert]) {
+    testBothThemes(
+      'the icon is a solid ${tone.name} badge with a white glyph',
+      (tester, dark) async {
+        final c = dark ? AppColors.dark : AppColors.light;
+        await pumpApp(
+          tester,
+          AppStatCard(
+            label: 'CPU',
+            value: '12',
+            icon: Icons.memory,
+            tone: tone,
+          ),
+          dark: dark,
+        );
+        final badge = tester.widget<AppIconBox>(find.byType(AppIconBox));
+        expect(badge.solid, isTrue);
+        expect(badge.tone, tone);
+        expect(
+          tester.getSize(find.byType(AppIconBox)).width,
+          AppSizes.statBadge,
+        );
+        final box = tester.widget<Container>(
+          find.descendant(
+            of: find.byType(AppIconBox),
+            matching: find.byType(Container),
+          ),
+        );
+        expect((box.decoration! as BoxDecoration).color, c.toneSolid(tone));
+        expect(
+          tester.widget<Icon>(find.byIcon(Icons.memory)).color,
+          c.onPrimary,
+        );
+      },
+    );
+  }
 }
