@@ -1,25 +1,41 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_stat_card.dart';
-import '../../../../core/widgets/app_tone.dart';
+import '../../../../core/widgets/app_chart_card.dart';
+import '../../../../core/widgets/app_interactive.dart';
+import '../../../../core/widgets/app_metric_card.dart';
+import '../../../../core/widgets/app_segmented_control.dart';
+import '../../application/dashboard_bloc.dart';
+import '../../domain/entities/dashboard_period.dart';
 import '../../domain/entities/device_overview.dart';
+import '../../domain/entities/reading_sample.dart';
+import '../../domain/reading_history.dart';
+import '../dashboard_strings.dart';
 import '../device_strings.dart';
-import 'battery_page.dart';
-import 'thermal_page.dart';
 import '../widgets/device_hero_card.dart';
 import '../widgets/section_view.dart';
 import '../widgets/stat_row.dart';
+import 'hardware_page.dart';
+import 'thermal_page.dart';
 
-/// Home tab: the phone and its vital signs.
+/// Home tab (frame 30): the phone, the period selector and a 2-column grid
+/// of charts — CPU | GPU, RAM | Bateria, Temperatura | Armazenamento.
 class OverviewPage extends StatelessWidget {
-  const OverviewPage({super.key, required this.onOpenSettings});
+  const OverviewPage({
+    super.key,
+    required this.onOpenSettings,
+    required this.onOpen,
+  });
 
   /// Opens the settings screen from the gear next to the title.
   final VoidCallback onOpenSettings;
+
+  /// Opens the detail of the part a card shows.
+  final ValueChanged<HardwarePart> onOpen;
 
   /// `Pixel 8 Pro · Android 15 · ligado há 3 d 14 h`.
   static String subtitle(DeviceStrings s, DeviceOverview o) {
@@ -42,179 +58,355 @@ class OverviewPage extends StatelessWidget {
     ].whereType<String>().join(' · ');
   }
 
-  static List<String> heroChips(DeviceStrings s, DeviceOverview o) {
-    final android = o.system?.androidVersion;
-    final api = o.system?.apiLevel;
-    final ram = o.memory?.totalBytes;
-    return [
-      ?(android == null ? null : s.android(android)),
-      ?(api == null ? null : s.api(api)),
-      ?(ram == null ? null : s.ram(formatMarketedBytes(ram))),
-    ];
-  }
-
-  static Widget _stat({
-    required String label,
-    required num? value,
-    required String unit,
-    required IconData icon,
-    String? caption,
-    double? progress,
-    AppTone tone = AppTone.primary,
-    int digits = 0,
-  }) => AppStatCard(
-    label: label,
-    value: value == null
-        ? DeviceStrings.unavailable
-        : formatDecimal(value, digits: digits),
-    unit: value == null ? null : unit,
-    caption: caption,
-    progress: value == null ? null : progress,
-    tone: tone,
-    icon: icon,
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: SectionView<DeviceOverview>(
+        // The shell owns the overview bloc and pauses it with the app.
+        pausable: false,
+        builder: (context, o, _) => BlocBuilder<DashboardBloc, DashboardState>(
+          builder: (context, d) => _Dashboard(
+            overview: o,
+            dashboard: d,
+            onOpenSettings: onOpenSettings,
+            onOpen: onOpen,
+          ),
+        ),
+      ),
+    ),
   );
+}
+
+class _Dashboard extends StatelessWidget {
+  const _Dashboard({
+    required this.overview,
+    required this.dashboard,
+    required this.onOpenSettings,
+    required this.onOpen,
+  });
+
+  final DeviceOverview overview;
+  final DashboardState dashboard;
+  final VoidCallback onOpenSettings;
+  final ValueChanged<HardwarePart> onOpen;
+
+  static const _percentMax = 100.0;
+
+  static const _empty = ReadingSeries(points: []);
+
+  ReadingSeries _series(Reading r) => dashboard.series[r] ?? _empty;
+
+  /// A whole number, or the dash when the phone gave nothing.
+  static String _whole(double? v) =>
+      v == null ? DeviceStrings.unavailable : formatDecimal(v, digits: 0);
+
+  /// [_whole] with its unit, but a bare dash.
+  static String _withUnit(double? v, String unit) =>
+      v == null ? DeviceStrings.unavailable : '${_whole(v)} $unit';
+
+  /// Too little to draw yet, for a reading the phone does give. A reading it
+  /// never gave keeps an empty plot instead.
+  static bool _collecting(Iterable<ReadingSeries> all) =>
+      all.every((s) => s.collecting) && all.any((s) => s.current != null);
 
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
+    final ds = DashboardStrings.of(context);
+    final gap = SizedBox(height: AppSpacing.mdPlus);
+    final period = dashboard.period;
+
+    AppChartCard chart({
+      required HardwarePart part,
+      required AppTone tone,
+      required String title,
+      required String value,
+      required String? unit,
+      required String caption,
+      required List<ReadingSeries> readings,
+      required List<AppChartSeries> series,
+      double? minY,
+      double? maxY,
+    }) {
+      final collecting = _collecting(readings);
+      final spoken = value == DeviceStrings.unavailable
+          ? s.noReading
+          : [value, ?unit].join(' ');
+      return AppChartCard(
+        title: title,
+        icon: part.icon,
+        tone: tone,
+        value: value,
+        unit: unit,
+        caption: caption,
+        series: collecting
+            // While collecting, the frame has no legend.
+            ? [
+                for (final x in series)
+                  AppChartSeries(points: x.points, tone: x.tone),
+              ]
+            : series,
+        collectingLabel: collecting ? ds.collecting : null,
+        minY: minY,
+        maxY: maxY,
+        startLabel: DashboardStrings.ago(period),
+        endLabel: ds.now,
+        semanticLabel: ds.chartSemantics(title, spoken, period),
+        onTap: () => onOpen(part),
+      );
+    }
+
+    AppChartCard percent(
+      HardwarePart part,
+      Reading reading,
+      String title,
+      AppTone tone,
+    ) {
+      final r = _series(reading);
+      final current = r.current;
+      return chart(
+        part: part,
+        tone: tone,
+        title: title,
+        value: _whole(current),
+        unit: current == null ? null : '%',
+        caption: ds.range(_withUnit(r.min, '%'), _withUnit(r.max, '%')),
+        readings: [r],
+        series: [AppChartSeries(points: r.points, tone: tone)],
+        minY: 0,
+        maxY: _percentMax,
+      );
+    }
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.x2l,
+        AppSpacing.md,
+        AppSpacing.x2l,
+        AppSpacing.lg,
+      ),
+      children: [
+        _Header(
+          subtitle: OverviewPage.subtitle(s, overview),
+          onOpenSettings: onOpenSettings,
+        ),
+        gap,
+        DeviceHeroCard(
+          name: overview.device?.model ?? DeviceStrings.unavailable,
+          details: OverviewPage.heroDetails(s, overview),
+        ),
+        gap,
+        AppSegmentedControl<DashboardPeriod>(
+          framed: true,
+          options: [
+            for (final p in DashboardPeriod.values)
+              (p, DashboardStrings.period(p)),
+          ],
+          selected: period,
+          onChanged: (p) =>
+              context.read<DashboardBloc>().add(DashboardPeriodChanged(p)),
+        ),
+        gap,
+        StatRow(
+          children: [
+            percent(HardwarePart.cpu, Reading.cpu, s.cpu, AppTone.primary),
+            percent(HardwarePart.gpu, Reading.gpu, s.gpu, AppTone.primary),
+          ],
+        ),
+        gap,
+        StatRow(
+          children: [
+            _ram(s, ds, chart),
+            percent(
+              HardwarePart.battery,
+              Reading.battery,
+              s.battery,
+              AppTone.success,
+            ),
+          ],
+        ),
+        gap,
+        StatRow(children: [_temperature(s, ds, chart), _storage(s, ds)]),
+      ],
+    );
+  }
+
+  /// RAM is stored as the percent in use; the card shows it in bytes of
+  /// the phone's total: `5,2 GB`, `mín. 5,1 · máx. 5,5 GB`.
+  Widget _ram(DeviceStrings s, DashboardStrings ds, _ChartBuilder chart) {
+    final r = _series(Reading.ram);
+    final total = overview.memory?.totalBytes;
+    Quantity? bytes(double? pct) =>
+        pct == null || total == null ? null : splitBytes(pct / 100 * total);
+    final current = bytes(r.current);
+    final (min, max) = (bytes(r.min), bytes(r.max));
+    return chart(
+      part: HardwarePart.memory,
+      tone: AppTone.success,
+      title: s.ramLabel,
+      value: current?.$1 ?? DeviceStrings.unavailable,
+      unit: current?.$2,
+      caption: ds.range(
+        // The unit once, at the end, unless the two differ.
+        min == null
+            ? DeviceStrings.unavailable
+            : min.$2 == max?.$2
+            ? min.$1
+            : '${min.$1} ${min.$2}',
+        max == null ? DeviceStrings.unavailable : '${max.$1} ${max.$2}',
+      ),
+      readings: [r],
+      series: [AppChartSeries(points: r.points, tone: AppTone.success)],
+      minY: 0,
+      maxY: _percentMax,
+    );
+  }
+
+  /// The CPU's temperature, with the battery's as a second line.
+  Widget _temperature(
+    DeviceStrings s,
+    DashboardStrings ds,
+    _ChartBuilder chart,
+  ) {
+    final cpu = _series(Reading.cpuTemp);
+    final battery = _series(Reading.batteryTemp);
+    final current = cpu.current;
+    return chart(
+      part: HardwarePart.thermal,
+      tone: ThermalPage.toneFor(current),
+      title: s.temperature,
+      value: _whole(current),
+      unit: current == null ? null : _celsius,
+      caption: ds.range(
+        _withUnit(cpu.min, _celsius),
+        _withUnit(cpu.max, _celsius),
+      ),
+      readings: [cpu, battery],
+      series: [
+        AppChartSeries(points: cpu.points, tone: AppTone.alert, legend: s.cpu),
+        AppChartSeries(
+          points: battery.points,
+          tone: AppTone.success,
+          legend: s.battery,
+        ),
+      ],
+    );
+  }
+
+  static const _celsius = '°C';
+
+  /// Storage does not move by the minute: a static card.
+  Widget _storage(DeviceStrings s, DashboardStrings ds) {
+    final storage = overview.storage;
+    final usedBytes = storage?.usedBytes;
+    final used = usedBytes == null ? null : splitBytes(usedBytes);
+    final total = storage?.totalBytes;
+    final free = storage?.freeBytes;
+    final caption = total == null || free == null
+        ? null
+        : ds.storageCaption(formatMarketedBytes(total), formatBytes(free));
+    final value = used?.$1 ?? DeviceStrings.unavailable;
+    return AppMetricCard(
+      title: s.storage,
+      icon: HardwarePart.storage.icon,
+      value: value,
+      unit: used?.$2,
+      caption: caption,
+      progress: storage?.usedRatio,
+      semanticLabel: [
+        s.storage,
+        used == null ? s.noReading : '${used.$1} ${used.$2}',
+        ?caption,
+      ].join(', '),
+      onTap: () => onOpen(HardwarePart.storage),
+    );
+  }
+}
+
+typedef _ChartBuilder = AppChartCard Function({
+  required HardwarePart part,
+  required AppTone tone,
+  required String title,
+  required String value,
+  required String? unit,
+  required String caption,
+  required List<ReadingSeries> readings,
+  required List<AppChartSeries> series,
+  double? minY,
+  double? maxY,
+});
+
+/// "Spectra", the subtitle under it and the round gear at the top right.
+class _Header extends StatelessWidget {
+  const _Header({required this.subtitle, required this.onOpenSettings});
+
+  final String subtitle;
+  final VoidCallback onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
     final c = context.colors;
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: SectionView<DeviceOverview>(
-          pausable: false,
-          builder: (context, o, _) {
-            final cpu = o.cpu?.usage;
-            final gpu = o.gpu?.usagePercent;
-            final battery = o.battery?.levelPercent;
-            final temp = o.thermal?.cpuTemperatureC;
-            final mem = o.memory;
-            final storage = o.storage;
-            final ram = mem?.usedBytes == null
-                ? null
-                : splitBytes(mem!.usedBytes!);
-            final used = storage?.usedBytes == null
-                ? null
-                : splitBytes(storage!.usedBytes!);
-            return ListView(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
-                AppSpacing.x2l,
+    // The gear answers to 44 × 44 around its 40 circle: shift the target so
+    // the circle sits where the frame draws it.
+    final inset = (AppSizes.minTouchTarget - AppSizes.iconBox) / 2;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            end: AppSizes.iconBox + AppSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                DeviceStrings.appName,
+                style: AppTypography.homeTitle.copyWith(color: c.textPrimary),
               ),
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        DeviceStrings.appName,
-                        style: AppTypography.heading.copyWith(
-                          color: c.textPrimary,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: s.settings,
-                      icon: Icon(
-                        Icons.settings_outlined,
-                        size: AppSizes.iconTopBar,
-                        color: c.textPrimary,
-                      ),
-                      onPressed: onOpenSettings,
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xxs),
-                Text(
-                  subtitle(s, o),
-                  style: AppTypography.caption.copyWith(color: c.textMuted),
-                ),
-                SizedBox(height: AppSpacing.lg),
-                DeviceHeroCard(
-                  name: o.device?.model ?? DeviceStrings.unavailable,
-                  details: heroDetails(s, o),
-                  chips: heroChips(s, o),
-                ),
-                SizedBox(height: AppSpacing.md),
-                StatRow(
-                  children: [
-                    _stat(
-                      label: s.cpu,
-                      icon: Icons.memory,
-                      value: cpu,
-                      unit: '%',
-                      caption: o.cpu?.chipset,
-                      progress: cpu == null ? null : cpu / 100,
-                    ),
-                    AppStatCard(
-                      label: s.ramLabel,
-                      icon: Icons.sd_card,
-                      value: ram?.$1 ?? DeviceStrings.unavailable,
-                      unit: ram?.$2,
-                      caption: mem?.totalBytes == null
-                          ? null
-                          : s.ofTotal(formatMarketedBytes(mem!.totalBytes!)),
-                      progress: mem?.usedRatio,
-                      tone: AppTone.success,
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.md),
-                StatRow(
-                  children: [
-                    _stat(
-                      label: s.battery,
-                      icon: Icons.battery_std,
-                      value: battery,
-                      unit: '%',
-                      caption: o.battery == null
-                          ? null
-                          : BatteryPage.statusLabel(s, o.battery!.status),
-                      progress: battery == null ? null : battery / 100,
-                      tone: AppTone.success,
-                    ),
-                    _stat(
-                      label: s.temperature,
-                      icon: Icons.thermostat,
-                      value: temp,
-                      unit: '°C',
-                      caption: s.cpu,
-                      progress: temp == null ? null : (temp / 80).clamp(0, 1),
-                      tone: temp == null
-                          ? AppTone.neutral
-                          : ThermalPage.toneFor(temp),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.md),
-                StatRow(
-                  children: [
-                    AppStatCard(
-                      label: s.storage,
-                      icon: Icons.storage,
-                      value: used?.$1 ?? DeviceStrings.unavailable,
-                      unit: used?.$2,
-                      caption: storage?.totalBytes == null
-                          ? null
-                          : s.ofTotal(
-                              formatMarketedBytes(storage!.totalBytes!),
-                            ),
-                      progress: storage?.usedRatio,
-                    ),
-                    _stat(
-                      label: s.gpu,
-                      icon: Icons.developer_board,
-                      value: gpu,
-                      unit: '%',
-                      caption: o.gpu?.renderer,
-                      progress: gpu == null ? null : gpu / 100,
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
+              SizedBox(height: AppSpacing.xxs),
+              Text(
+                subtitle,
+                style: AppTypography.homeLine.copyWith(color: c.textMuted),
+              ),
+            ],
+          ),
+        ),
+        PositionedDirectional(
+          top: AppSpacing.xs - inset,
+          end: -inset,
+          child: _Gear(onTap: onOpenSettings),
+        ),
+      ],
+    );
+  }
+}
+
+class _Gear extends StatelessWidget {
+  const _Gear({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Tooltip(
+      message: DeviceStrings.of(context).settings,
+      child: Semantics(
+        button: true,
+        child: AppInteractive(
+          onTap: onTap,
+          borderRadius: AppRadius.brFull,
+          surface: (_) =>
+              (color: c.card, border: c.border, shadows: const <BoxShadow>[]),
+          builder: (context, _) => SizedBox.square(
+            dimension: AppSizes.iconBox,
+            child: Icon(
+              Icons.settings_outlined,
+              size: AppSizes.iconTopBar,
+              color: c.textPrimary,
+            ),
+          ),
         ),
       ),
     );

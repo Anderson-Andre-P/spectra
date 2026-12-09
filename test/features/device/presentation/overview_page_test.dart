@@ -1,22 +1,52 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra/core/widgets/app_stat_card.dart';
-import 'package:spectra/features/device/presentation/device_strings_pt.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/l10n/app_language.dart';
+import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_metric_card.dart';
+import 'package:spectra/core/widgets/app_segmented_control.dart';
+import 'package:spectra/features/device/application/dashboard_bloc.dart';
+import 'package:spectra/features/device/application/section_bloc.dart';
 import 'package:spectra/features/device/domain/entities/battery_info.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
+import 'package:spectra/features/device/domain/entities/dashboard_period.dart';
 import 'package:spectra/features/device/domain/entities/device_info.dart';
 import 'package:spectra/features/device/domain/entities/device_overview.dart';
 import 'package:spectra/features/device/domain/entities/gpu_info.dart';
 import 'package:spectra/features/device/domain/entities/memory_info.dart';
+import 'package:spectra/features/device/domain/entities/reading_sample.dart';
 import 'package:spectra/features/device/domain/entities/storage_info.dart';
 import 'package:spectra/features/device/domain/entities/system_info.dart';
-import 'package:spectra/features/device/domain/entities/thermal_info.dart';
+import 'package:spectra/features/device/domain/reading_history.dart';
+import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_pt.dart';
+import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
+import 'package:spectra/features/device/presentation/widgets/device_hero_card.dart';
 
-import '../../../helpers/pump_app.dart';
-import '../../../helpers/pump_section.dart';
+import '../../../helpers/pump_app.dart' show testBothThemes;
 
+class _MockDashboard extends MockBloc<DashboardEvent, DashboardState>
+    implements DashboardBloc {}
+
+class _Fixed implements UseCase<DeviceOverview, NoParams> {
+  _Fixed(this.value);
+
+  final DeviceOverview value;
+
+  @override
+  Future<Result<DeviceOverview>> call(NoParams params) async => Success(value);
+}
+
+/// The phone of frame 30.
 const _overview = DeviceOverview(
   device: DeviceInfo(
     model: 'Pixel 8 Pro',
@@ -24,111 +54,426 @@ const _overview = DeviceOverview(
     codename: 'husky',
   ),
   system: SystemInfo(androidVersion: '15', apiLevel: 35, uptimeMs: 302400000),
-  cpu: CpuInfo(chipset: 'Tensor G3', coreCount: 9, usagePercent: 38),
+  cpu: CpuInfo(chipset: 'Tensor G3', coreCount: 9, usagePercent: 37),
   gpu: GpuInfo(renderer: 'Mali-G715', usagePercent: 24),
   memory: MemoryInfo(totalBytes: 11200000000, availableBytes: 6000000000),
-  storage: StorageInfo(totalBytes: 240000000000, freeBytes: 98000000000),
+  storage: StorageInfo(totalBytes: 256000000000, freeBytes: 114000000000),
   battery: BatteryInfo(levelPercent: 82, status: 'discharging'),
-  thermal: ThermalInfo(zones: [ThermalZone(name: 'cpu', temperatureC: 36)]),
 );
 
+/// 150 two-second slots (5 min) wavering between [lo] and [hi], ending on
+/// [current].
+ReadingSeries _series(double lo, double hi, double current) => ReadingSeries(
+  points: [for (var i = 0; i < 149; i++) i.isEven ? lo : hi, current],
+  current: current,
+  min: lo,
+  max: hi,
+);
+
+/// RAM is stored in percent of the 11.2 GB total.
+double _ramPct(double gb) => gb / 11.2 * 100;
+
+final _frame30 = DashboardState(
+  series: {
+    Reading.cpu: _series(19, 51, 37),
+    Reading.gpu: _series(16, 31, 24),
+    Reading.ram: _series(_ramPct(5.1), _ramPct(5.5), _ramPct(5.2)),
+    Reading.battery: _series(82, 83, 82),
+    Reading.cpuTemp: _series(34, 45, 41),
+    Reading.batteryTemp: _series(31, 33, 32),
+  },
+);
+
+/// Frame 32: one reading each, nothing to draw yet.
+const _collecting = DashboardState(
+  series: {
+    Reading.cpu: ReadingSeries(points: [37], current: 37),
+    Reading.gpu: ReadingSeries(points: [24], current: 24),
+    Reading.ram: ReadingSeries(points: [46], current: 46),
+    Reading.battery: ReadingSeries(points: [82], current: 82),
+    Reading.cpuTemp: ReadingSeries(points: [41], current: 41),
+    Reading.batteryTemp: ReadingSeries(points: [32], current: 32),
+  },
+);
+
+const _pt = DeviceStringsPt();
+const _dpt = DashboardStringsPt();
+
+Future<_MockDashboard> _pump(
+  WidgetTester tester, {
+  DashboardState? state,
+  DeviceOverview overview = _overview,
+  bool dark = false,
+  Locale locale = const Locale('pt', 'BR'),
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  ValueChanged<HardwarePart>? onOpen,
+  VoidCallback? onOpenSettings,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  Intl.defaultLocale = AppLanguage.fromLocale(locale).intlName;
+  addTearDown(() => Intl.defaultLocale = null);
+  final dashboard = _MockDashboard();
+  whenListen(
+    dashboard,
+    const Stream<DashboardState>.empty(),
+    initialState: state ?? _frame30,
+  );
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: dark ? AppTheme.dark() : AppTheme.light(),
+      locale: locale,
+      supportedLocales: AppLanguage.supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                SectionBloc<DeviceOverview>(_Fixed(overview))
+                  ..add(const SectionStarted()),
+          ),
+          BlocProvider<DashboardBloc>(create: (_) => dashboard),
+        ],
+        child: OverviewPage(
+          onOpenSettings: onOpenSettings ?? () {},
+          onOpen: onOpen ?? (_) {},
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+  return dashboard;
+}
+
+Finder _chart(String title) =>
+    find.byWidgetPredicate((w) => w is AppChartCard && w.title == title);
+
+final _storage = find.byType(AppMetricCard);
+
+/// Frame 30 ("Spectra · Dark Screens", node 140279; light 142900) below
+/// the 44 px status bar, which the test view does not have.
+const _frame = (
+  title: Rect.fromLTWH(24, 12, 95, 31),
+  gear: Rect.fromLTWH(326, 16, 40, 40),
+  hero: Rect.fromLTWH(24, 75, 342, 105),
+  selector: Rect.fromLTWH(24, 194, 342, 46),
+  cpu: Rect.fromLTWH(24, 254, 165, 196),
+  gpu: Rect.fromLTWH(201, 254, 165, 196),
+  ram: Rect.fromLTWH(24, 464, 165, 196),
+  battery: Rect.fromLTWH(201, 464, 165, 196),
+  temperature: Rect.fromLTWH(24, 674, 165, 214),
+  storage: Rect.fromLTWH(201, 674, 165, 214),
+);
+
+Future<void> _loadInter() async {
+  final inter = FontLoader('Inter');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
+  }
+  await inter.load();
+}
+
 void main() {
-  test('writes the subtitle, the hero line and the chips', () {
+  test('writes the subtitle and the hero line', () {
     expect(
-      OverviewPage.subtitle(const DeviceStringsPt(), _overview),
+      OverviewPage.subtitle(_pt, _overview),
       'Pixel 8 Pro · Android 15 · ligado há 3 d 12 h',
     );
     expect(
-      OverviewPage.heroDetails(const DeviceStringsPt(), _overview),
+      OverviewPage.heroDetails(_pt, _overview),
       'Google · husky · Tensor G3 · 9 núcleos',
     );
-    expect(OverviewPage.heroChips(const DeviceStringsPt(), _overview), [
-      'Android 15',
-      'API 35',
-      '12 GB de RAM',
-    ]);
   });
 
   test('copes with a phone that reports nothing', () {
     const empty = DeviceOverview();
-    expect(OverviewPage.heroDetails(const DeviceStringsPt(), empty), isEmpty);
-    expect(OverviewPage.heroChips(const DeviceStringsPt(), empty), isEmpty);
+    expect(OverviewPage.heroDetails(_pt, empty), isEmpty);
     expect(
-      OverviewPage.subtitle(const DeviceStringsPt(), empty),
+      OverviewPage.subtitle(_pt, empty),
       contains(DeviceStrings.unavailable),
     );
   });
 
-  testBothThemes('home shows the phone and its six vital signs', (
-    tester,
-    dark,
-  ) async {
-    await pumpSection<DeviceOverview>(
-      tester,
-      _overview,
-      OverviewPage(onOpenSettings: () {}),
-      dark: dark,
-    );
-    expect(find.text('Pixel 8 Pro'), findsWidgets);
-    expect(find.text('38 %', findRichText: true), findsOneWidget);
-    expect(find.text('5,2 GB', findRichText: true), findsOneWidget);
-    expect(find.text('82 %', findRichText: true), findsOneWidget);
-    expect(find.text('36 °C', findRichText: true), findsOneWidget);
-    expect(find.text('142 GB', findRichText: true), findsOneWidget);
-    expect(find.text('24 %', findRichText: true), findsOneWidget);
-  });
+  group('frame 30', () {
+    setUpAll(_loadInter);
 
-  testBothThemes('each home card shows the icon of its reading', (
-    tester,
-    dark,
-  ) async {
-    await pumpSection<DeviceOverview>(
-      tester,
-      _overview,
-      OverviewPage(onOpenSettings: () {}),
-      dark: dark,
-    );
-    const s = DeviceStringsPt();
-    final icons = {
-      s.cpu: Icons.memory,
-      s.gpu: Icons.developer_board,
-      s.ramLabel: Icons.sd_card,
-      s.battery: Icons.battery_std,
-      s.temperature: Icons.thermostat,
-      s.storage: Icons.storage,
-    };
-    for (final MapEntry(key: label, value: icon) in icons.entries) {
-      final card = find.byWidgetPredicate(
-        (w) => w is AppStatCard && w.label == label,
-      );
-      await tester.scrollUntilVisible(card, 100);
-      expect(
-        find.descendant(of: card, matching: find.byIcon(icon)),
-        findsOneWidget,
-        reason: label,
+    for (final dark in [false, true]) {
+      testWidgets(
+        'every block sits where the frame puts it (${dark ? 'dark' : 'light'})',
+        (tester) async {
+          await _pump(tester, dark: dark);
+          Rect rect(Finder f) => tester.getRect(f);
+          final gear = find.byTooltip(_pt.settings);
+          // The gear's 44 target is centred on the drawn 40 circle.
+          final target = rect(gear);
+          expect(
+            Rect.fromCenter(center: target.center, width: 40, height: 40),
+            _frame.gear,
+          );
+          expect(rect(find.text('Spectra')).topLeft, _frame.title.topLeft);
+          expect(rect(find.text('Spectra')).height, _frame.title.height);
+          // Inter is loaded: the title is as wide as the frame's.
+          expect(
+            rect(find.text('Spectra')).width,
+            closeTo(_frame.title.width, 1),
+          );
+          expect(rect(find.byType(DeviceHeroCard)), _frame.hero);
+          expect(
+            rect(find.byKey(AppSegmentedControl.trackKey)),
+            _frame.selector,
+          );
+          expect(rect(_chart(_pt.cpu)), _frame.cpu);
+          expect(rect(_chart(_pt.gpu)), _frame.gpu);
+          expect(rect(_chart(_pt.ramLabel)), _frame.ram);
+          expect(rect(_chart(_pt.battery)), _frame.battery);
+          expect(rect(_chart(_pt.temperature)), _frame.temperature);
+          expect(rect(_storage), _frame.storage);
+          // The list ends 16 below the last row (the frame's bottom
+          // padding): 904 tall on an 844 screen.
+          final list = tester.state<ScrollableState>(find.byType(Scrollable));
+          expect(
+            list.position.maxScrollExtent,
+            _frame.storage.bottom + 16 - 844,
+          );
+        },
       );
     }
-    expect(find.byIcon(Icons.show_chart), findsNothing);
   });
 
-  testBothThemes('home shows dashes for what is missing', (tester, dark) async {
-    await pumpSection<DeviceOverview>(
-      tester,
-      const DeviceOverview(device: DeviceInfo(model: 'X')),
-      OverviewPage(onOpenSettings: () {}),
-      dark: dark,
+  testBothThemes('shows the six cards in the grid order with 5 min chosen', (
+    tester,
+    dark,
+  ) async {
+    await _pump(tester, dark: dark, size: const Size(390, 1100));
+    final order = [
+      _chart(_pt.cpu),
+      _chart(_pt.gpu),
+      _chart(_pt.ramLabel),
+      _chart(_pt.battery),
+      _chart(_pt.temperature),
+      _storage,
+    ];
+    final places = [for (final f in order) tester.getTopLeft(f)];
+    for (var i = 0; i < places.length; i += 2) {
+      expect(places[i].dy, places[i + 1].dy, reason: 'row ${i ~/ 2}');
+      expect(places[i].dx, lessThan(places[i + 1].dx));
+      if (i > 0) expect(places[i].dy, greaterThan(places[i - 2].dy));
+    }
+    final selector = tester.widget<AppSegmentedControl<DashboardPeriod>>(
+      find.byType(AppSegmentedControl<DashboardPeriod>),
     );
+    expect(selector.selected, DashboardPeriod.fiveMinutes);
+    expect(selector.framed, isTrue);
+    expect(selector.options.map((o) => o.$2), [
+      '1 min',
+      '5 min',
+      '30 min',
+      '1 h',
+    ]);
+  });
+
+  testBothThemes('the cards read the dashboard as frame 30 writes it', (
+    tester,
+    dark,
+  ) async {
+    await _pump(tester, dark: dark, size: const Size(390, 1100));
+    AppChartCard card(String title) => tester.widget(_chart(title));
+    expect(card(_pt.cpu).value, '37');
+    expect(card(_pt.cpu).unit, '%');
+    expect(card(_pt.cpu).caption, 'mín. 19 % · máx. 51 %');
+    expect(card(_pt.cpu).startLabel, '−5 min');
+    expect(card(_pt.cpu).endLabel, 'agora');
+    expect(card(_pt.cpu).maxY, 100);
+    expect(card(_pt.cpu).tone, AppTone.primary);
+    expect(card(_pt.gpu).caption, 'mín. 16 % · máx. 31 %');
+    expect(card(_pt.ramLabel).value, '5,2');
+    expect(card(_pt.ramLabel).unit, 'GB');
+    expect(card(_pt.ramLabel).caption, 'mín. 5,1 · máx. 5,5 GB');
+    expect(card(_pt.ramLabel).tone, AppTone.success);
+    expect(card(_pt.battery).caption, 'mín. 82 % · máx. 83 %');
+    expect(card(_pt.battery).tone, AppTone.success);
+    final temp = card(_pt.temperature);
+    expect(temp.value, '41');
+    expect(temp.unit, '°C');
+    expect(temp.caption, 'mín. 34 °C · máx. 45 °C');
+    expect(temp.tone, AppTone.alert);
+    expect(temp.series.map((s) => (s.legend, s.tone)), [
+      ('CPU', AppTone.alert),
+      ('Bateria', AppTone.success),
+    ]);
+    expect(card(_pt.cpu).semanticLabel, 'CPU, 37 %, últimos 5 min');
+    for (final t in [_pt.cpu, _pt.ramLabel, _pt.temperature]) {
+      expect(card(t).collectingLabel, isNull);
+    }
+    final storage = tester.widget<AppMetricCard>(_storage);
+    expect(storage.value, '142');
+    expect(storage.unit, 'GB');
+    expect(storage.caption, 'de 256 GB · 114 GB livres');
+    expect(storage.progress, closeTo(142 / 256, .001));
+  });
+
+  testBothThemes('tapping 1 h asks the dashboard for the hour', (
+    tester,
+    dark,
+  ) async {
+    final bloc = await _pump(tester, dark: dark);
+    await tester.tap(find.text('1 h'));
+    verify(
+      () => bloc.add(const DashboardPeriodChanged(DashboardPeriod.oneHour)),
+    ).called(1);
+  });
+
+  testBothThemes('the axis follows the chosen period (frame 31)', (
+    tester,
+    dark,
+  ) async {
+    await _pump(
+      tester,
+      dark: dark,
+      state: DashboardState(
+        period: DashboardPeriod.oneHour,
+        series: _frame30.series,
+      ),
+    );
+    expect(tester.widget<AppChartCard>(_chart(_pt.cpu)).startLabel, '−1 h');
+    expect(
+      tester.widget<AppChartCard>(_chart(_pt.cpu)).semanticLabel,
+      'CPU, 37 %, últimos 1 h',
+    );
+  });
+
+  testBothThemes('collecting shows "Coletando dados…" on each chart '
+      '(frame 32)', (tester, dark) async {
+    await _pump(
+      tester,
+      dark: dark,
+      state: _collecting,
+      size: const Size(390, 1100),
+    );
+    expect(find.text(_dpt.collecting), findsNWidgets(5));
+    final temp = tester.widget<AppChartCard>(_chart(_pt.temperature));
+    expect(temp.series.every((s) => s.legend == null), isTrue);
+    expect(temp.caption, 'mín. — · máx. —');
+    expect(tester.widget<AppChartCard>(_chart(_pt.cpu)).value, '37');
+  });
+
+  testBothThemes('a reading the phone never gives is a dash and an empty '
+      'plot', (tester, dark) async {
+    await _pump(
+      tester,
+      dark: dark,
+      state: DashboardState(
+        series: {
+          ..._frame30.series,
+          Reading.gpu: ReadingSeries(points: List.filled(150, null)),
+        },
+      ),
+    );
+    final gpu = tester.widget<AppChartCard>(_chart(_pt.gpu));
+    expect(gpu.value, DeviceStrings.unavailable);
+    expect(gpu.unit, isNull);
+    expect(gpu.caption, 'mín. — · máx. —');
+    expect(gpu.collectingLabel, isNull);
+    expect(gpu.series.single.points.every((p) => p == null), isTrue);
+    expect(gpu.semanticLabel, 'GPU, ${_pt.noReading}, últimos 5 min');
+  });
+
+  testBothThemes('an empty dashboard and phone show dashes', (
+    tester,
+    dark,
+  ) async {
+    await _pump(
+      tester,
+      dark: dark,
+      state: const DashboardState(),
+      overview: const DeviceOverview(device: DeviceInfo(model: 'X')),
+    );
+    expect(tester.takeException(), isNull);
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
+  });
+
+  testWidgets('each card opens its part', (tester) async {
+    final opened = <HardwarePart>[];
+    await _pump(tester, onOpen: opened.add, size: const Size(390, 1100));
+    for (final f in [
+      _chart(_pt.cpu),
+      _chart(_pt.gpu),
+      _chart(_pt.ramLabel),
+      _chart(_pt.battery),
+      _chart(_pt.temperature),
+      _storage,
+    ]) {
+      await tester.tap(f);
+    }
+    expect(opened, [
+      HardwarePart.cpu,
+      HardwarePart.gpu,
+      HardwarePart.memory,
+      HardwarePart.battery,
+      HardwarePart.thermal,
+      HardwarePart.storage,
+    ]);
+  });
+
+  testWidgets('each card shows the icon of its part', (tester) async {
+    await _pump(tester, size: const Size(390, 1100));
+    for (final (f, part) in [
+      (_chart(_pt.cpu), HardwarePart.cpu),
+      (_chart(_pt.gpu), HardwarePart.gpu),
+      (_chart(_pt.ramLabel), HardwarePart.memory),
+      (_chart(_pt.battery), HardwarePart.battery),
+      (_chart(_pt.temperature), HardwarePart.thermal),
+      (_storage, HardwarePart.storage),
+    ]) {
+      expect(
+        find.descendant(of: f, matching: find.byIcon(part.icon)),
+        findsOneWidget,
+        reason: part.name,
+      );
+    }
   });
 
   testWidgets('the gear opens the settings', (tester) async {
     var opened = 0;
-    await pumpSection<DeviceOverview>(
-      tester,
-      _overview,
-      OverviewPage(onOpenSettings: () => opened++),
-    );
-    await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
+    await _pump(tester, onOpenSettings: () => opened++);
+    await tester.tap(find.byTooltip(_pt.settings));
     expect(opened, 1);
+  });
+
+  testBothThemes('text scale 2.0 on a 360 × 640 phone: no overflow, equal '
+      'heights per row', (tester, dark) async {
+    await _pump(tester, dark: dark, size: const Size(360, 640), textScale: 2);
+    expect(tester.takeException(), isNull);
+    final rows = [
+      (_chart(_pt.cpu), _chart(_pt.gpu)),
+      (_chart(_pt.ramLabel), _chart(_pt.battery)),
+      (_chart(_pt.temperature), _storage),
+    ];
+    for (final (a, b) in rows) {
+      await tester.scrollUntilVisible(b, 200);
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(a).height, tester.getSize(b).height);
+    }
+  });
+
+  testWidgets('speaks spanish', (tester) async {
+    await _pump(tester, locale: const Locale('es'));
+    expect(find.text('BATERÍA'), findsWidgets);
+    expect(find.text('ALMACENAMIENTO'), findsOneWidget);
+    expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5,2');
+    expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'ahora');
+  });
+
+  testWidgets('speaks english', (tester) async {
+    await _pump(tester, locale: const Locale('en', 'US'));
+    expect(find.text('BATTERY'), findsWidgets);
+    expect(find.text('STORAGE'), findsOneWidget);
+    expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5.2');
+    expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'now');
   });
 }

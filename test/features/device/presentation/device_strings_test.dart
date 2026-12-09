@@ -7,17 +7,10 @@ import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
-import 'package:spectra/features/device/domain/entities/device_overview.dart';
-import 'package:spectra/features/device/domain/entities/device_info.dart';
-import 'package:spectra/features/device/domain/entities/memory_info.dart';
-import 'package:spectra/features/device/domain/entities/storage_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_en.dart';
 import 'package:spectra/features/device/presentation/device_strings_es.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
-import 'package:spectra/features/device/presentation/pages/overview_page.dart';
-
-import '../../../helpers/pump_section.dart';
 
 /// Every member of [s], called with sample arguments.
 List<String> _everyMember(DeviceStrings s) => [
@@ -249,12 +242,6 @@ class _FixedCpu implements UseCase<CpuInfo, NoParams> {
   );
 }
 
-const _overview = DeviceOverview(
-  device: DeviceInfo(model: 'Pixel 8 Pro'),
-  memory: MemoryInfo(totalBytes: 11200000000, availableBytes: 6000000000),
-  storage: StorageInfo(totalBytes: 240000000000, freeBytes: 98000000000),
-);
-
 void main() {
   group('every member has text', () {
     test('spanish', () {
@@ -271,8 +258,6 @@ void main() {
   });
 
   group('spanish', () {
-    const es = Locale('es');
-
     test('has the phone-spec wording', () {
       expect(const DeviceStringsEs().notSupported, 'No compatible');
       expect(const DeviceStringsEs().health, 'Salud de la batería');
@@ -286,25 +271,9 @@ void main() {
       expect(const DeviceStringsEs().points(1), '1 punto');
       expect(const DeviceStringsEs().points(3), '3 puntos');
     });
-
-    testWidgets('the overview speaks spanish and formats numbers in it', (
-      tester,
-    ) async {
-      await pumpSection<DeviceOverview>(
-        tester,
-        _overview,
-        OverviewPage(onOpenSettings: () {}),
-        locale: es,
-      );
-      expect(find.text('BATERÍA'), findsWidgets);
-      expect(find.text('ALMACENAMIENTO'), findsWidgets);
-      expect(find.text('5,2 GB', findRichText: true), findsOneWidget);
-    });
   });
 
   group('english', () {
-    const en = Locale('en', 'US');
-
     test('picks the english strings for an en-US context', () {
       expect(const DeviceStringsEn().notSupported, 'Not supported');
       expect(const DeviceStringsEn().health, 'Battery health');
@@ -317,20 +286,6 @@ void main() {
       expect(const DeviceStringsEn().simSlots(2, false), '2 SIMs');
       expect(const DeviceStringsEn().points(1), '1 point');
       expect(const DeviceStringsEn().points(3), '3 points');
-    });
-
-    testWidgets('the overview speaks english and formats numbers in it', (
-      tester,
-    ) async {
-      await pumpSection<DeviceOverview>(
-        tester,
-        _overview,
-        OverviewPage(onOpenSettings: () {}),
-        locale: en,
-      );
-      expect(find.text('BATTERY'), findsWidgets);
-      expect(find.text('STORAGE'), findsWidgets);
-      expect(find.text('5.2 GB', findRichText: true), findsOneWidget);
     });
   });
 

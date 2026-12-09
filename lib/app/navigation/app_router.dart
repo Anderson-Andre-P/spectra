@@ -133,6 +133,7 @@ abstract final class AppRouter {
                 path: AppRoutes.home,
                 builder: (context, state) => OverviewPage(
                   onOpenSettings: () => context.push(AppRoutes.settings),
+                  onOpen: (part) => context.push(_hardwareRoute(part)),
                 ),
               ),
             ],

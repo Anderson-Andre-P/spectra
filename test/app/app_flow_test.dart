@@ -10,12 +10,16 @@ import 'package:spectra/app/navigation/app_routes.dart';
 import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
+import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:spectra/core/platform/device_channel.dart';
 import 'package:spectra/features/device/application/dashboard_bloc.dart';
 import 'package:spectra/features/device/domain/entities/reading_sample.dart';
 import 'package:spectra/features/home/presentation/pages/home_shell.dart';
 import 'package:spectra/features/device/domain/entities/app_permission.dart';
+import 'package:spectra/features/device/domain/entities/dashboard_period.dart';
 import 'package:spectra/features/device/domain/repositories/permission_repository.dart';
+import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/home/presentation/home_strings_en.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
@@ -146,7 +150,40 @@ void main() {
     await _leaveSplash(tester);
     expect(find.byType(OverviewPage), findsOneWidget);
     expect(find.text('Pixel 8 Pro'), findsWidgets);
-    expect(find.text('82 %', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('the home shows the dashboard fed by the overview', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    expect(find.byType(AppSegmentedControl<DashboardPeriod>), findsOneWidget);
+    // The battery reading reached the dashboard and its chart.
+    final battery = tester.widget<AppChartCard>(
+      find.byWidgetPredicate(
+        (w) => w is AppChartCard && w.title == const DeviceStringsPt().battery,
+      ),
+    );
+    expect(battery.value, '82');
+    expect(battery.unit, '%');
+    expect(battery.collectingLabel, const DashboardStringsPt().collecting);
+  });
+
+  testWidgets('a home card opens its detail', (tester) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is AppChartCard && w.title == const DeviceStringsPt().cpu,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CpuPage), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CpuPage), findsNothing);
   });
 
   testWidgets('every overview reading feeds the dashboard', (tester) async {
