@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'app/navigation/app_router.dart';
 import 'core/di/injection_container.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  setupDependencies();
+  setupDependencies(await SharedPreferences.getInstance());
 
   runApp(App(router: AppRouter.create()));
 }

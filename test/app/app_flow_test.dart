@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +47,8 @@ class _FakeChannel implements DeviceChannel {
 
 Future<GoRouter> _start(WidgetTester tester) async {
   await sl.reset();
-  setupDependencies();
+  SharedPreferences.setMockInitialValues({});
+  setupDependencies(await SharedPreferences.getInstance());
   await sl.unregister<DeviceChannel>();
   sl.registerSingleton<DeviceChannel>(_FakeChannel());
   usePhoneScreen(tester);
