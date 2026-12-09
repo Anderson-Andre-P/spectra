@@ -49,6 +49,23 @@ void main() {
     );
   });
 
+  test('call speaker name, headphones notice and volume mark', () {
+    expect(pt.name(DeviceTest.earpiece), 'Alto-falante de ligação');
+    expect(en.name(DeviceTest.earpiece), 'Call speaker');
+    expect(
+      const DeviceTestsStringsEs().name(DeviceTest.earpiece),
+      'Altavoz de llamada',
+    );
+    for (final s in all) {
+      expect(s.headphonesNotice, isNotEmpty);
+      expect(s.volumeDetected, endsWith('✓'));
+    }
+    expect(
+      pt.headphonesNotice,
+      'Remova o fone de ouvido para fazer este teste',
+    );
+  });
+
   test('toques is singular for one and plural for two', () {
     expect(pt.touches(1), '1 toque');
     expect(pt.touches(2), '2 toques');

@@ -67,7 +67,7 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
     DeviceTest.touchscreen => 'Touchscreen',
     DeviceTest.multitouch => 'Multitouch',
     DeviceTest.loudspeaker => 'Loudspeaker',
-    DeviceTest.earpiece => 'Earpiece speaker',
+    DeviceTest.earpiece => 'Call speaker',
     DeviceTest.microphone => 'Microphone',
     DeviceTest.vibration => 'Vibration',
     DeviceTest.lightSensor => 'Light sensor',
@@ -211,7 +211,9 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   @override
   String mediaVolume(int percent) => 'Media volume at $percent %';
   @override
-  String get earpiecePlaying => 'Playing on the earpiece speaker';
+  String get earpiecePlaying => 'Playing on the call speaker';
+  @override
+  String get headphonesNotice => 'Unplug your headphones to run this test';
   @override
   String get earpieceNote => 'The sound is quiet, like in a call';
 
@@ -339,7 +341,7 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   @override
   String get volumeDownLabel => 'Volume −';
   @override
-  String get volumeDetected => 'Detected';
+  String get volumeDetected => 'Detected ✓';
   @override
   String get volumePressNow => 'Press now';
   @override

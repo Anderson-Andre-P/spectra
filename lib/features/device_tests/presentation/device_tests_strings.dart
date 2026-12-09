@@ -135,6 +135,9 @@ abstract class DeviceTestsStrings {
   String get earpiecePlaying;
   String get earpieceNote;
 
+  /// Shown when headphones are plugged in and would take the sound.
+  String get headphonesNotice;
+
   // ---- Microphone -----------------------------------------------------
 
   /// "Gravando… 0:02 de 0:03".
