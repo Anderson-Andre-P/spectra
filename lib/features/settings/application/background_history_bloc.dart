@@ -38,23 +38,35 @@ final class BackgroundHistoryState extends Equatable {
   List<Object?> get props => [enabled];
 }
 
+/// Runs events one at a time, in order, so a quick second flip or a refresh
+/// never overlaps the write before it.
+Stream<R> _sequential<E, R>(
+  Stream<E> events,
+  Stream<R> Function(E event) mapper,
+) => events.asyncExpand(mapper);
+
 /// The background-history switch. A flip shows at once and is then applied;
-/// if the platform refuses, the switch goes back. A failed read shows off.
+/// if the platform fails, the switch shows what the platform holds (a write
+/// can half-succeed). A failed read shows off. Events run one at a time.
 class BackgroundHistoryBloc
     extends Bloc<BackgroundHistoryEvent, BackgroundHistoryState> {
   BackgroundHistoryBloc({required this.read, required this.set})
     : super(const BackgroundHistoryState()) {
-    on<BackgroundHistoryRefreshed>(_onRefreshed);
-    on<BackgroundHistoryToggled>(_onToggled);
+    // One handler for every event, so the transformer orders flips and
+    // refreshes against each other, not only among themselves.
+    on<BackgroundHistoryEvent>(
+      (event, emit) => switch (event) {
+        BackgroundHistoryRefreshed() => _onRefreshed(emit),
+        BackgroundHistoryToggled() => _onToggled(event, emit),
+      },
+      transformer: _sequential,
+    );
   }
 
   final ReadBackgroundHistory read;
   final SetBackgroundHistory set;
 
-  Future<void> _onRefreshed(
-    BackgroundHistoryRefreshed event,
-    Emitter<BackgroundHistoryState> emit,
-  ) async {
+  Future<void> _onRefreshed(Emitter<BackgroundHistoryState> emit) async {
     final result = await read(const NoParams());
     emit(
       BackgroundHistoryState(
@@ -70,9 +82,10 @@ class BackgroundHistoryBloc
     BackgroundHistoryToggled event,
     Emitter<BackgroundHistoryState> emit,
   ) async {
-    final before = state;
     emit(BackgroundHistoryState(enabled: event.enabled));
     final result = await set(event.enabled);
-    if (result is ResultFailure<bool>) emit(before);
+    // The preference may be saved even when starting the service failed:
+    // show the truth.
+    if (result is ResultFailure<bool>) await _onRefreshed(emit);
   }
 }

@@ -10,6 +10,10 @@ class _Repo implements BackgroundHistoryRepository {
   bool enabled = false;
   Object? readError;
   Object? setError;
+
+  /// When set, `setEnabled` saves the flag and then fails (the service did
+  /// not start).
+  bool saveThenFail = false;
   final saved = <bool>[];
 
   @override
@@ -25,6 +29,7 @@ class _Repo implements BackgroundHistoryRepository {
     if (e != null) throw e;
     saved.add(value);
     enabled = value;
+    if (saveThenFail) throw const UnavailableException('start failed');
   }
 }
 
@@ -80,7 +85,7 @@ void main() {
   );
 
   blocTest<BackgroundHistoryBloc, BackgroundHistoryState>(
-    'a refused change puts the switch back',
+    'a refused change shows what the platform holds',
     build: build,
     setUp: () => repo.setError = const UnavailableException('x'),
     act: (b) => b.add(const BackgroundHistoryToggled(true)),
@@ -88,5 +93,36 @@ void main() {
       const BackgroundHistoryState(enabled: true),
       const BackgroundHistoryState(),
     ],
+  );
+
+  blocTest<BackgroundHistoryBloc, BackgroundHistoryState>(
+    'a half-done change (saved, service failed) keeps the switch on',
+    build: build,
+    setUp: () => repo.saveThenFail = true,
+    act: (b) => b.add(const BackgroundHistoryToggled(true)),
+    expect: () => [const BackgroundHistoryState(enabled: true)],
+    verify: (b) => expect(b.state.enabled, repo.enabled),
+  );
+
+  blocTest<BackgroundHistoryBloc, BackgroundHistoryState>(
+    'quick double flips run in order and end on the last one',
+    build: build,
+    act: (b) => b
+      ..add(const BackgroundHistoryToggled(true))
+      ..add(const BackgroundHistoryToggled(false)),
+    expect: () => [
+      const BackgroundHistoryState(enabled: true),
+      const BackgroundHistoryState(),
+    ],
+    verify: (_) => expect(repo.saved, [true, false]),
+  );
+
+  blocTest<BackgroundHistoryBloc, BackgroundHistoryState>(
+    'a refresh queued behind a flip waits for it',
+    build: build,
+    act: (b) => b
+      ..add(const BackgroundHistoryToggled(true))
+      ..add(const BackgroundHistoryRefreshed()),
+    expect: () => [const BackgroundHistoryState(enabled: true)],
   );
 }
