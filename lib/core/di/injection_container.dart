@@ -5,7 +5,6 @@ import '../../features/device/device_feature.dart';
 import '../logging/app_logger.dart';
 import '../logging/debug_app_logger.dart';
 import '../storage/prefs/preferences_storage.dart';
-import '../theme/mode/theme_mode_bloc.dart';
 
 /// The service locator. Only the composition root (this file, `lib/app` and
 /// `main.dart`) reads it; widgets get blocs through `BlocProvider`.
@@ -18,8 +17,7 @@ Future<void> setupDependencies() async {
 
   sl
     ..registerSingleton<AppLogger>(const DebugAppLogger())
-    ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs))
-    ..registerLazySingleton(() => ThemeModeBloc(sl()));
+    ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs));
 
   registerDeviceFeature(sl);
 }
