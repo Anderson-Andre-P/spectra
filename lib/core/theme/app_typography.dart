@@ -74,6 +74,10 @@ abstract final class AppTypography {
   static TextStyle get labelMedium =>
       _base.copyWith(fontSize: 12.sp, fontWeight: FontWeight.w500);
 
+  /// Title of a settings row.
+  static TextStyle get rowTitle =>
+      _base.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w700);
+
   /// Metadata, timestamp.
   static TextStyle get caption =>
       _base.copyWith(fontSize: 11.5.sp, fontWeight: FontWeight.w400);

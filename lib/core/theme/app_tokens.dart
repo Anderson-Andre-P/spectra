@@ -32,6 +32,10 @@ abstract final class AppSpacing {
   /// 10, between [sm] and [md]: the entries of a chart legend.
   static double get smPlus => 10.r;
   static double get md => 12.r;
+
+  /// 14, between [md] and [lg]: above and below a settings row that carries
+  /// a subtitle.
+  static double get mdPlus => 14.r;
   static double get lg => 16.r;
   static double get xl => 20.r;
   static double get x2l => 24.r;
