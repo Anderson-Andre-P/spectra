@@ -1,7 +1,9 @@
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
+import 'package:spectra/core/theme/app_typography.dart';
 
 /// The tokens as the app resolves them on a [size] screen: sized by
 /// `ScreenUtilPlusInit`, as `App` does.
@@ -67,5 +69,49 @@ void main() {
     final t = await _tokensOn(tester, const Size(360, 800));
     expect(t.segmentTrack, closeTo(46 * 360 / 390, 1e-9));
     expect(t.navPill, closeTo(44 * 360 / 390, 1e-9));
+  });
+
+  testWidgets('the device test sizes are the frame numbers', (tester) async {
+    late List<double> sizes;
+    tester.view.physicalSize = AppScreen.designSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: AppScreen.designSize,
+        minTextAdapt: true,
+        builder: (_, _) {
+          sizes = [
+            AppSizes.testHeader,
+            AppSizes.testHeaderButton,
+            AppSizes.testActions,
+            AppSizes.testActionIcon,
+            AppSizes.testRow,
+            AppSizes.testRowChevron,
+            AppSizes.testHero,
+            AppSizes.testResult,
+            AppSizes.testHeroIcon,
+            AppSizes.testStepIcon,
+            AppSizes.testStepCheck,
+            AppTypography.testAction.fontSize!,
+          ];
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    expect(sizes, [60, 40, 76, 24, 60, 18, 140, 120, 56, 24, 16, 15]);
+    expect(AppSizes.testActionBorder, 1.5);
+    expect(AppSizes.testStepRing, 2);
+    expect(AppSizes.testDisabledOpacity, .5);
+  });
+
+  test('the display test pattern is pure red, green, blue, white, black', () {
+    expect(AppColors.testPattern, const [
+      Color(0xFFFF0000),
+      Color(0xFF00FF00),
+      Color(0xFF0000FF),
+      Color(0xFFFFFFFF),
+      Color(0xFF000000),
+    ]);
   });
 }

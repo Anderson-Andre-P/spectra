@@ -168,6 +168,17 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Text action on [inverse] ("Tentar").
   final Color inverseLink;
 
+  /// The colours the display test shows, in order: red, green, blue,
+  /// white, black. Pure colours, the same in both themes, so a dead or
+  /// stuck pixel shows.
+  static const List<Color> testPattern = [
+    Color(0xFFFF0000),
+    Color(0xFF00FF00),
+    Color(0xFF0000FF),
+    Color(0xFFFFFFFF),
+    Color(0xFF000000),
+  ];
+
   static const light = AppColors(
     primary: Color(0xFF004AC6),
     primaryHover: Color(0xFF00379A),

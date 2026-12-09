@@ -313,6 +313,37 @@ abstract final class AppSizes {
   static double get avatarLg => 40.r;
   static double get avatarXl => 56.r;
 
+  // Device test screens (frames 36–54).
+
+  /// Header of a test screen (close, title, "Pular") and its round
+  /// buttons.
+  static double get testHeader => 60.r;
+  static double get testHeaderButton => 40.r;
+
+  /// Bottom bar of a test screen (Falhou / Passou / Repetir) and the glyph
+  /// of its buttons; the outlined buttons draw a [testActionBorder] line.
+  static double get testActions => 76.r;
+  static double get testActionIcon => 24.r;
+  static const double testActionBorder = 1.5;
+
+  /// A row of the tests list, its chevron, and how much an unavailable
+  /// row fades.
+  static double get testRow => 60.r;
+  static double get testRowChevron => 18.r;
+  static const double testDisabledOpacity = .5;
+
+  /// Round icon of a running test, the round icon of a result, and the
+  /// glyph inside either.
+  static double get testHero => 140.r;
+  static double get testResult => 120.r;
+  static double get testHeroIcon => 56.r;
+
+  /// Mark of a checklist step, its check glyph and the ring of a step
+  /// not done yet.
+  static double get testStepIcon => 24.r;
+  static double get testStepCheck => 16.r;
+  static const double testStepRing = 2;
+
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;
   static double get iconField => 17.r;

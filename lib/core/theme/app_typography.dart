@@ -110,6 +110,10 @@ abstract final class AppTypography {
   static TextStyle get microBold =>
       _base.copyWith(fontSize: 10.5.sp, fontWeight: FontWeight.w700);
 
+  /// Label of the buttons at the bottom of a device test screen.
+  static TextStyle get testAction =>
+      _base.copyWith(fontSize: 15.sp, fontWeight: FontWeight.w700);
+
   // Chart card ("Cartão de gráfico"). Each line is as tall as the frame's
   // text box (Inter's auto line height, rounded), so the card measures the
   // same 196 on every font.
