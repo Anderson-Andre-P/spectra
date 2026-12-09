@@ -1,26 +1,122 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spectra/app/app.dart';
 import 'package:spectra/app/navigation/app_router.dart';
+import 'package:spectra/app/navigation/app_routes.dart';
 import 'package:spectra/core/di/injection_container.dart';
-import 'package:spectra/features/home/presentation/pages/home_page.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/platform/device_channel.dart';
+import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
+import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
+import 'package:spectra/features/device/presentation/pages/overview_page.dart';
+import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
+import 'package:spectra/features/device/presentation/pages/system_page.dart';
 import 'package:spectra/features/splash/presentation/pages/splash_page.dart';
 
 import '../helpers/phone_screen.dart';
 
+/// A phone with a Tensor G3 and a 82% battery; every other section is
+/// unavailable, as on a device that restricts it.
+class _FakeChannel implements DeviceChannel {
+  @override
+  Future<Map<String, Object?>> read(String section) async => switch (section) {
+    'device' => {'model': 'Pixel 8 Pro', 'manufacturer': 'google'},
+    'cpu' => {
+      'chipset': 'Tensor G3',
+      'coreCount': 1,
+      'cores': [
+        {'index': 0, 'maxKhz': 2910000, 'curKhz': 2910000},
+      ],
+    },
+    'battery' => {'levelPercent': 82, 'status': 'discharging'},
+    'sensors' => {
+      'total': 3,
+      'available': ['light'],
+    },
+    'system' => {'androidVersion': '15', 'apiLevel': 35},
+    _ => throw const UnavailableException('not faked'),
+  };
+
+  @override
+  Stream<Map<String, Object?>> sensors() => const Stream.empty();
+}
+
+Future<GoRouter> _start(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({});
+  await sl.reset();
+  await setupDependencies();
+  sl
+    ..unregister<DeviceChannel>()
+    ..registerSingleton<DeviceChannel>(_FakeChannel());
+  usePhoneScreen(tester);
+  final router = AppRouter.create();
+  await tester.pumpWidget(App(router: router));
+  return router;
+}
+
+Future<void> _leaveSplash(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   tearDown(() => sl.reset());
 
-  testWidgets('opens on the splash, then lands on home', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await sl.reset();
-    await setupDependencies();
-    usePhoneScreen(tester);
-    await tester.pumpWidget(App(router: AppRouter.create()));
+  testWidgets('opens on the splash, then lands on the home tab', (
+    tester,
+  ) async {
+    await _start(tester);
     expect(find.byType(SplashPage), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 2));
+    await _leaveSplash(tester);
+    expect(find.byType(OverviewPage), findsOneWidget);
+    expect(find.text('Pixel 8 Pro'), findsWidgets);
+    expect(find.text('82 %', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('the bottom bar moves between the four tabs', (tester) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+
+    await tester.tap(find.text(DeviceStrings.tabHardware));
     await tester.pumpAndSettle();
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(HardwarePage), findsOneWidget);
+
+    await tester.tap(find.text(DeviceStrings.tabSensors));
+    await tester.pumpAndSettle();
+    expect(find.byType(SensorsPage), findsOneWidget);
+
+    await tester.tap(find.text(DeviceStrings.tabSystem));
+    await tester.pumpAndSettle();
+    expect(find.byType(SystemPage), findsOneWidget);
+  });
+
+  testWidgets('a hardware part opens its detail and back returns', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    await tester.tap(find.text(DeviceStrings.tabHardware));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(DeviceStrings.cpu));
+    await tester.pumpAndSettle();
+    expect(find.byType(CpuPage), findsOneWidget);
+    expect(find.text('Tensor G3'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HardwarePage), findsOneWidget);
+  });
+
+  testWidgets('back from the splash target never returns to the splash', (
+    tester,
+  ) async {
+    final router = await _start(tester);
+    await _leaveSplash(tester);
+    expect(router.routerDelegate.currentConfiguration.uri.path, AppRoutes.home);
+    expect(find.byType(SplashPage), findsNothing);
   });
 }

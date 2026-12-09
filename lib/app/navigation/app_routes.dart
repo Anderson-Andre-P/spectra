@@ -2,4 +2,18 @@
 abstract final class AppRoutes {
   static const splash = '/';
   static const home = '/inicio';
+  static const hardware = '/hardware';
+  static const sensors = '/sensores';
+  static const system = '/sistema';
+
+  // Hardware details, nested under the hardware tab so the bar stays.
+  static const cpu = '$hardware/cpu';
+  static const cpuCores = '$cpu/nucleos';
+  static const gpu = '$hardware/gpu';
+  static const memory = '$hardware/memoria';
+  static const storage = '$hardware/armazenamento';
+  static const battery = '$hardware/bateria';
+  static const display = '$hardware/tela';
+  static const camera = '$hardware/camera';
+  static const thermal = '$hardware/termico';
 }

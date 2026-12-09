@@ -1,13 +1,47 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/home/presentation/pages/home_page.dart';
+import '../../core/di/injection_container.dart';
+import '../../core/widgets/app_visibility_listener.dart';
+import '../../features/device/application/section_bloc.dart';
+import '../../features/device/application/sensors_bloc.dart';
+import '../../features/device/application/tab_bloc.dart';
+import '../../features/device/domain/entities/battery_info.dart';
+import '../../features/device/domain/entities/camera_info.dart';
+import '../../features/device/domain/entities/capability_tests.dart';
+import '../../features/device/domain/entities/cpu_info.dart';
+import '../../features/device/domain/entities/device_info.dart';
+import '../../features/device/domain/entities/device_overview.dart';
+import '../../features/device/domain/entities/display_info.dart';
+import '../../features/device/domain/entities/gpu_info.dart';
+import '../../features/device/domain/entities/installed_app.dart';
+import '../../features/device/domain/entities/memory_info.dart';
+import '../../features/device/domain/entities/network_info.dart';
+import '../../features/device/domain/entities/storage_info.dart';
+import '../../features/device/domain/entities/system_info.dart';
+import '../../features/device/domain/entities/thermal_info.dart';
+import '../../features/device/domain/entities/wireless_info.dart';
+import '../../features/device/presentation/pages/battery_page.dart';
+import '../../features/device/presentation/pages/camera_page.dart';
+import '../../features/device/presentation/pages/cpu_cores_page.dart';
+import '../../features/device/presentation/pages/cpu_page.dart';
+import '../../features/device/presentation/pages/display_page.dart';
+import '../../features/device/presentation/pages/gpu_page.dart';
+import '../../features/device/presentation/pages/hardware_page.dart';
+import '../../features/device/presentation/pages/memory_page.dart';
+import '../../features/device/presentation/pages/overview_page.dart';
+import '../../features/device/presentation/pages/sensors_page.dart';
+import '../../features/device/presentation/pages/storage_page.dart';
+import '../../features/device/presentation/pages/system_page.dart';
+import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import 'app_routes.dart';
 
 abstract final class AppRouter {
-  /// Builds the app router: splash first, then the tabbed shell. The splash
-  /// is left with `go`, so "back" never returns to it.
+  /// Builds the app router: splash first, then the four tabs. The splash is
+  /// left with `go`, so "back" never returns to it.
   static GoRouter create() => GoRouter(
     initialLocation: AppRoutes.splash,
     routes: [
@@ -17,18 +51,65 @@ abstract final class AppRouter {
             SplashPage(onDone: () => context.go(AppRoutes.home)),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => HomeShell(
-          currentIndex: shell.currentIndex,
-          onTabSelected: (i) =>
-              shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          child: shell,
+        // One overview bloc feeds the home and the hardware list; the shell
+        // pauses it with the app, since the tabs share it.
+        builder: (context, state, shell) => BlocProvider(
+          create: (_) =>
+              sl<SectionBloc<DeviceOverview>>()..add(const SectionStarted()),
+          child: Builder(
+            builder: (context) => AppVisibilityListener(
+              onVisibilityChanged: (visible) =>
+                  context.read<SectionBloc<DeviceOverview>>().add(
+                    visible ? const SectionResumed() : const SectionPaused(),
+                  ),
+              child: HomeShell(
+                currentIndex: shell.currentIndex,
+                onTabSelected: (i) =>
+                    shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                child: shell,
+              ),
+            ),
+          ),
         ),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const HomePage(),
+                builder: (context, state) => const OverviewPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.hardware,
+                builder: (context, state) => HardwarePage(
+                  onOpen: (part) => context.push(_hardwareRoute(part)),
+                ),
+                routes: _hardwareRoutes,
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.sensors,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<SensorsBloc>()..add(const SensorsStarted()),
+                  child: const SensorsPage(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.system,
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<TabBloc>(),
+                  child: const SystemPage(provide: _provideSystemTab),
+                ),
               ),
             ],
           ),
@@ -37,3 +118,86 @@ abstract final class AppRouter {
     ],
   );
 }
+
+String _hardwareRoute(HardwarePart part) => switch (part) {
+  HardwarePart.cpu => AppRoutes.cpu,
+  HardwarePart.gpu => AppRoutes.gpu,
+  HardwarePart.memory => AppRoutes.memory,
+  HardwarePart.storage => AppRoutes.storage,
+  HardwarePart.battery => AppRoutes.battery,
+  HardwarePart.display => AppRoutes.display,
+  HardwarePart.camera => AppRoutes.camera,
+  HardwarePart.thermal => AppRoutes.thermal,
+};
+
+/// A page that reads one section: the bloc is created with the route and
+/// closed when it is popped.
+Widget _section<T>(Widget page) => BlocProvider(
+  create: (_) => sl<SectionBloc<T>>()..add(const SectionStarted()),
+  child: page,
+);
+
+/// Paths are relative to [AppRoutes.hardware].
+final _hardwareRoutes = <RouteBase>[
+  GoRoute(
+    path: 'cpu',
+    builder: (context, state) => _section<CpuInfo>(
+      CpuPage(
+        onBack: context.pop,
+        onOpenCores: () => context.push(AppRoutes.cpuCores),
+      ),
+    ),
+    routes: [
+      GoRoute(
+        path: 'nucleos',
+        builder: (context, state) =>
+            _section<CpuInfo>(CpuCoresPage(onBack: context.pop)),
+      ),
+    ],
+  ),
+  GoRoute(
+    path: 'gpu',
+    builder: (context, state) =>
+        _section<GpuInfo>(GpuPage(onBack: context.pop)),
+  ),
+  GoRoute(
+    path: 'memoria',
+    builder: (context, state) =>
+        _section<MemoryInfo>(MemoryPage(onBack: context.pop)),
+  ),
+  GoRoute(
+    path: 'armazenamento',
+    builder: (context, state) =>
+        _section<StorageInfo>(StoragePage(onBack: context.pop)),
+  ),
+  GoRoute(
+    path: 'bateria',
+    builder: (context, state) =>
+        _section<BatteryInfo>(BatteryPage(onBack: context.pop)),
+  ),
+  GoRoute(
+    path: 'tela',
+    builder: (context, state) =>
+        _section<DisplayInfo>(DisplayPage(onBack: context.pop)),
+  ),
+  GoRoute(
+    path: 'camera',
+    builder: (context, state) =>
+        _section<CameraInfo>(CameraPage(onBack: context.pop)),
+  ),
+  GoRoute(
+    path: 'termico',
+    builder: (context, state) =>
+        _section<ThermalInfo>(ThermalPage(onBack: context.pop)),
+  ),
+];
+
+/// The bloc each system tab reads, created when the tab is shown.
+Widget _provideSystemTab(SystemTab tab, Widget child) => switch (tab) {
+  SystemTab.system => _section<SystemInfo>(child),
+  SystemTab.device => _section<DeviceInfo>(child),
+  SystemTab.network => _section<NetworkInfo>(child),
+  SystemTab.wireless => _section<WirelessInfo>(child),
+  SystemTab.apps => _section<List<InstalledApp>>(child),
+  SystemTab.tests => _section<CapabilityTests>(child),
+};
