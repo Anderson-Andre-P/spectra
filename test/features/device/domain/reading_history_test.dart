@@ -47,9 +47,9 @@ void main() {
       }
       final s = h.series(Reading.cpu, DashboardPeriod.oneHour, _now);
       expect(s.points.length, 120);
-      expect(s.points.sublist(0, 114).every((p) => p == null), isTrue);
-      expect(s.points.sublist(114).every((p) => p != null), isTrue);
-      expect([s.min, s.max], [10.5, 16]); // ago 0 and 30 s share a bucket
+      expect(s.points.sublist(0, 113).every((p) => p == null), isTrue);
+      expect(s.points.sublist(113).every((p) => p != null), isTrue);
+      expect([s.min, s.max, s.current], [10, 16, 10]);
     });
 
     test('30 min buckets are means per 15 s', () {
@@ -58,7 +58,7 @@ void main() {
         ..add(_s(const Duration(seconds: 5), 20));
       final s = h.series(Reading.cpu, DashboardPeriod.thirtyMinutes, _now);
       expect(s.points.length, 120);
-      expect(s.points.last, 15);
+      expect(s.points[s.points.length - 2], 15);
     });
 
     test('1 min and 5 min are raw, at most 150 points', () {
@@ -81,6 +81,37 @@ void main() {
       expect(s.points.whereType<double>().toList(), [1]);
       h.add(_s(const Duration(minutes: 80), 98));
       expect(h.series(Reading.cpu, DashboardPeriod.oneHour, _now).max, 1);
+    });
+
+    test('a live null does not erase a stored value', () {
+      final h = ReadingHistory()
+        ..add(
+          ReadingSample(
+            at: _now.subtract(const Duration(seconds: 10)),
+            values: const {Reading.batteryTemp: 30},
+          ),
+        )
+        ..add(
+          ReadingSample(
+            at: _now.subtract(const Duration(milliseconds: 9500)),
+            values: const {Reading.batteryTemp: null},
+          ),
+        );
+      final s = h.series(Reading.batteryTemp, DashboardPeriod.oneMinute, _now);
+      expect(s.current, 30);
+    });
+
+    test('jittered 2 s samples leave no gaps in 1 min', () {
+      final h = ReadingHistory();
+      var ms = 0;
+      for (var i = 0; ms < 60000; i++) {
+        h.add(_s(Duration(milliseconds: 60000 - ms), 1.0 + i));
+        ms += i.isEven ? 1900 : 2100;
+      }
+      final pts = h.series(Reading.cpu, DashboardPeriod.oneMinute, _now).points;
+      final f = pts.indexWhere((p) => p != null);
+      final l = pts.lastIndexWhere((p) => p != null);
+      expect(pts.sublist(f, l + 1).every((p) => p != null), isTrue);
     });
 
     test('collecting is true with 0 or 1 point', () {

@@ -34,12 +34,16 @@ class ReadingHistory {
   void add(ReadingSample sample) => addAll([sample]);
 
   void addAll(Iterable<ReadingSample> samples) {
-    final all = [..._samples, ...samples]..sort((a, b) => a.at.compareTo(b.at));
+    final indexed = [..._samples, ...samples].indexed.toList()
+      ..sort((a, b) {
+        final byTime = a.$2.at.compareTo(b.$2.at);
+        return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
+      });
     final merged = <ReadingSample>[];
-    for (final s in all) {
+    for (final (_, s) in indexed) {
       if (merged.isNotEmpty &&
           s.at.difference(merged.last.at) <= _sameInstant) {
-        merged[merged.length - 1] = s; // the later one wins
+        merged[merged.length - 1] = _merge(merged.last, s);
       } else {
         merged.add(s);
       }
@@ -51,17 +55,33 @@ class ReadingHistory {
     _samples = merged;
   }
 
+  /// The later sample wins per reading, but a missing value never erases one
+  /// the other sample has.
+  ReadingSample _merge(ReadingSample earlier, ReadingSample later) {
+    final values = {...earlier.values};
+    later.values.forEach((k, v) {
+      if (v != null || values[k] == null) values[k] = v;
+    });
+    return ReadingSample(at: later.at, values: values);
+  }
+
   ReadingSeries series(Reading r, DashboardPeriod p, DateTime now) {
-    final slot = p.bucket ?? _rawSlot;
-    final count = p.span.inMicroseconds ~/ slot.inMicroseconds;
-    final start = now.subtract(p.span);
+    final slotUs = (p.bucket ?? _rawSlot).inMicroseconds;
+    final count = p.span.inMicroseconds ~/ slotUs;
+    // Slots sit on a fixed grid, so a sample's slot does not move with `now`.
+    final newest = now.microsecondsSinceEpoch ~/ slotUs;
+    final first = newest - count + 1;
     final sums = List<double>.filled(count, 0);
     final counts = List<int>.filled(count, 0);
+    double? current;
+    double? min;
+    double? max;
     for (final s in _samples) {
       final v = s.values[r];
-      if (v == null || s.at.isBefore(start) || s.at.isAfter(now)) continue;
-      final i = (s.at.difference(start).inMicroseconds ~/ slot.inMicroseconds)
-          .clamp(0, count - 1);
+      if (v == null || s.at.isAfter(now)) continue;
+      final slot = s.at.microsecondsSinceEpoch ~/ slotUs;
+      if (slot < first) continue;
+      final i = slot - first;
       if (p.bucket == null) {
         sums[i] = v; // raw: the latest sample fills the slot
         counts[i] = 1;
@@ -69,18 +89,24 @@ class ReadingHistory {
         sums[i] += v;
         counts[i]++;
       }
+      current = v;
+      min = min == null || v < min ? v : min;
+      max = max == null || v > max ? v : max;
     }
     final points = <double?>[
       for (var i = 0; i < count; i++)
         counts[i] == 0 ? null : sums[i] / counts[i],
     ];
-    final data = points.whereType<double>();
-    if (data.isEmpty) return ReadingSeries(points: points);
-    return ReadingSeries(
-      points: points,
-      current: data.last,
-      min: data.reduce((a, b) => a < b ? a : b),
-      max: data.reduce((a, b) => a > b ? a : b),
-    );
+    if (p.bucket == null) {
+      // Timing jitter can skip one slot; that is not a real gap.
+      for (var i = 1; i < count - 1; i++) {
+        final before = points[i - 1];
+        final after = points[i + 1];
+        if (points[i] == null && before != null && after != null) {
+          points[i] = (before + after) / 2;
+        }
+      }
+    }
+    return ReadingSeries(points: points, current: current, min: min, max: max);
   }
 }
