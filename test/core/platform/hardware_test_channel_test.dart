@@ -11,6 +11,7 @@ void main() {
   const method = MethodChannel('app.spectra/tests');
   const recording = EventChannel('app.spectra/recording');
   const keys = EventChannel('app.spectra/keys');
+  const headphones = EventChannel('app.spectra/headphones');
   const channel = PlatformHardwareTestChannel();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -19,6 +20,7 @@ void main() {
     messenger.setMockMethodCallHandler(method, null);
     messenger.setMockStreamHandler(recording, null);
     messenger.setMockStreamHandler(keys, null);
+    messenger.setMockStreamHandler(headphones, null);
   });
 
   Future<List<MethodCall>> record(Future<void> Function() run) async {
@@ -181,5 +183,54 @@ void main() {
     expect(seen, hasLength(1));
     await sub.cancel();
     expect(cancelled, isTrue);
+  });
+
+  group('headphones', () {
+    test('emits the values and cancelling reaches native', () async {
+      var cancelled = false;
+      messenger.setMockStreamHandler(
+        headphones,
+        MockStreamHandler.inline(
+          onListen: (_, sink) {
+            sink.success(false);
+            sink.success(true);
+          },
+          onCancel: (_) => cancelled = true,
+        ),
+      );
+      final seen = <bool>[];
+      final sub = channel.headphones().listen(seen.add);
+      await Future<void>.delayed(Duration.zero);
+      expect(seen, [false, true]);
+      await sub.cancel();
+      expect(cancelled, isTrue);
+    });
+
+    test('a stream error is unavailable', () {
+      messenger.setMockStreamHandler(
+        headphones,
+        MockStreamHandler.inline(
+          onListen: (_, sink) => sink.error(code: 'no_audio'),
+        ),
+      );
+      expect(channel.headphones(), emitsError(isA<UnavailableException>()));
+    });
+
+    test('ends when native ends the stream', () async {
+      messenger.setMockStreamHandler(
+        headphones,
+        MockStreamHandler.inline(
+          onListen: (_, sink) {
+            sink.success(true);
+            sink.endOfStream();
+          },
+        ),
+      );
+      expect(await channel.headphones().toList(), [true]);
+    });
+
+    test('without a native side emits false once and closes', () async {
+      expect(await channel.headphones().toList(), [false]);
+    });
   });
 }

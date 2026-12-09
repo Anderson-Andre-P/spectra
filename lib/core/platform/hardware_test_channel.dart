@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 
 import '../error/app_exception.dart';
@@ -36,6 +38,10 @@ abstract interface class HardwareTestChannel {
 
   /// `up` / `down`. While listened, the keys are consumed.
   Stream<String> volumeKeys();
+
+  /// Whether headphones are connected: the current value, then each change.
+  /// Without a native side it emits `false` once and closes.
+  Stream<bool> headphones();
 }
 
 /// [HardwareTestChannel] over the `app.spectra` test channels.
@@ -44,11 +50,13 @@ final class PlatformHardwareTestChannel implements HardwareTestChannel {
     this.method = const MethodChannel('app.spectra/tests'),
     this.recording = const EventChannel('app.spectra/recording'),
     this.keys = const EventChannel('app.spectra/keys'),
+    this.headphonesChannel = const EventChannel('app.spectra/headphones'),
   });
 
   final MethodChannel method;
   final EventChannel recording;
   final EventChannel keys;
+  final EventChannel headphonesChannel;
 
   Future<T?> _call<T>(String name, [Object? arguments]) async {
     try {
@@ -119,4 +127,60 @@ final class PlatformHardwareTestChannel implements HardwareTestChannel {
       .handleError((Object e) {
         throw UnavailableException('No volume key stream', cause: e);
       });
+
+  /// The event-channel protocol by hand: `receiveBroadcastStream` only
+  /// reports a missing native side, and here that must read as `false`.
+  @override
+  Stream<bool> headphones() {
+    final name = headphonesChannel.name;
+    final codec = headphonesChannel.codec;
+    final messenger = headphonesChannel.binaryMessenger;
+    final control = MethodChannel(name, codec, messenger);
+    late final StreamController<bool> controller;
+
+    UnavailableException unavailable(PlatformException e, StackTrace s) =>
+        UnavailableException(
+          e.message ?? 'No headphones stream',
+          cause: e,
+          stackTrace: s,
+        );
+
+    controller = StreamController<bool>(
+      onListen: () async {
+        messenger.setMessageHandler(name, (reply) async {
+          if (reply == null) {
+            await controller.close();
+            return null;
+          }
+          try {
+            final connected = codec.decodeEnvelope(reply);
+            if (connected is bool) controller.add(connected);
+          } on PlatformException catch (e, s) {
+            controller.addError(unavailable(e, s));
+          }
+          return null;
+        });
+        try {
+          await control.invokeMethod<void>('listen');
+        } on MissingPluginException {
+          messenger.setMessageHandler(name, null);
+          controller.add(false);
+          await controller.close();
+        } on PlatformException catch (e, s) {
+          controller.addError(unavailable(e, s));
+        }
+      },
+      onCancel: () async {
+        messenger.setMessageHandler(name, null);
+        try {
+          await control.invokeMethod<void>('cancel');
+        } on MissingPluginException {
+          // Nothing to cancel.
+        } on PlatformException {
+          // Native already stopped.
+        }
+      },
+    );
+    return controller.stream;
+  }
 }
