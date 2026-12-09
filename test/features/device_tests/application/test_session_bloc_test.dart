@@ -287,19 +287,39 @@ void main() {
     );
 
     blocTest<TestSessionBloc, TestSessionState>(
-      'starts a new attempt: Pular after it saves skipped again',
-      build: () => build([DeviceTest.volumeUp, DeviceTest.volumeDown]),
-      act: (b) async {
-        b
-          ..add(const TestPartPassed(DeviceTest.volumeUp))
-          ..add(const TestRepeated())
-          ..add(const TestSkipped());
+      'is ignored while the test runs',
+      build: () => build([DeviceTest.display]),
+      act: (b) => b.add(const TestRepeated()),
+      expect: () => const <TestSessionState>[],
+    );
+
+    blocTest<TestSessionBloc, TestSessionState>(
+      'Passou, Repetir, Pular keeps passed',
+      build: () => build([DeviceTest.display]),
+      act: (b) => b
+        ..add(const TestFinished(TestResult.passed))
+        ..add(const TestRepeated())
+        ..add(const TestSkipped()),
+      verify: (b) {
+        expect(results.saved.map((r) => (r.test, r.result)), [
+          (DeviceTest.display, TestResult.passed),
+        ]);
+        expect(results.runs[DeviceTest.display]?.result, TestResult.passed);
+        expect(b.state.phase, TestPhase.left);
       },
-      verify: (_) =>
-          expect(results.saved.skip(1).map((r) => (r.test, r.result)), [
-            (DeviceTest.volumeUp, TestResult.skipped),
-            (DeviceTest.volumeDown, TestResult.skipped),
-          ]),
+    );
+
+    blocTest<TestSessionBloc, TestSessionState>(
+      'a passed volume key survives Repetir and Pular',
+      build: () => build([DeviceTest.volumeUp, DeviceTest.volumeDown]),
+      act: (b) => b
+        ..add(const TestPartPassed(DeviceTest.volumeUp))
+        ..add(const TestRepeated())
+        ..add(const TestSkipped()),
+      verify: (_) => expect(results.saved.map((r) => (r.test, r.result)), [
+        (DeviceTest.volumeUp, TestResult.passed),
+        (DeviceTest.volumeDown, TestResult.skipped),
+      ]),
     );
   });
 

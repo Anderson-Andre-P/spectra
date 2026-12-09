@@ -41,7 +41,7 @@ final class TestPartPassed extends TestSessionEvent {
   List<Object?> get props => [test];
 }
 
-/// "Pular": saves `skipped` for each test not saved in this attempt, then
+/// "Pular": saves `skipped` for each test not saved in this session, then
 /// leaves.
 final class TestSkipped extends TestSessionEvent {
   const TestSkipped();
@@ -53,7 +53,8 @@ final class TestMarkedNotTested extends TestSessionEvent {
   const TestMarkedNotTested();
 }
 
-/// "Repetir": back to the running test, saving nothing.
+/// "Repetir" on the result: back to the running test, saving nothing.
+/// Ignored while the test runs.
 final class TestRepeated extends TestSessionEvent {
   const TestRepeated();
 }
@@ -137,7 +138,7 @@ class TestSessionBloc extends Bloc<TestSessionEvent, TestSessionState> {
   /// The overview read last; it stands in when a later read fails.
   TestsOverview? _overview;
 
-  /// Runs saved in the current attempt (cleared by "Repetir").
+  /// Runs saved in this session; Pular leaves them as they are.
   final _saved = <DeviceTest, TestRun>{};
 
   bool get _left => state.phase == TestPhase.left;
@@ -189,8 +190,10 @@ class TestSessionBloc extends Bloc<TestSessionEvent, TestSessionState> {
   }
 
   Future<void> _onRepeated(Emitter<TestSessionState> emit) async {
-    if (_left) return;
-    _saved.clear();
+    // Only the result offers "Repetir" to the session; a running test
+    // restarts its own bloc. What was saved stays saved, so a later Pular
+    // never turns a pass into "Não testado".
+    if (state.phase != TestPhase.result) return;
     emit(state.copyWith(phase: TestPhase.running, run: () => null));
   }
 
@@ -210,7 +213,7 @@ class TestSessionBloc extends Bloc<TestSessionEvent, TestSessionState> {
   }
 
   /// [state] with the summary and next test of [overview], counting this
-  /// attempt's runs even when saving them failed.
+  /// session's runs even when saving them failed.
   TestSessionState _withOverview(
     TestSessionState state,
     TestsOverview overview,
