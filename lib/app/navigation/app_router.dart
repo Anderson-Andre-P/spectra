@@ -14,6 +14,7 @@ import '../../features/device/application/permission_bloc.dart';
 import '../../features/device/application/section_bloc.dart';
 import '../../features/device/application/sensors_bloc.dart';
 import '../../features/device/application/tab_bloc.dart';
+import '../../features/device/device_feature.dart';
 import '../../features/device/domain/entities/battery_info.dart';
 import '../../features/device/domain/entities/camera_info.dart';
 import '../../features/device/domain/entities/capability_tests.dart';
@@ -42,6 +43,7 @@ import '../../features/device/presentation/pages/sensors_page.dart';
 import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
+import '../../features/device/presentation/widgets/notification_notice.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
 import '../../features/settings/application/about_bloc.dart';
 import '../../features/settings/application/background_history_bloc.dart';
@@ -131,9 +133,11 @@ abstract final class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => OverviewPage(
-                  onOpenSettings: () => context.push(AppRoutes.settings),
-                  onOpen: (part) => context.push(_hardwareRoute(part)),
+                builder: (context, state) => _home(
+                  OverviewPage(
+                    onOpenSettings: () => context.push(AppRoutes.settings),
+                    onOpen: (part) => context.push(_hardwareRoute(part)),
+                  ),
                 ),
               ),
             ],
@@ -238,6 +242,18 @@ abstract final class AppRouter {
         ),
       ),
     ],
+  );
+}
+
+/// The Home, with the notification notice on Android: the history
+/// service shows a notification while it records.
+Widget _home(Widget page) {
+  if (defaultTargetPlatform != TargetPlatform.android) return page;
+  return BlocProvider(
+    create: (_) =>
+        sl<PermissionBloc>(instanceName: dashboardPermissions)
+          ..add(const PermissionsTabShown()),
+    child: NotificationNotice(child: page),
   );
 }
 

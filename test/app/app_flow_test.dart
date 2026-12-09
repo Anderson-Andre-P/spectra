@@ -133,9 +133,17 @@ Future<GoRouter> _start(WidgetTester tester) async {
   return router;
 }
 
-Future<void> _leaveSplash(WidgetTester tester) async {
+Future<void> _leaveSplash(
+  WidgetTester tester, {
+  bool keepNotice = false,
+}) async {
   await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
+  // The Home offers the notification notice on the first visit.
+  if (!keepNotice) {
+    await tester.tap(find.text(const DeviceStringsPt().permissionNotNow));
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
@@ -167,6 +175,24 @@ void main() {
     expect(battery.value, '82');
     expect(battery.unit, '%');
     expect(battery.collectingLabel, const DashboardStringsPt().collecting);
+  });
+
+  testWidgets('the home offers the notification notice once', (tester) async {
+    await _start(tester);
+    await _leaveSplash(tester, keepNotice: true);
+    const pt = DeviceStringsPt();
+    expect(find.text(pt.notificationNoticeTitle), findsOneWidget);
+
+    await tester.tap(find.text(pt.permissionNotNow));
+    await tester.pumpAndSettle();
+    expect(find.text(pt.notificationNoticeTitle), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-0')));
+    await tester.pumpAndSettle();
+    expect(find.byType(OverviewPage), findsOneWidget);
+    expect(find.text(pt.notificationNoticeTitle), findsNothing);
   });
 
   testWidgets('a home card opens its detail', (tester) async {
