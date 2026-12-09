@@ -3,11 +3,9 @@ package app.spectra
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Activity
-import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
-import android.hardware.fingerprint.FingerprintManager
 import android.os.Build
 import android.os.CancellationSignal
 import app.spectra.device.safe
@@ -87,21 +85,11 @@ class FingerprintPrompt(private val activity: Activity) {
      * hardware → `unavailable`, no fingerprint enrolled → `noneEnrolled`.
      */
     @SuppressLint("MissingPermission")
-    @Suppress("DEPRECATION")
     private fun precheck(): String? {
         val pm = activity.packageManager
         if (!pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) return UNAVAILABLE
-        // Fingerprint-specific; USE_BIOMETRIC is enough on API 28+. Null when
-        // the manager is missing or refuses, then BiometricManager decides.
-        val fingerprints = safe {
-            (activity.getSystemService(Context.FINGERPRINT_SERVICE) as? FingerprintManager)
-                ?.let { it.isHardwareDetected to it.hasEnrolledFingerprints() }
-        }
-        if (fingerprints != null) {
-            val (detected, enrolled) = fingerprints
-            if (!detected) return UNAVAILABLE
-            if (!enrolled) return NONE_ENROLLED
-        }
+        // FingerprintManager is gone from the SDK stubs (compileSdk 37), so
+        // BiometricManager decides from API 29; on API 28 the prompt says.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val bm = safe { activity.getSystemService(BiometricManager::class.java) } ?: return null
         val status = safe {
@@ -153,7 +141,7 @@ class FingerprintPrompt(private val activity: Activity) {
     private fun codeFor(error: Int): String = when (error) {
         BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED,
         BiometricPrompt.BIOMETRIC_ERROR_CANCELED,
-        BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON,
+        ERROR_NEGATIVE_BUTTON,
         -> CANCELED
         BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS -> NONE_ENROLLED
         BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE,
@@ -172,5 +160,8 @@ class FingerprintPrompt(private val activity: Activity) {
         const val NONE_ENROLLED = "noneEnrolled"
         const val UNAVAILABLE = "unavailable"
         const val LOCKOUT = "lockout"
+
+        /** BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON, not in the SDK 37 stubs. */
+        const val ERROR_NEGATIVE_BUTTON = 13
     }
 }
