@@ -355,4 +355,56 @@ void main() {
       ),
     ],
   );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'dashboard bloc: only notification is read and offered',
+    build: () {
+      statuses[AppPermission.notification] = const Success(_denied);
+      return PermissionBloc(
+        check,
+        request,
+        decline,
+        open,
+        permissions: const [AppPermission.notification],
+      );
+    },
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionNotNow(AppPermission.notification));
+    },
+    expect: () => [
+      at(
+        map: {AppPermission.notification: _denied},
+        notice: AppPermission.notification,
+        id: 1,
+      ),
+      at(map: {AppPermission.notification: _declined}, id: 1),
+    ],
+    verify: (_) => expect(decline.calls, [AppPermission.notification]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'dashboard bloc: notification already granted shows no notice',
+    build: () {
+      statuses[AppPermission.notification] = const Success(_granted);
+      return PermissionBloc(
+        check,
+        request,
+        decline,
+        open,
+        permissions: const [AppPermission.notification],
+      );
+    },
+    act: (b) => b.add(const PermissionsTabShown()),
+    expect: () => [
+      at(map: {AppPermission.notification: _granted}),
+    ],
+  );
+
+  test('the network-tab bloc still reads location and phone only', () async {
+    statuses[AppPermission.notification] = const Success(_denied);
+    final b = build();
+    expect(b.permissions, [AppPermission.location, AppPermission.phone]);
+    await b.close();
+  });
 }

@@ -29,6 +29,7 @@ import 'domain/entities/thermal_info.dart';
 import 'domain/entities/wireless_info.dart';
 import 'domain/repositories/device_repository.dart';
 import 'domain/repositories/history_repository.dart';
+import 'domain/entities/app_permission.dart';
 import 'domain/repositories/permission_repository.dart';
 import 'domain/usecases/check_permission.dart';
 import 'domain/usecases/decline_permission.dart';
@@ -119,8 +120,22 @@ void registerDeviceFeature(GetIt sl) {
         sl<DeclinePermission>(),
         sl<OpenPermissionSettings>(),
       ),
+    )
+    // The dashboard asks only for notifications (the history service's).
+    ..registerFactory(
+      () => PermissionBloc(
+        sl<CheckPermission>(),
+        sl<RequestPermission>(),
+        sl<DeclinePermission>(),
+        sl<OpenPermissionSettings>(),
+        permissions: const [AppPermission.notification],
+      ),
+      instanceName: dashboardPermissions,
     );
 }
+
+/// Registration name of the notification-only [PermissionBloc].
+const dashboardPermissions = 'dashboardPermissions';
 
 /// Registers a factory of [SectionBloc<T>]: the usecase is built from the
 /// repository, so each screen gets its own bloc over the shared channel.

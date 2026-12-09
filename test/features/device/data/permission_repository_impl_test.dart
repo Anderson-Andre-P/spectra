@@ -114,6 +114,15 @@ void main() {
     expect((await repo.status(AppPermission.phone)).serviceOn, isTrue);
   });
 
+  test('notification keeps its own declined mark and has no service', () async {
+    final (repo, _, _) = await _make(ph.PermissionStatus.denied);
+    await repo.decline(AppPermission.notification);
+    final status = await repo.status(AppPermission.notification);
+    expect(status.declined, isTrue);
+    expect(status.serviceOn, isTrue);
+    expect((await repo.status(AppPermission.phone)).declined, isFalse);
+  });
+
   test('opens the app settings through the gateway', () async {
     final (repo, gateway, _) = await _make(ph.PermissionStatus.denied);
     await repo.openAppSettings();

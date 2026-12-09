@@ -68,8 +68,13 @@ final class PermissionsState extends Equatable {
 /// the system prompt, location first, then phone. A failed read keeps the
 /// previous status (and no status means no notice); it never crashes.
 class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
-  PermissionBloc(this._check, this._request, this._decline, this._openSettings)
-    : super(const PermissionsState()) {
+  PermissionBloc(
+    this._check,
+    this._request,
+    this._decline,
+    this._openSettings, {
+    this.permissions = const [AppPermission.location, AppPermission.phone],
+  }) : super(const PermissionsState()) {
     // Sequential: a recheck arriving while a request is pending waits for it.
     on<PermissionEvent>(_handle, transformer: _sequential);
   }
@@ -78,6 +83,9 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
   final UseCase<PermissionStatus, AppPermission> _request;
   final UseCase<void, AppPermission> _decline;
   final UseCase<void, PermissionSettings> _openSettings;
+
+  /// The permissions this bloc drives, in the order their notices appear.
+  final List<AppPermission> permissions;
   bool _started = false;
 
   /// Permissions already offered a notice in this bloc's life.
@@ -156,7 +164,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
 
   Future<Map<AppPermission, PermissionStatus>> _readAll() async {
     final statuses = {...state.statuses};
-    for (final permission in AppPermission.values) {
+    for (final permission in permissions) {
       final result = await _check(permission);
       if (result case Success<PermissionStatus>(:final value)) {
         statuses[permission] = value;
@@ -166,12 +174,12 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionsState> {
   }
 
   bool _isComplete(Map<AppPermission, PermissionStatus> statuses) =>
-      statuses.length == AppPermission.values.length;
+      permissions.every(statuses.containsKey);
 
-  /// The first permission (location, then phone) that is denied, not
+  /// The first of [permissions] that is denied, not
   /// declined and not yet offered; marks it offered.
   AppPermission? _pending(Map<AppPermission, PermissionStatus> statuses) {
-    for (final permission in AppPermission.values) {
+    for (final permission in permissions) {
       final status = statuses[permission];
       if (!_offered.contains(permission) &&
           status != null &&

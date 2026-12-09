@@ -10,6 +10,8 @@ class PermissionGateway {
   ph.Permission _of(AppPermission p) => switch (p) {
     AppPermission.location => ph.Permission.locationWhenInUse,
     AppPermission.phone => ph.Permission.phone,
+    // Android below 13 has no runtime prompt: the plugin reports granted.
+    AppPermission.notification => ph.Permission.notification,
   };
 
   Future<ph.PermissionStatus> status(AppPermission p) => _of(p).status;
