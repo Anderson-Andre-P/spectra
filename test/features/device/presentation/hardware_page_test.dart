@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/domain/entities/device_overview.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
@@ -29,5 +29,34 @@ void main() {
 
     await tester.tap(find.text(const DeviceStringsPt().thermal));
     expect(opened, HardwarePart.thermal);
+  });
+
+  testBothThemes('each part shows the icon of what it is', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<DeviceOverview>(
+      tester,
+      const DeviceOverview(),
+      HardwarePage(onOpen: (_) {}),
+      dark: dark,
+    );
+    const icons = {
+      HardwarePart.cpu: Icons.memory,
+      HardwarePart.gpu: Icons.developer_board,
+      HardwarePart.memory: Icons.sd_card,
+      HardwarePart.storage: Icons.storage,
+      HardwarePart.battery: Icons.battery_std,
+      HardwarePart.thermal: Icons.thermostat,
+    };
+    for (final MapEntry(key: part, value: icon) in icons.entries) {
+      final row = find.byKey(ValueKey(part));
+      await tester.scrollUntilVisible(row, 100);
+      expect(
+        find.descendant(of: row, matching: find.byIcon(icon)),
+        findsOneWidget,
+        reason: part.name,
+      );
+    }
   });
 }

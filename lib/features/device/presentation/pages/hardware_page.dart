@@ -14,10 +14,10 @@ import '../widgets/section_view.dart';
 /// The parts of the phone the hardware tab opens.
 enum HardwarePart {
   cpu(Icons.memory),
-  gpu(Icons.tune),
-  memory(Icons.layers_outlined),
+  gpu(Icons.developer_board),
+  memory(Icons.sd_card),
   storage(Icons.storage),
-  battery(Icons.bolt),
+  battery(Icons.battery_std),
   display(Icons.smartphone),
   camera(Icons.photo_camera_outlined),
   thermal(Icons.thermostat);
