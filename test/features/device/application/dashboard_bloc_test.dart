@@ -50,9 +50,13 @@ class _Prefs implements DashboardPrefsRepository {
   _Prefs(this.period);
 
   DashboardPeriod period;
+  var failRead = false;
 
   @override
-  DashboardPeriod readPeriod() => period;
+  DashboardPeriod readPeriod() {
+    if (failRead) throw const AppException('prefs unreadable');
+    return period;
+  }
 
   @override
   Future<void> savePeriod(DashboardPeriod p) async => period = p;
@@ -125,16 +129,17 @@ void main() {
     addTearDown(bloc.close);
     await pumpEventQueue();
 
-    // Live readings before leaving: value = seconds since t0.
+    // Live readings before leaving, valued apart from the stored ones (100 +
+    // seconds since t0) so a duplicate would show in an average.
     for (var s = 0; s <= 4; s += 2) {
       clock = t0.add(Duration(seconds: s));
-      bloc.add(DashboardReadingAdded(_cpuOverview(s.toDouble())));
+      bloc.add(DashboardReadingAdded(_cpuOverview(100 + s.toDouble())));
       await pumpEventQueue();
     }
     final lastLive = clock;
 
-    // The service kept recording while away, overlapping the live ones with
-    // a slightly different timing.
+    // The service kept recording while away (value = seconds since t0),
+    // overlapping the last live one 300 ms later.
     for (var s = 0; s <= 600; s += 2) {
       final at = t0.add(Duration(seconds: s, milliseconds: 300));
       history.stored.add(_cpu(at, s.toDouble()));
@@ -154,6 +159,22 @@ void main() {
       expect(values[i], greaterThan(values[i - 1]), reason: 'slot $i');
     }
     expect(cpu.current, 600);
+
+    // The 15 s bucket at t0 holds live 100 and 102, the stored 4 that
+    // replaced the live 104 (merged, not doubled), then stored 6 to 14.
+    bloc.add(const DashboardPeriodChanged(DashboardPeriod.thirtyMinutes));
+    await pumpEventQueue();
+    final buckets = bloc.state.series[Reading.cpu]!.points;
+    final atT0 = buckets.length - 1 - 601 ~/ 15;
+    expect(buckets[atT0 - 1], isNull);
+    expect(
+      buckets[atT0],
+      closeTo((100 + 102 + 4 + 6 + 8 + 10 + 12 + 14) / 8, 1e-9),
+    );
+    expect(
+      buckets[atT0 + 1],
+      closeTo((16 + 18 + 20 + 22 + 24 + 26 + 28) / 7, 1e-9),
+    );
 
     // Live readings keep coming after the merged ones.
     clock = clock.add(const Duration(seconds: 2));
@@ -293,6 +314,38 @@ void main() {
     ),
     verify: (b) {
       expect(b.state.series[Reading.batteryTemp]!.current, 29);
+    },
+  );
+
+  for (final (name, memory) in [
+    ('zero total', const MemoryInfo(totalBytes: 0, availableBytes: 0)),
+    ('no available', const MemoryInfo(totalBytes: 8000)),
+    ('no total', const MemoryInfo(availableBytes: 2000)),
+  ]) {
+    blocTest<DashboardBloc, DashboardState>(
+      'RAM with $name is a gap, not a value',
+      build: build,
+      act: (b) => b.add(DashboardReadingAdded(DeviceOverview(memory: memory))),
+      verify: (b) {
+        final ram = b.state.series[Reading.ram]!;
+        expect(ram.current, isNull);
+        expect(ram.points.every((p) => p == null), isTrue);
+      },
+    );
+  }
+
+  blocTest<DashboardBloc, DashboardState>(
+    'a failing period read keeps the current period and still loads',
+    setUp: () {
+      prefs.failRead = true;
+      history.stored.add(_cpu(t0.subtract(const Duration(seconds: 2)), 9));
+    },
+    build: build,
+    act: (b) => b.add(const DashboardStarted()),
+    verify: (b) {
+      expect(b.state.period, DashboardPeriod.fiveMinutes);
+      expect(b.state.series[Reading.cpu]!.current, 9);
+      expect(history.started, 1);
     },
   );
 
