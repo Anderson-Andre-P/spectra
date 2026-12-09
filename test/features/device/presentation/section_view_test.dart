@@ -5,6 +5,7 @@ import 'package:spectra/core/error/failure.dart';
 import 'package:spectra/core/error/result.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/core/widgets/app_state_views.dart';
+import 'package:spectra/core/widgets/app_visibility_listener.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/widgets/section_view.dart';
@@ -48,5 +49,28 @@ void main() {
     await tester.pump();
     expect(find.text(DeviceStrings.errorTitle), findsOneWidget);
     expect(find.text(DeviceStrings.retry), findsOneWidget);
+  });
+
+  testBothThemes('watches visibility only when it may pause the bloc', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(tester, _view(const Success(1)), dark: dark);
+    expect(find.byType(AppVisibilityListener), findsOneWidget);
+
+    await pumpApp(
+      tester,
+      BlocProvider(
+        create: (_) =>
+            SectionBloc<int>(_Read(const Success(1)))
+              ..add(const SectionStarted()),
+        child: SectionView<int>(
+          pausable: false,
+          builder: (_, data, _) => Text('value $data'),
+        ),
+      ),
+      dark: dark,
+    );
+    expect(find.byType(AppVisibilityListener), findsNothing);
   });
 }

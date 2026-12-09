@@ -8,19 +8,19 @@ import '../device_strings.dart';
 
 /// Shows a [SectionBloc]'s reading: a spinner first, the retry state when
 /// the first read fails, then [builder] with the data and its history. Tells
-/// the bloc when the screen stops and starts being seen, so polling pauses.
+/// the bloc when the screen stops and starts being seen, so polling pauses —
+/// unless [pausable] is false, for a bloc shared by several tabs whose owner
+/// pauses it instead.
 class SectionView<T> extends StatelessWidget {
-  const SectionView({super.key, required this.builder});
+  const SectionView({super.key, required this.builder, this.pausable = true});
 
   final Widget Function(BuildContext context, T data, List<double> history)
   builder;
+  final bool pausable;
 
   @override
-  Widget build(BuildContext context) => AppVisibilityListener(
-    onVisibilityChanged: (visible) => context.read<SectionBloc<T>>().add(
-      visible ? const SectionResumed() : const SectionPaused(),
-    ),
-    child: BlocBuilder<SectionBloc<T>, SectionState<T>>(
+  Widget build(BuildContext context) {
+    final body = BlocBuilder<SectionBloc<T>, SectionState<T>>(
       builder: (context, state) {
         final data = state.data;
         return switch (state.status) {
@@ -39,6 +39,13 @@ class SectionView<T> extends StatelessWidget {
           _ => const AppLoadingView(),
         };
       },
-    ),
-  );
+    );
+    if (!pausable) return body;
+    return AppVisibilityListener(
+      onVisibilityChanged: (visible) => context.read<SectionBloc<T>>().add(
+        visible ? const SectionResumed() : const SectionPaused(),
+      ),
+      child: body,
+    );
+  }
 }
