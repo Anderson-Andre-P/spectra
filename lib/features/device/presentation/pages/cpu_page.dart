@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_area_chart_card.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon_box.dart';
 import '../../../../core/widgets/app_info_rows.dart';
@@ -9,6 +8,7 @@ import '../../../../core/widgets/app_list_tile.dart';
 import '../../domain/entities/cpu_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
+import '../widgets/detail_chart_card.dart';
 import '../widgets/detail_page.dart';
 
 /// CPU: the chipset, its clocks and the load of the last minute.
@@ -60,10 +60,14 @@ class CpuPage extends StatelessWidget {
             AppInfoRow(s.abis, DeviceFormat.list(cpu.abis)),
           ],
         ),
-        AppAreaChartCard(
+        DetailChartCard(
           title: s.cpuUsageChart,
-          valueLabel: DeviceFormat.percent(cpu.usage),
-          values: history,
+          icon: Icons.memory,
+          tone: AppTone.primary,
+          current: cpu.usage,
+          unit: '%',
+          history: history,
+          window: DetailChartWindow.minute,
           minY: 0,
           maxY: 100,
         ),

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra/core/widgets/app_area_chart_card.dart';
+import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/core/widgets/app_stat_card.dart';
-import 'package:spectra/core/widgets/app_tone.dart';
 import 'package:spectra/features/device/domain/entities/thermal_info.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/thermal_page.dart';
@@ -40,7 +39,15 @@ void main() {
     );
     expect(find.byType(AppStatCard), findsNWidgets(4));
     expect(find.text('41 °C', findRichText: true), findsWidgets);
-    expect(find.byType(AppAreaChartCard), findsOneWidget);
+    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    expect(chart.title, 'Temperatura da CPU');
+    expect(chart.size, AppChartSize.full);
+    expect(chart.tone, AppTone.alert);
+    expect(chart.value, '41');
+    expect(chart.unit, '°C');
+    expect(chart.caption, 'mín. 41 °C · máx. 41 °C · últimos 10 min');
+    expect(chart.startLabel, '−10 min');
+    expect(chart.endLabel, 'agora');
     expect(find.text(const DeviceStringsPt().thermalNone), findsOneWidget);
     expect(find.text(const DeviceStringsPt().inactive), findsOneWidget);
     expect(find.text('27'), findsOneWidget);

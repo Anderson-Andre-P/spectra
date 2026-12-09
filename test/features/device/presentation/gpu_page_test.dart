@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra/core/widgets/app_area_chart_card.dart';
+import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/core/widgets/app_stat_card.dart';
 import 'package:spectra/features/device/domain/entities/gpu_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
@@ -32,7 +32,11 @@ void main() {
     expect(find.text('848 MHz', findRichText: true), findsOneWidget);
     expect(find.text('máx. 890 MHz'), findsOneWidget);
     expect(find.text('212'), findsOneWidget);
-    expect(find.byType(AppAreaChartCard), findsOneWidget);
+    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    expect(chart.title, 'Uso da GPU');
+    expect(chart.size, AppChartSize.full);
+    expect(chart.caption, 'mín. 24 % · máx. 24 % · últimos 60 s');
+    expect(chart.endLabel, 'agora');
   });
 
   testBothThemes('GPU without readings shows dashes and no chart', (
@@ -46,7 +50,7 @@ void main() {
       dark: dark,
     );
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
-    expect(find.byType(AppAreaChartCard), findsNothing);
+    expect(find.byType(AppChartCard), findsNothing);
     expect(find.byType(AppStatCard), findsNWidgets(2));
   });
 }

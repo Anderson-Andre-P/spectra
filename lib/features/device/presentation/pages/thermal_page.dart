@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_area_chart_card.dart';
 import '../../../../core/widgets/app_info_rows.dart';
 import '../../../../core/widgets/app_stat_card.dart';
 import '../../../../core/widgets/app_tone.dart';
 import '../../domain/entities/thermal_info.dart';
-import '../device_format.dart';
 import '../device_strings.dart';
+import '../widgets/detail_chart_card.dart';
 import '../widgets/detail_page.dart';
 import '../widgets/stat_row.dart';
 
@@ -74,11 +73,14 @@ class ThermalPage extends StatelessWidget {
             ],
           ),
           if (history.isNotEmpty)
-            AppAreaChartCard(
+            DetailChartCard(
               title: s.cpuTemperatureChart,
-              valueLabel: DeviceFormat.celsius(cpu),
-              values: history,
+              icon: Icons.thermostat,
               tone: toneFor(cpu),
+              current: cpu,
+              unit: '°C',
+              history: history,
+              window: DetailChartWindow.tenMinutes,
             ),
           AppInfoRows(
             rows: [

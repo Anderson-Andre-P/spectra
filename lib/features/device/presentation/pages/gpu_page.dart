@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_area_chart_card.dart';
 import '../../../../core/widgets/app_info_rows.dart';
 import '../../../../core/widgets/app_stat_card.dart';
 import '../../../../core/widgets/app_tone.dart';
 import '../../domain/entities/gpu_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
+import '../widgets/detail_chart_card.dart';
 import '../widgets/detail_page.dart';
 import '../widgets/stat_row.dart';
 
@@ -67,10 +67,14 @@ class GpuPage extends StatelessWidget {
             ],
           ),
           if (history.isNotEmpty)
-            AppAreaChartCard(
+            DetailChartCard(
               title: s.gpuUsageChart,
-              valueLabel: DeviceFormat.percent(usage),
-              values: history,
+              icon: Icons.developer_board,
+              tone: AppTone.primary,
+              current: usage,
+              unit: '%',
+              history: history,
+              window: DetailChartWindow.minute,
               minY: 0,
               maxY: 100,
             ),

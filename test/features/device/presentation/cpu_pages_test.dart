@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra/core/widgets/app_area_chart_card.dart';
+import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
@@ -15,6 +15,7 @@ const _cpu = CpuInfo(
   abis: ['arm64-v8a'],
   coreCount: 3,
   governor: 'schedutil',
+  usagePercent: 38,
   cores: [
     CpuCore(
       index: 0,
@@ -50,7 +51,16 @@ void main() {
     expect(find.text('Tensor G3'), findsOneWidget);
     expect(find.text('3 (1 + 2)'), findsOneWidget);
     expect(find.text('400 MHz – 2,91 GHz'), findsOneWidget);
-    expect(find.byType(AppAreaChartCard), findsOneWidget);
+    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    expect(chart.title, 'Uso da CPU');
+    expect(chart.size, AppChartSize.full);
+    expect(chart.tone, AppTone.primary);
+    expect(chart.value, '38');
+    expect(chart.unit, '%');
+    expect(chart.caption, 'mín. 38 % · máx. 38 % · últimos 60 s');
+    expect(chart.startLabel, '−60 s');
+    expect(chart.endLabel, 'agora');
+    expect(chart.collectingLabel, 'Coletando dados…');
 
     await tester.tap(find.text(const DeviceStringsPt().perCoreFrequency));
     expect(cores, 1);
