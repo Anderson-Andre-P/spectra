@@ -1,0 +1,33 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/features/device/domain/entities/cpu_info.dart';
+import 'package:spectra/features/device/domain/entities/device_overview.dart';
+import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
+
+import '../../../helpers/pump_app.dart';
+import '../../../helpers/pump_section.dart';
+
+void main() {
+  testBothThemes('lists every part and opens the one tapped', (
+    tester,
+    dark,
+  ) async {
+    HardwarePart? opened;
+    await pumpSection<DeviceOverview>(
+      tester,
+      const DeviceOverview(cpu: CpuInfo(chipset: 'Tensor G3', coreCount: 9)),
+      HardwarePage(onOpen: (p) => opened = p),
+      dark: dark,
+    );
+    expect(find.text(DeviceStrings.hardwareTitle), findsOneWidget);
+    expect(find.text('Tensor G3 · 9 núcleos'), findsOneWidget);
+    for (final part in HardwarePart.values) {
+      await tester.scrollUntilVisible(find.byKey(ValueKey(part)), 100);
+      expect(find.text(part.title), findsOneWidget);
+    }
+
+    await tester.tap(find.text(DeviceStrings.thermal));
+    expect(opened, HardwarePart.thermal);
+  });
+}
