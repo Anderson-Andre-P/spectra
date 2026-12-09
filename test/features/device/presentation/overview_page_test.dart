@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -28,6 +29,8 @@ import 'package:spectra/features/device/domain/entities/reading_sample.dart';
 import 'package:spectra/features/device/domain/entities/storage_info.dart';
 import 'package:spectra/features/device/domain/entities/system_info.dart';
 import 'package:spectra/features/device/domain/reading_history.dart';
+import 'package:spectra/features/device/presentation/dashboard_strings_en.dart';
+import 'package:spectra/features/device/presentation/dashboard_strings_es.dart';
 import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_en.dart';
@@ -63,7 +66,13 @@ const _overview = DeviceOverview(
   cpu: CpuInfo(chipset: 'Tensor G3', coreCount: 9, usagePercent: 37),
   gpu: GpuInfo(renderer: 'Mali-G715', usagePercent: 24),
   memory: MemoryInfo(totalBytes: 11200000000, availableBytes: 6000000000),
-  storage: StorageInfo(totalBytes: 256000000000, freeBytes: 114000000000),
+  storage: StorageInfo(
+    totalBytes: 256000000000,
+    freeBytes: 114000000000,
+    hasSdCard: true,
+    sdTotalBytes: 64000000000,
+    sdFreeBytes: 17000000000,
+  ),
   battery: BatteryInfo(levelPercent: 82, status: 'discharging'),
 );
 
@@ -168,7 +177,8 @@ Future<_MockDashboard> _pump(
 Finder _chart(String title) =>
     find.byWidgetPredicate((w) => w is AppChartCard && w.title == title);
 
-final _storage = _chart(_pt.storage);
+final _internal = find.byKey(OverviewPage.internalCardKey);
+final _sd = find.byKey(OverviewPage.sdCardKey);
 
 /// Frame 30 ("Spectra · Dark Screens", node 140279; light 142900) below
 /// the 44 px status bar, which the test view does not have.
@@ -182,7 +192,8 @@ const _frame = (
   ram: Rect.fromLTWH(24, 464, 165, 196),
   battery: Rect.fromLTWH(201, 464, 165, 196),
   temperature: Rect.fromLTWH(24, 674, 165, 214),
-  storage: Rect.fromLTWH(201, 674, 165, 214),
+  internal: Rect.fromLTWH(201, 674, 165, 100),
+  sd: Rect.fromLTWH(201, 788, 165, 100),
 );
 
 Future<void> _loadInter() async {
@@ -260,11 +271,12 @@ void main() {
         expect(rect(_chart(_pt.ramLabel)), _frame.ram);
         expect(rect(_chart(_pt.battery)), _frame.battery);
         expect(rect(_chart(_pt.temperature)), _frame.temperature);
-        expect(rect(_storage), _frame.storage);
+        expect(rect(_internal), _frame.internal);
+        expect(rect(_sd), _frame.sd);
         // The list ends 16 below the last row (the frame's bottom
         // padding): 904 tall on an 844 screen.
         final list = tester.state<ScrollableState>(find.byType(Scrollable));
-        expect(list.position.maxScrollExtent, _frame.storage.bottom + 16 - 844);
+        expect(list.position.maxScrollExtent, _frame.sd.bottom + 16 - 844);
       });
     }
   });
@@ -280,7 +292,7 @@ void main() {
       _chart(_pt.ramLabel),
       _chart(_pt.battery),
       _chart(_pt.temperature),
-      _storage,
+      _internal,
     ];
     final places = [for (final f in order) tester.getTopLeft(f)];
     for (var i = 0; i < places.length; i += 2) {
@@ -330,10 +342,21 @@ void main() {
     for (final t in [_pt.cpu, _pt.ramLabel, _pt.temperature]) {
       expect(card(t).collectingLabel, isNull);
     }
-    final storage = tester.widget<AppChartCard>(_storage);
-    expect(storage.value, '142');
-    expect(storage.unit, 'GB');
-    expect(storage.caption, 'de 256 GB · 114 GB livres');
+    final internal = tester.widget<AppChartCard>(_internal);
+    expect(internal.title, _dpt.internalStorage);
+    expect(internal.value, '142');
+    expect(internal.unit, 'GB');
+    expect(internal.caption, 'de 256 GB · 114 GB livres');
+    expect(
+      internal.semanticLabel,
+      'Interno, 142 GB, de 256 GB · 114 GB livres',
+    );
+    final sd = tester.widget<AppChartCard>(_sd);
+    expect(sd.title, _pt.sdCard);
+    expect(sd.value, '47,0');
+    expect(sd.unit, 'GB');
+    expect(sd.caption, 'de 64 GB · 17,0 GB livres');
+    expect(sd.semanticLabel, 'Cartão SD, 47,0 GB, de 64 GB · 17,0 GB livres');
   });
 
   testBothThemes('every chart of the Home is drawn in the primary blue', (
@@ -356,72 +379,148 @@ void main() {
     ]);
   });
 
-  testBothThemes('the storage card is styled like the charts', (
+  testBothThemes('the storage cards are styled like the charts', (
     tester,
     dark,
   ) async {
     final c = dark ? AppColors.dark : AppColors.light;
     await _pump(tester, dark: dark, size: const Size(390, 1100));
-    // The same header as the five charts: solid blue badge, white icon.
-    final badge = tester.widget<AppIconBox>(
-      find.descendant(of: _storage, matching: find.byType(AppIconBox)),
-    );
-    expect(badge.solid, isTrue);
-    expect(badge.tone, AppTone.primary);
-    expect(
-      tester
-          .widget<Icon>(
-            find.descendant(
-              of: _storage,
-              matching: find.byIcon(HardwarePart.storage.icon),
-            ),
-          )
-          .color,
-      c.onPrimary,
-    );
-    expect(
-      find.descendant(of: _storage, matching: find.text('ARMAZENAMENTO')),
-      findsOneWidget,
-    );
-    // The same box as its neighbour.
-    expect(tester.getSize(_storage), tester.getSize(_chart(_pt.temperature)));
-    // Still the storage reading, with the used / free bar in blue where
-    // the charts draw their plot.
-    expect(find.descendant(of: _storage, matching: find.text('142')), findsOne);
-    expect(
-      find.descendant(
-        of: _storage,
-        matching: find.text('de 256 GB · 114 GB livres'),
+    for (final (card, icon, title) in [
+      (_internal, HardwarePart.storage.icon, 'INTERNO'),
+      (_sd, Icons.sd_card, 'CARTÃO SD'),
+    ]) {
+      // The same header as the five charts: solid blue badge, white icon.
+      final badge = tester.widget<AppIconBox>(
+        find.descendant(of: card, matching: find.byType(AppIconBox)),
+      );
+      expect(badge.solid, isTrue);
+      expect(badge.tone, AppTone.primary);
+      expect(
+        tester
+            .widget<Icon>(
+              find.descendant(of: card, matching: find.byIcon(icon)),
+            )
+            .color,
+        c.onPrimary,
+      );
+      final heading = find.descendant(of: card, matching: find.text(title));
+      expect(heading, findsOneWidget);
+      // Whole, on one line, at the size of the other titles.
+      final paragraph = tester.renderObject<RenderParagraph>(heading);
+      expect(paragraph.didExceedMaxLines, isFalse);
+      expect(
+        tester.getSize(heading).height,
+        tester
+            .getSize(
+              find.descendant(
+                of: _chart(_pt.temperature),
+                matching: find.text('TEMPERATURA'),
+              ),
+            )
+            .height,
+      );
+      expect(tester.widget<AppChartCard>(card).compact, isTrue);
+    }
+    // Stacked with the grid's gap, together as tall as the temperature.
+    final internal = tester.getRect(_internal);
+    final sd = tester.getRect(_sd);
+    final temperature = tester.getRect(_chart(_pt.temperature));
+    expect(internal.height, sd.height);
+    expect(sd.top - internal.bottom, AppSpacing.mdPlus);
+    expect(internal.top, temperature.top);
+    expect(sd.bottom, temperature.bottom);
+    // The used / free bars, in blue.
+    for (final (card, bar, fill, ratio) in [
+      (
+        _internal,
+        OverviewPage.storageBarKey,
+        OverviewPage.storageFillKey,
+        142 / 256,
       ),
-      findsOne,
+      (_sd, OverviewPage.sdBarKey, OverviewPage.sdFillKey, 47 / 64),
+    ]) {
+      expect(find.descendant(of: card, matching: find.byKey(bar)), findsOne);
+      expect(
+        tester.widget<FractionallySizedBox>(find.byKey(fill)).widthFactor,
+        closeTo(ratio, .001),
+      );
+      expect(
+        tester
+            .widget<ColoredBox>(
+              find.descendant(
+                of: find.byKey(fill),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .color,
+        c.primary,
+      );
+    }
+  });
+
+  testBothThemes('a phone without an SD card says so in the same box', (
+    tester,
+    dark,
+  ) async {
+    await _pump(
+      tester,
+      dark: dark,
+      size: const Size(390, 1100),
+      overview: const DeviceOverview(
+        storage: StorageInfo(
+          totalBytes: 256000000000,
+          freeBytes: 114000000000,
+          hasSdCard: false,
+        ),
+      ),
     );
-    final bar = find.byKey(OverviewPage.storageBarKey);
-    expect(find.descendant(of: _storage, matching: bar), findsOne);
-    final fill = find.byKey(OverviewPage.storageFillKey);
-    expect(
-      tester.widget<FractionallySizedBox>(fill).widthFactor,
-      closeTo(142 / 256, .001),
-    );
+    final sd = tester.widget<AppChartCard>(_sd);
+    expect(sd.value, DeviceStrings.unavailable);
+    expect(sd.unit, isNull);
+    expect(sd.caption, _dpt.noSdCard);
+    expect(sd.semanticLabel, 'Cartão SD, Sem cartão SD');
     expect(
       tester
-          .widget<ColoredBox>(
-            find.descendant(of: fill, matching: find.byType(ColoredBox)),
-          )
-          .color,
-      c.primary,
+          .widget<FractionallySizedBox>(find.byKey(OverviewPage.sdFillKey))
+          .widthFactor,
+      0,
+    );
+    expect(tester.getSize(_sd), tester.getSize(_internal));
+    expect(tester.takeException(), isNull);
+  });
+
+  testBothThemes('each storage card reads as one sentence and opens storage', (
+    tester,
+    dark,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final opened = <HardwarePart>[];
+    await _pump(
+      tester,
+      dark: dark,
+      size: const Size(390, 1100),
+      onOpen: opened.add,
     );
     expect(
-      tester.getTopLeft(bar).dy - tester.getTopLeft(_storage).dy,
-      tester
-              .getTopLeft(
-                find.descendant(
-                  of: _chart(_pt.temperature),
-                  matching: find.byKey(AppChartCard.plotKey),
-                ),
-              )
-              .dy -
-          tester.getTopLeft(_chart(_pt.temperature)).dy,
+      tester.getSemantics(_internal),
+      isSemantics(
+        label: 'Interno, 142 GB, de 256 GB · 114 GB livres',
+        isButton: true,
+        hasTapAction: true,
+      ),
     );
+    expect(
+      tester.getSemantics(_sd),
+      isSemantics(
+        label: 'Cartão SD, 47,0 GB, de 64 GB · 17,0 GB livres',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    await tester.tap(_internal);
+    await tester.tap(_sd);
+    expect(opened, [HardwarePart.storage, HardwarePart.storage]);
+    handle.dispose();
   });
 
   testBothThemes('tapping 1 h asks the dashboard for the hour', (
@@ -656,7 +755,8 @@ void main() {
       _chart(_pt.ramLabel),
       _chart(_pt.battery),
       _chart(_pt.temperature),
-      _storage,
+      _internal,
+      _sd,
     ]) {
       await tester.tap(f);
     }
@@ -666,6 +766,7 @@ void main() {
       HardwarePart.memory,
       HardwarePart.battery,
       HardwarePart.thermal,
+      HardwarePart.storage,
       HardwarePart.storage,
     ]);
   });
@@ -678,7 +779,7 @@ void main() {
       (_chart(_pt.ramLabel), HardwarePart.memory),
       (_chart(_pt.battery), HardwarePart.battery),
       (_chart(_pt.temperature), HardwarePart.thermal),
-      (_storage, HardwarePart.storage),
+      (_internal, HardwarePart.storage),
     ]) {
       expect(
         find.descendant(of: f, matching: find.byIcon(part.icon)),
@@ -719,19 +820,29 @@ void main() {
     final rows = [
       (_chart(_pt.cpu), _chart(_pt.gpu)),
       (_chart(_pt.ramLabel), _chart(_pt.battery)),
-      (_chart(_pt.temperature), _storage),
     ];
     for (final (a, b) in rows) {
       await tester.scrollUntilVisible(b, 200);
       expect(tester.takeException(), isNull);
       expect(tester.getSize(a).height, tester.getSize(b).height);
     }
+    // The two storage cards share the last row with the temperature.
+    await tester.scrollUntilVisible(_sd, 200);
+    expect(tester.takeException(), isNull);
+    final temperature = tester.getRect(_chart(_pt.temperature));
+    final internal = tester.getRect(_internal);
+    final sd = tester.getRect(_sd);
+    expect(internal.top, closeTo(temperature.top, .01));
+    expect(sd.bottom, closeTo(temperature.bottom, .01));
+    expect(internal.height, closeTo(sd.height, .01));
   });
 
   testWidgets('speaks spanish', (tester) async {
     await _pump(tester, locale: const Locale('es'));
     expect(find.text('BATERÍA'), findsWidgets);
-    expect(find.text('ALMACENAMIENTO'), findsOneWidget);
+    expect(find.text('INTERNO'), findsOneWidget);
+    expect(find.text('TARJETA SD'), findsOneWidget);
+    expect(const DashboardStringsEs().noSdCard, 'Sin tarjeta SD');
     expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5,2');
     expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'ahora');
     expect(const DeviceStringsEs().cpuLoadChart, 'Carga de la CPU');
@@ -740,7 +851,9 @@ void main() {
   testWidgets('speaks english', (tester) async {
     await _pump(tester, locale: const Locale('en', 'US'));
     expect(find.text('BATTERY'), findsWidgets);
-    expect(find.text('STORAGE'), findsOneWidget);
+    expect(find.text('INTERNAL'), findsOneWidget);
+    expect(find.text('SD CARD'), findsOneWidget);
+    expect(const DashboardStringsEn().noSdCard, 'No SD card');
     expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5.2');
     expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'now');
     expect(const DeviceStringsEn().cpuLoadChart, 'CPU load');

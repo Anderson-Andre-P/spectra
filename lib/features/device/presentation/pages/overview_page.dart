@@ -24,7 +24,8 @@ import '../widgets/stat_row.dart';
 import 'hardware_page.dart';
 
 /// Home tab (frame 30): the phone, the period selector and a 2-column grid
-/// of charts — CPU | GPU, RAM | Bateria, Temperatura | Armazenamento.
+/// of charts — CPU | GPU, RAM | Bateria, Temperatura | Interno over
+/// Cartão SD.
 class OverviewPage extends StatelessWidget {
   const OverviewPage({
     super.key,
@@ -38,9 +39,17 @@ class OverviewPage extends StatelessWidget {
   /// Opens the detail of the part a card shows.
   final ValueChanged<HardwarePart> onOpen;
 
-  /// The storage card's usage bar, and its filled part.
+  /// The two storage cards, stacked in the grid's last cell.
+  static const internalCardKey = ValueKey('overview-storage-internal');
+  static const sdCardKey = ValueKey('overview-storage-sd');
+
+  /// The internal storage card's usage bar, and its filled part.
   static const storageBarKey = ValueKey('overview-storage-bar');
   static const storageFillKey = ValueKey('overview-storage-fill');
+
+  /// The SD card's usage bar, and its filled part.
+  static const sdBarKey = ValueKey('overview-sd-bar');
+  static const sdFillKey = ValueKey('overview-sd-fill');
 
   /// `Pixel 8 Pro · Android 15 · ligado há 3 d 14 h`.
   static String subtitle(DeviceStrings s, DeviceOverview o) {
@@ -312,29 +321,89 @@ class _Dashboard extends StatelessWidget {
 
   static const _celsius = '°C';
 
-  /// Storage does not move by the minute: a chart card whose plot is the
-  /// used / free bar.
+  /// Storage does not move by the minute: two half-height cards whose
+  /// plot is a used / free bar — the internal storage over the SD card —
+  /// together as tall as the temperature beside them.
   Widget _storage(DeviceStrings s, DashboardStrings ds) {
     final storage = overview.storage;
-    final usedBytes = storage?.usedBytes;
-    final used = usedBytes == null ? null : splitBytes(usedBytes);
-    final total = storage?.totalBytes;
-    final free = storage?.freeBytes;
-    final caption = total == null || free == null
-        ? null
-        : ds.storageCaption(formatMarketedBytes(total), formatBytes(free));
-    final value = used?.$1 ?? DeviceStrings.unavailable;
-    final ratio = storage?.usedRatio;
+    return Column(
+      children: [
+        Expanded(
+          child: _storageCard(
+            key: OverviewPage.internalCardKey,
+            s: s,
+            title: ds.internalStorage,
+            icon: HardwarePart.storage.icon,
+            used: storage?.usedBytes,
+            total: storage?.totalBytes,
+            free: storage?.freeBytes,
+            ratio: storage?.usedRatio,
+            missing: null,
+            ds: ds,
+            bar: (OverviewPage.storageBarKey, OverviewPage.storageFillKey),
+          ),
+        ),
+        SizedBox(height: AppSpacing.mdPlus),
+        Expanded(
+          child: _storageCard(
+            key: OverviewPage.sdCardKey,
+            s: s,
+            title: s.sdCard,
+            icon: Icons.sd_card,
+            used: storage?.sdUsedBytes,
+            total: storage?.sdTotalBytes,
+            free: storage?.sdFreeBytes,
+            ratio: storage?.sdUsedRatio,
+            // A size the phone could not read is a dash; no card says so.
+            missing: storage?.sdTotalBytes == null && storage?.hasSdCard != true
+                ? ds.noSdCard
+                : null,
+            ds: ds,
+            bar: (OverviewPage.sdBarKey, OverviewPage.sdFillKey),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One compact storage card: `142 GB`, `de 256 GB · 114 GB livres`, or
+  /// [missing] under a dash and an empty bar.
+  Widget _storageCard({
+    required Key key,
+    required DeviceStrings s,
+    required DashboardStrings ds,
+    required String title,
+    required IconData icon,
+    required int? used,
+    required int? total,
+    required int? free,
+    required double? ratio,
+    required String? missing,
+    required (Key, Key) bar,
+  }) {
+    final reading = missing == null && used != null ? splitBytes(used) : null;
+    final caption =
+        missing ??
+        (total == null || free == null
+            ? null
+            : ds.storageCaption(formatMarketedBytes(total), formatBytes(free)));
     return AppChartCard(
-      title: s.storage,
-      icon: HardwarePart.storage.icon,
-      value: value,
-      unit: used?.$2,
+      key: key,
+      title: title,
+      icon: icon,
+      value: reading?.$1 ?? DeviceStrings.unavailable,
+      unit: reading?.$2,
       caption: caption,
-      body: ratio == null ? const SizedBox.shrink() : _UsageBar(ratio),
+      compact: true,
+      body: _UsageBar(
+        missing == null ? ratio : null,
+        barKey: bar.$1,
+        fillKey: bar.$2,
+      ),
       semanticLabel: [
-        s.storage,
-        used == null ? s.noReading : '${used.$1} ${used.$2}',
+        title,
+        if (missing == null)
+          reading == null ? s.noReading : '${reading.$1} ${reading.$2}',
         ?caption,
       ].join(', '),
       onTap: () => onOpen(HardwarePart.storage),
@@ -342,17 +411,20 @@ class _Dashboard extends StatelessWidget {
   }
 }
 
-/// How full the storage is: a primary fill on the light blue track.
+/// How full the storage is: a primary fill on the light blue track; the
+/// bare track when there is nothing to measure.
 class _UsageBar extends StatelessWidget {
-  const _UsageBar(this.ratio);
+  const _UsageBar(this.ratio, {required this.barKey, required this.fillKey});
 
-  final double ratio;
+  final double? ratio;
+  final Key barKey;
+  final Key fillKey;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return ClipRRect(
-      key: OverviewPage.storageBarKey,
+      key: barKey,
       borderRadius: AppRadius.brFull,
       child: SizedBox(
         height: AppSizes.metricBar,
@@ -361,8 +433,8 @@ class _UsageBar extends StatelessWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: FractionallySizedBox(
-              key: OverviewPage.storageFillKey,
-              widthFactor: ratio.clamp(0, 1).toDouble(),
+              key: fillKey,
+              widthFactor: (ratio ?? 0).clamp(0, 1).toDouble(),
               heightFactor: 1,
               child: ColoredBox(color: c.primary),
             ),

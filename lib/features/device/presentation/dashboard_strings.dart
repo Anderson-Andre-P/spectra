@@ -44,6 +44,12 @@ abstract class DashboardStrings {
   /// Under the storage reading: `de 256 GB · 114 GB livres`.
   String storageCaption(String total, String free);
 
+  /// Title of the internal storage card.
+  String get internalStorage;
+
+  /// Caption of the SD card's card when the phone has none.
+  String get noSdCard;
+
   /// What a screen reader says for a chart card: `CPU, 37 %, últimos 5 min`.
   String chartSemantics(String title, String value, DashboardPeriod p);
 }

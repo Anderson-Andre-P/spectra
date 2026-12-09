@@ -22,6 +22,8 @@ void main() {
     expect(s.now, 'agora');
     expect(s.collecting, 'Coletando dados…');
     expect(s.unavailableHere, 'Indisponível neste aparelho');
+    expect(s.internalStorage, 'Interno');
+    expect(s.noSdCard, 'Sem cartão SD');
     expect(s.range('19 %', '51 %'), 'mín. 19 % · máx. 51 %');
     expect(s.storageCaption('256 GB', '114 GB'), 'de 256 GB · 114 GB livres');
     expect(
@@ -41,6 +43,8 @@ void main() {
         s.unavailableHere,
         s.range('a', 'b'),
         s.storageCaption('a', 'b'),
+        s.internalStorage,
+        s.noSdCard,
         s.chartSemantics('a', 'b', DashboardPeriod.oneHour),
       ];
       expect(lines.every((l) => l.isNotEmpty), isTrue);

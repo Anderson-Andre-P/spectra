@@ -17,6 +17,10 @@ final class DashboardStringsEs extends DashboardStrings {
   String storageCaption(String total, String free) =>
       'de $total · $free libres';
   @override
+  String get internalStorage => 'Interno';
+  @override
+  String get noSdCard => 'Sin tarjeta SD';
+  @override
   String chartSemantics(String title, String value, DashboardPeriod p) =>
       '$title, $value, últimos ${DashboardStrings.period(p)}';
 }
