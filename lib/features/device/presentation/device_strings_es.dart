@@ -511,6 +511,13 @@ final class DeviceStringsEs extends DeviceStrings {
       'Android muestra una notificación mientras Spectra registra el historial en segundo plano. Puedes detenerlo en cualquier momento.';
 
   @override
+  String get microphoneNoticeTitle => 'Permitir micrófono';
+
+  @override
+  String get microphoneNoticeBody =>
+      'Para probar el micrófono, Spectra graba 3 segundos y lo reproduce. La grabación queda solo en la memoria y no se guarda ni se envía.';
+
+  @override
   String get permissionAllow => 'Permitir';
 
   @override

@@ -509,6 +509,13 @@ final class DeviceStringsEn extends DeviceStrings {
       'Android shows a notification while Spectra records the history in the background. You can stop at any time.';
 
   @override
+  String get microphoneNoticeTitle => 'Allow microphone';
+
+  @override
+  String get microphoneNoticeBody =>
+      'To test the microphone, Spectra records 3 seconds and plays it back. The recording stays in memory only and is never saved or sent.';
+
+  @override
   String get permissionAllow => 'Allow';
 
   @override

@@ -12,6 +12,7 @@ class PermissionGateway {
     AppPermission.phone => ph.Permission.phone,
     // Android below 13 has no runtime prompt: the plugin reports granted.
     AppPermission.notification => ph.Permission.notification,
+    AppPermission.microphone => ph.Permission.microphone,
   };
 
   Future<ph.PermissionStatus> status(AppPermission p) => _of(p).status;

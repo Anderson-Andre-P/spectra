@@ -33,6 +33,19 @@ class _Check implements UseCase<PermissionStatus, AppPermission> {
       statuses[params]!;
 }
 
+class _Spy implements UseCase<PermissionStatus, AppPermission> {
+  _Spy(this.inner, this.reads);
+
+  final _Check inner;
+  final List<AppPermission> reads;
+
+  @override
+  Future<Result<PermissionStatus>> call(AppPermission params) {
+    reads.add(params);
+    return inner(params);
+  }
+}
+
 class _Request implements UseCase<PermissionStatus, AppPermission> {
   _Request(this.result);
 
@@ -400,6 +413,51 @@ void main() {
       at(map: {AppPermission.notification: _granted}),
     ],
   );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'microphone bloc: only the microphone is read and offered',
+    build: () {
+      statuses[AppPermission.microphone] = const Success(_denied);
+      return PermissionBloc(
+        check,
+        request,
+        decline,
+        open,
+        permissions: const [AppPermission.microphone],
+      );
+    },
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionNotNow(AppPermission.microphone));
+    },
+    expect: () => [
+      at(
+        map: {AppPermission.microphone: _denied},
+        notice: AppPermission.microphone,
+        id: 1,
+      ),
+      at(map: {AppPermission.microphone: _declined}, id: 1),
+    ],
+    verify: (_) => expect(decline.calls, [AppPermission.microphone]),
+  );
+
+  test('the network-tab bloc never reads or offers the microphone', () async {
+    final reads = <AppPermission>[];
+    statuses[AppPermission.microphone] = const Success(_denied);
+    final b = PermissionBloc(
+      _Spy(check, reads),
+      request,
+      decline,
+      open,
+    );
+    b.add(const PermissionsTabShown());
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(reads, isNot(contains(AppPermission.microphone)));
+    expect(b.state.statuses.keys, isNot(contains(AppPermission.microphone)));
+    expect(b.state.notice, isNot(AppPermission.microphone));
+    await b.close();
+  });
 
   test('the network-tab bloc still reads location and phone only', () async {
     statuses[AppPermission.notification] = const Success(_denied);

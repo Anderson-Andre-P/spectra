@@ -31,4 +31,17 @@ void main() {
     expect(bloc.permissions, [AppPermission.notification]);
     await bloc.close();
   });
+
+  test('the microphone registration asks for the microphone only', () async {
+    SharedPreferences.setMockInitialValues({});
+    final sl = GetIt.asNewInstance()
+      ..registerSingleton<SharedPreferences>(
+        await SharedPreferences.getInstance(),
+      );
+    registerDeviceFeature(sl);
+
+    final bloc = sl<PermissionBloc>(instanceName: microphonePermissions);
+    expect(bloc.permissions, [AppPermission.microphone]);
+    await bloc.close();
+  });
 }

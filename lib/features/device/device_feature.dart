@@ -149,11 +149,25 @@ void registerDeviceFeature(GetIt sl) {
         permissions: const [AppPermission.notification],
       ),
       instanceName: dashboardPermissions,
+    )
+    // The microphone test asks only for the microphone.
+    ..registerFactory(
+      () => PermissionBloc(
+        sl<CheckPermission>(),
+        sl<RequestPermission>(),
+        sl<DeclinePermission>(),
+        sl<OpenPermissionSettings>(),
+        permissions: const [AppPermission.microphone],
+      ),
+      instanceName: microphonePermissions,
     );
 }
 
 /// Registration name of the notification-only [PermissionBloc].
 const dashboardPermissions = 'dashboardPermissions';
+
+/// Registration name of the microphone-only [PermissionBloc].
+const microphonePermissions = 'microphone';
 
 /// Registers a factory of [SectionBloc<T>]: the usecase is built from the
 /// repository, so each screen gets its own bloc over the shared channel.

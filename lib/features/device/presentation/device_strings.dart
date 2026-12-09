@@ -282,6 +282,8 @@ abstract class DeviceStrings {
   String get phoneNoticeBody;
   String get notificationNoticeTitle;
   String get notificationNoticeBody;
+  String get microphoneNoticeTitle;
+  String get microphoneNoticeBody;
   String get permissionAllow;
   String get permissionNotNow;
   String get permissionOpenSettings;
