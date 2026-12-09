@@ -12,12 +12,6 @@ abstract final class DeviceStrings {
   static const errorTitle = 'Não foi possível ler';
   static const noReading = 'Sem leitura';
 
-  // Tabs
-  static const tabHome = 'Início';
-  static const tabHardware = 'Hardware';
-  static const tabSensors = 'Sensores';
-  static const tabSystem = 'Sistema';
-
   // Home
   static const appName = 'Spectra';
   static const yourDevice = 'Seu aparelho';

@@ -8,6 +8,7 @@ import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/platform/device_channel.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/home/presentation/home_strings.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
@@ -80,15 +81,15 @@ void main() {
     await _start(tester);
     await _leaveSplash(tester);
 
-    await tester.tap(find.text(DeviceStrings.tabHardware));
+    await tester.tap(find.text(HomeStrings.tabHardware));
     await tester.pumpAndSettle();
     expect(find.byType(HardwarePage), findsOneWidget);
 
-    await tester.tap(find.text(DeviceStrings.tabSensors));
+    await tester.tap(find.text(HomeStrings.tabSensors));
     await tester.pumpAndSettle();
     expect(find.byType(SensorsPage), findsOneWidget);
 
-    await tester.tap(find.text(DeviceStrings.tabSystem));
+    await tester.tap(find.text(HomeStrings.tabSystem));
     await tester.pumpAndSettle();
     expect(find.byType(SystemPage), findsOneWidget);
   });
@@ -98,7 +99,7 @@ void main() {
   ) async {
     await _start(tester);
     await _leaveSplash(tester);
-    await tester.tap(find.text(DeviceStrings.tabHardware));
+    await tester.tap(find.text(HomeStrings.tabHardware));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(DeviceStrings.cpu));
