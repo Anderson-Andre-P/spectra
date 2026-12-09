@@ -213,46 +213,55 @@ void main() {
   group('frame 30', () {
     setUpAll(_loadInter);
 
-    for (final dark in [false, true]) {
-      testWidgets(
-        'every block sits where the frame puts it (${dark ? 'dark' : 'light'})',
-        (tester) async {
-          await _pump(tester, dark: dark);
-          Rect rect(Finder f) => tester.getRect(f);
-          final gear = find.byTooltip(_pt.settings);
-          // The gear's 44 target is centred on the drawn 40 circle.
-          final target = rect(gear);
-          expect(
-            Rect.fromCenter(center: target.center, width: 40, height: 40),
-            _frame.gear,
+    // `scaled`: sized as the app sizes a 390 x 844 phone, the frame's size,
+    // so every token resolves to its design number.
+    for (final (dark, scaled) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      testWidgets('every block sits where the frame puts it '
+          '(${dark ? 'dark' : 'light'}${scaled ? ', scaled' : ''})', (
+        tester,
+      ) async {
+        if (scaled) {
+          addTearDown(
+            () => ScreenUtilPlus.configure(
+              data: const MediaQueryData(size: AppScreen.designSize),
+              designSize: AppScreen.designSize,
+            ),
           );
-          expect(rect(find.text('Spectra')).topLeft, _frame.title.topLeft);
-          expect(rect(find.text('Spectra')).height, _frame.title.height);
-          // Inter is loaded: the title is as wide as the frame's.
-          expect(
-            rect(find.text('Spectra')).width,
-            closeTo(_frame.title.width, 1),
-          );
-          expect(rect(find.byType(DeviceHeroCard)), _frame.hero);
-          expect(
-            rect(find.byKey(AppSegmentedControl.trackKey)),
-            _frame.selector,
-          );
-          expect(rect(_chart(_pt.cpu)), _frame.cpu);
-          expect(rect(_chart(_pt.gpu)), _frame.gpu);
-          expect(rect(_chart(_pt.ramLabel)), _frame.ram);
-          expect(rect(_chart(_pt.battery)), _frame.battery);
-          expect(rect(_chart(_pt.temperature)), _frame.temperature);
-          expect(rect(_storage), _frame.storage);
-          // The list ends 16 below the last row (the frame's bottom
-          // padding): 904 tall on an 844 screen.
-          final list = tester.state<ScrollableState>(find.byType(Scrollable));
-          expect(
-            list.position.maxScrollExtent,
-            _frame.storage.bottom + 16 - 844,
-          );
-        },
-      );
+        }
+        await _pump(tester, dark: dark, scaled: scaled);
+        Rect rect(Finder f) => tester.getRect(f);
+        final gear = find.byTooltip(_pt.settings);
+        // The gear's 44 target is centred on the drawn 40 circle.
+        final target = rect(gear);
+        expect(
+          Rect.fromCenter(center: target.center, width: 40, height: 40),
+          _frame.gear,
+        );
+        expect(rect(find.text('Spectra')).topLeft, _frame.title.topLeft);
+        expect(rect(find.text('Spectra')).height, _frame.title.height);
+        // Inter is loaded: the title is as wide as the frame's.
+        expect(
+          rect(find.text('Spectra')).width,
+          closeTo(_frame.title.width, 1),
+        );
+        expect(rect(find.byType(DeviceHeroCard)), _frame.hero);
+        expect(rect(find.byKey(AppSegmentedControl.trackKey)), _frame.selector);
+        expect(rect(_chart(_pt.cpu)), _frame.cpu);
+        expect(rect(_chart(_pt.gpu)), _frame.gpu);
+        expect(rect(_chart(_pt.ramLabel)), _frame.ram);
+        expect(rect(_chart(_pt.battery)), _frame.battery);
+        expect(rect(_chart(_pt.temperature)), _frame.temperature);
+        expect(rect(_storage), _frame.storage);
+        // The list ends 16 below the last row (the frame's bottom
+        // padding): 904 tall on an 844 screen.
+        final list = tester.state<ScrollableState>(find.byType(Scrollable));
+        expect(list.position.maxScrollExtent, _frame.storage.bottom + 16 - 844);
+      });
     }
   });
 
@@ -418,6 +427,20 @@ void main() {
       ),
     );
     await _pump(tester, size: const Size(412, 915), scaled: true);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AppChartCard), findsWidgets);
+  });
+
+  testWidgets('builds on a screen narrower than the design', (tester) async {
+    // A 360 wide phone scales every token below its design number, while
+    // the 44 touch target stays.
+    addTearDown(
+      () => ScreenUtilPlus.configure(
+        data: const MediaQueryData(size: AppScreen.designSize),
+        designSize: AppScreen.designSize,
+      ),
+    );
+    await _pump(tester, size: const Size(360, 800), scaled: true);
     expect(tester.takeException(), isNull);
     expect(find.byType(AppChartCard), findsWidgets);
   });
