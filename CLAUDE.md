@@ -15,8 +15,12 @@ Readings are **real**: `core/platform/device_channel.dart` talks to a Kotlin
 channel (`android/.../DeviceChannel.kt`, contract in
 `docs/native-contract.md`); a value the phone cannot give is `null` and the UI
 shows "—". iOS has no native side yet and shows the unavailable state. The app
-opens on a branded splash (`features/splash`), then four tabs: Início,
-Hardware, Sensores, Sistema. No backend, no login, no flavors.
+opens on a branded splash (`features/splash`), then four tabs: Início
+(a dashboard of live charts for CPU, GPU, RAM, battery and temperatures),
+Hardware, Sensores, Sistema. On Android a foreground service records those
+readings every 10 s into an app-private file (last 70 min) so the charts
+show the time the app was closed; Settings › Dados › "Histórico em segundo
+plano" turns it on or off. No backend, no login, no flavors.
 
 ## Skills
 
@@ -134,7 +138,9 @@ lib/
     device/            everything the phone reports: domain (entities, repository,
                        usecases), data (channel models), application (blocs),
                        presentation (overview, hardware, sensors and system pages)
-android/.../app/spectra/  Kotlin collectors behind the device channel
+    settings/          preferences, help, legal; the background-history switch
+android/.../app/spectra/  Kotlin collectors behind the device channel;
+                          device/HistoryService.kt + HistoryStore.kt keep the history
 assets/                images/ (icon + splash sources) vectors/ fonts/
 docs/native-contract.md   the channel contract between Dart and Kotlin
 scripts/  tool/  .claude/  .githooks/
