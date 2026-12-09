@@ -1,0 +1,147 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/core/error/app_exception.dart';
+import 'package:spectra/core/platform/hardware_test_channel.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const method = MethodChannel('app.spectra/tests');
+  const recording = EventChannel('app.spectra/recording');
+  const keys = EventChannel('app.spectra/keys');
+  const channel = PlatformHardwareTestChannel();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  tearDown(() {
+    messenger.setMockMethodCallHandler(method, null);
+    messenger.setMockStreamHandler(recording, null);
+    messenger.setMockStreamHandler(keys, null);
+  });
+
+  Future<List<MethodCall>> record(Future<void> Function() run) async {
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(method, (call) async {
+      calls.add(call);
+      return null;
+    });
+    await run();
+    return calls;
+  }
+
+  void expectCall(List<MethodCall> calls, String name, [Object? args]) {
+    expect(calls, hasLength(1));
+    expect(calls.single.method, name);
+    expect(calls.single.arguments, args);
+  }
+
+  test('setTorch sends the flag', () async {
+    expectCall(await record(() => channel.setTorch(true)), 'setTorch', {
+      'on': true,
+    });
+  });
+
+  test('playTone names the output', () async {
+    final speaker = await record(() => channel.playTone(earpiece: false));
+    expectCall(speaker, 'playTone', {'output': 'speaker'});
+    final ear = await record(() => channel.playTone(earpiece: true));
+    expectCall(ear, 'playTone', {'output': 'earpiece'});
+  });
+
+  test('argument-less methods send only their name', () async {
+    expectCall(await record(channel.stopTone), 'stopTone');
+    expectCall(await record(channel.vibrate), 'vibrate');
+    expectCall(
+      await record(channel.openBluetoothSettings),
+      'openBluetoothSettings',
+    );
+    expectCall(await record(channel.playRecording), 'playRecording');
+    expectCall(await record(channel.discardRecording), 'discardRecording');
+  });
+
+  test('authenticate sends the texts and returns the outcome', () async {
+    messenger.setMockMethodCallHandler(method, (call) async {
+      expect(call.method, 'authenticate');
+      expect(call.arguments, {'title': 'T', 'subtitle': 'S', 'cancel': 'C'});
+      return 'noneEnrolled';
+    });
+    expect(
+      await channel.authenticate(title: 'T', subtitle: 'S', cancel: 'C'),
+      'noneEnrolled',
+    );
+  });
+
+  test('a null authenticate reply is unavailable', () {
+    messenger.setMockMethodCallHandler(method, (_) async => null);
+    expect(
+      channel.authenticate(title: 'T', subtitle: 'S', cancel: 'C'),
+      throwsA(isA<UnavailableException>()),
+    );
+  });
+
+  test('a missing native side is unavailable', () {
+    messenger.setMockMethodCallHandler(method, null);
+    expect(
+      channel.authenticate(title: 'T', subtitle: 'S', cancel: 'C'),
+      throwsA(isA<UnavailableException>()),
+    );
+    expect(channel.setTorch(true), throwsA(isA<UnavailableException>()));
+    expect(channel.vibrate(), throwsA(isA<UnavailableException>()));
+    expect(channel.playRecording(), throwsA(isA<UnavailableException>()));
+  });
+
+  test('a platform error is unavailable', () {
+    messenger.setMockMethodCallHandler(
+      method,
+      (_) async => throw PlatformException(code: 'no_torch'),
+    );
+    expect(channel.setTorch(true), throwsA(isA<UnavailableException>()));
+  });
+
+  test('record maps events and completes at the end of the stream', () async {
+    messenger.setMockStreamHandler(
+      recording,
+      MockStreamHandler.inline(
+        onListen: (_, sink) {
+          sink.success({'level': 0.5, 'elapsedMs': 100});
+          sink.success({'level': 0.25, 'elapsedMs': 200});
+          sink.endOfStream();
+        },
+      ),
+    );
+    expect(await channel.record().toList(), [
+      {'level': 0.5, 'elapsedMs': 100},
+      {'level': 0.25, 'elapsedMs': 200},
+    ]);
+  });
+
+  test('a recording stream error is unavailable', () {
+    messenger.setMockStreamHandler(
+      recording,
+      MockStreamHandler.inline(
+        onListen: (_, sink) => sink.error(code: 'no_mic'),
+      ),
+    );
+    expect(channel.record(), emitsError(isA<UnavailableException>()));
+  });
+
+  test('volumeKeys emits the keys and cancelling reaches native', () async {
+    var cancelled = false;
+    messenger.setMockStreamHandler(
+      keys,
+      MockStreamHandler.inline(
+        onListen: (_, sink) {
+          sink.success('up');
+          sink.success('down');
+        },
+        onCancel: (_) => cancelled = true,
+      ),
+    );
+    final seen = <String>[];
+    final sub = channel.volumeKeys().listen(seen.add);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen, ['up', 'down']);
+    await sub.cancel();
+    expect(cancelled, isTrue);
+  });
+}
