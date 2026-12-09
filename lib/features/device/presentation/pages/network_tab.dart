@@ -74,7 +74,7 @@ class NetworkTab extends StatelessWidget {
   }
 
   /// The row action that fixes a missing permission, or `null`.
-  static (String, VoidCallback)? _actionFor(
+  static _RowAction? _actionFor(
     BuildContext context,
     PermissionsState state,
     AppPermission permission,
@@ -83,19 +83,28 @@ class NetworkTab extends StatelessWidget {
     if (status == null) return null;
     final s = DeviceStrings.of(context);
     final bloc = context.read<PermissionBloc>();
-    if (status.state == PermissionState.granted) {
-      if (status.serviceOn) return null;
-      return (
-        s.enableLocation,
-        () => bloc.add(PermissionSettingsOpened(permission)),
-      );
+    final location = permission == AppPermission.location;
+    switch (status.state) {
+      case PermissionState.granted:
+        if (status.serviceOn) return null;
+        return _RowAction(
+          s.enableLocation,
+          s.enableLocationForName,
+          () => bloc.add(PermissionSettingsOpened(permission)),
+        );
+      case PermissionState.permanentlyDenied:
+        return _RowAction(
+          s.permissionOpenSettings,
+          location ? s.openSettingsForLocation : s.openSettingsForPhone,
+          () => bloc.add(PermissionSettingsOpened(permission)),
+        );
+      case PermissionState.denied:
+        return _RowAction(
+          s.permissionAllow,
+          location ? s.allowLocationForName : s.allowPhoneForType,
+          () => bloc.add(PermissionAllowed(permission)),
+        );
     }
-    return status.state == PermissionState.permanentlyDenied
-        ? (
-            s.permissionOpenSettings,
-            () => bloc.add(PermissionSettingsOpened(permission)),
-          )
-        : (s.permissionAllow, () => bloc.add(PermissionAllowed(permission)));
   }
 
   @override
@@ -111,6 +120,12 @@ class NetworkTab extends StatelessWidget {
       builder: (context, n, _) {
         final wifi = n.wifi;
         final cell = n.cellular;
+        final wifiAction = wifi?.ssid == null
+            ? _actionFor(context, permissions, AppPermission.location)
+            : null;
+        final techAction = cell?.technology == null
+            ? _actionFor(context, permissions, AppPermission.phone)
+            : null;
         final freq = wifi?.frequencyMhz;
         final channel = wifi?.channel;
         return TabList([
@@ -123,9 +138,8 @@ class NetworkTab extends StatelessWidget {
                 AppInfoRow(
                   s.network,
                   DeviceFormat.text(wifi.ssid),
-                  action: wifi.ssid == null
-                      ? _actionFor(context, permissions, AppPermission.location)
-                      : null,
+                  action: wifiAction?.record,
+                  actionSemanticLabel: wifiAction?.semanticLabel,
                 ),
                 AppInfoRow(
                   s.signal,
@@ -162,9 +176,8 @@ class NetworkTab extends StatelessWidget {
               AppInfoRow(
                 s.technology,
                 DeviceFormat.text(cell?.technology?.toUpperCase()),
-                action: cell?.technology == null
-                    ? _actionFor(context, permissions, AppPermission.phone)
-                    : null,
+                action: techAction?.record,
+                actionSemanticLabel: techAction?.semanticLabel,
               ),
               AppInfoRow(s.signal, _dbm(cell?.signalDbm)),
             ],
@@ -231,4 +244,15 @@ class _NoticeHostState extends State<_NoticeHost> {
       child: widget.child,
     ),
   );
+}
+
+/// A row action with the words a screen reader says for it.
+class _RowAction {
+  const _RowAction(this.label, this.semanticLabel, this.onTap);
+
+  final String label;
+  final String semanticLabel;
+  final VoidCallback onTap;
+
+  (String, VoidCallback) get record => (label, onTap);
 }

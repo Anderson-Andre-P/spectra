@@ -514,4 +514,24 @@ final class DeviceStringsEs extends DeviceStrings {
 
   @override
   String get enableLocation => 'Activar ubicación';
+
+  @override
+  String get allowLocationForName =>
+      'Permitir ubicación para ver el nombre de la red';
+
+  @override
+  String get allowPhoneForType =>
+      'Permitir acceso al teléfono para ver el tipo de red';
+
+  @override
+  String get enableLocationForName =>
+      'Activar ubicación para ver el nombre de la red';
+
+  @override
+  String get openSettingsForLocation =>
+      'Abrir configuración para permitir la ubicación';
+
+  @override
+  String get openSettingsForPhone =>
+      'Abrir configuración para permitir el acceso al teléfono';
 }

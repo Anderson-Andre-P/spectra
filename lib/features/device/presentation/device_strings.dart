@@ -284,4 +284,9 @@ abstract class DeviceStrings {
   String get permissionNotNow;
   String get permissionOpenSettings;
   String get enableLocation;
+  String get allowLocationForName;
+  String get allowPhoneForType;
+  String get enableLocationForName;
+  String get openSettingsForLocation;
+  String get openSettingsForPhone;
 }

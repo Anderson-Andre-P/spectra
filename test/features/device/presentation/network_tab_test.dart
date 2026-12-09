@@ -416,4 +416,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(pt.locationNoticeTitle), findsOneWidget);
   });
+
+  testWidgets('row actions say what they are for to a screen reader', (
+    tester,
+  ) async {
+    final bloc = _permissionsIn(
+      const PermissionsState(
+        statuses: {
+          AppPermission.location: _denied,
+          AppPermission.phone: _denied,
+        },
+      ),
+    );
+    await _pumpTab(tester, bloc, _wifiNoName);
+    expect(
+      find.bySemanticsLabel(RegExp(pt.allowLocationForName)),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(pt.allowPhoneForType)), findsOneWidget);
+  });
 }

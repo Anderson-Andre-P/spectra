@@ -514,4 +514,24 @@ final class DeviceStringsPt extends DeviceStrings {
 
   @override
   String get enableLocation => 'Ativar localização';
+
+  @override
+  String get allowLocationForName =>
+      'Permitir localização para ver o nome da rede';
+
+  @override
+  String get allowPhoneForType =>
+      'Permitir acesso ao telefone para ver o tipo de rede';
+
+  @override
+  String get enableLocationForName =>
+      'Ativar localização para ver o nome da rede';
+
+  @override
+  String get openSettingsForLocation =>
+      'Abrir configurações para permitir a localização';
+
+  @override
+  String get openSettingsForPhone =>
+      'Abrir configurações para permitir o acesso ao telefone';
 }

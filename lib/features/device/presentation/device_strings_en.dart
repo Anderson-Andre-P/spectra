@@ -512,4 +512,20 @@ final class DeviceStringsEn extends DeviceStrings {
 
   @override
   String get enableLocation => 'Turn on location';
+
+  @override
+  String get allowLocationForName => 'Allow location to see the network name';
+
+  @override
+  String get allowPhoneForType => 'Allow phone access to see the network type';
+
+  @override
+  String get enableLocationForName =>
+      'Turn on location to see the network name';
+
+  @override
+  String get openSettingsForLocation => 'Open settings to allow location';
+
+  @override
+  String get openSettingsForPhone => 'Open settings to allow phone access';
 }
