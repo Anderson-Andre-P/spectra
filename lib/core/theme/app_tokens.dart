@@ -23,6 +23,9 @@ abstract final class AppSpacing {
   /// Hairline gap between tightly paired pieces (a day and its dots, a
   /// metric's label and value).
   static double get xxs => 2.r;
+
+  /// 3, between [xxs] and [xs]: a metric card's value and its unit.
+  static double get xxsPlus => 3.r;
   static double get xs => 4.r;
 
   /// 6, between [xs] and [sm]: the rows of a chart card.
@@ -37,6 +40,9 @@ abstract final class AppSpacing {
   /// a subtitle.
   static double get mdPlus => 14.r;
   static double get lg => 16.r;
+
+  /// 18, between [lg] and [xl]: inside the Home's hero card.
+  static double get lgPlus => 18.r;
   static double get xl => 20.r;
   static double get x2l => 24.r;
   static double get x3l => 32.r;
@@ -62,6 +68,9 @@ abstract final class AppRadius {
   static double get smPlus => 10.r;
   static double get md => 12.r;
   static double get lg => 16.r;
+
+  /// 20, between [lg] and [xl]: the Home's hero card.
+  static double get lgPlus => 20.r;
   static double get xl => 22.r;
   static const double full = 999;
 
@@ -71,6 +80,7 @@ abstract final class AppRadius {
   static BorderRadius get brSmPlus => BorderRadius.all(Radius.circular(smPlus));
   static BorderRadius get brMd => BorderRadius.all(Radius.circular(md));
   static BorderRadius get brLg => BorderRadius.all(Radius.circular(lg));
+  static BorderRadius get brLgPlus => BorderRadius.all(Radius.circular(lgPlus));
   static BorderRadius get brXl => BorderRadius.all(Radius.circular(xl));
   static BorderRadius get brFull =>
       const BorderRadius.all(Radius.circular(full));
@@ -287,6 +297,11 @@ abstract final class AppSizes {
   static double get chartPlot => 56.h;
   static double get chartLine => 2.r;
   static double get legendDot => 6.r;
+
+  /// Glyph at the end of a metric card's title, and the bar under its
+  /// reading.
+  static double get metricIcon => 24.r;
+  static double get metricBar => 6.r;
 
   /// Toasts never grow wider than this on a tablet.
   static double get toastMaxWidth => 500.w;

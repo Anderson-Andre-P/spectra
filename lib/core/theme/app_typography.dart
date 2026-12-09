@@ -134,6 +134,24 @@ abstract final class AppTypography {
   /// Legend entries and axis ends of a chart card.
   static TextStyle get chartMicro => micro.copyWith(height: 12 / 10);
 
+  // Home dashboard, on the frame's line heights like the chart card.
+
+  /// "Spectra" at the top of the Home ([display] on a 31 line).
+  static TextStyle get homeTitle => display.copyWith(height: 31 / 26);
+
+  /// The Home's subtitle and the hero card's detail line ([body] on 16).
+  static TextStyle get homeLine => body.copyWith(height: 16 / 13.5);
+
+  /// "SEU APARELHO" on the hero card — render in CAPS.
+  static TextStyle get heroLabel => chartTitle;
+
+  /// The phone's name on the hero card ([title] on a 28 line).
+  static TextStyle get heroModel => title.copyWith(height: 28 / 23);
+
+  /// Title of a metric card, written in caps, without the chart card's
+  /// tracking.
+  static TextStyle get metricTitle => chartTitle.copyWith(letterSpacing: 0);
+
   /// Codes and identifiers.
   static TextStyle get mono => TextStyle(
     fontFamily: monoFamily,
