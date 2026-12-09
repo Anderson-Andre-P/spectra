@@ -4,8 +4,33 @@ import android.os.Build
 import java.io.File
 
 class CpuCollector {
+    /** A CPU use reading and where it came from: [SOURCE_STAT] or [SOURCE_FREQUENCY]. */
+    data class Usage(val percent: Double, val source: String)
+
+    /** A core's fixed cpufreq limits, read once. */
+    private class CoreFreq(val index: Int, val minKhz: Long, val maxKhz: Long)
+
     private var lastTotal = 0L
     private var lastIdle = 0L
+
+    /** False once /proc/stat proved unreadable (Android 8+ denies it); it never comes back. */
+    private var statReadable = true
+
+    /** Cores with plausible cpufreq limits; listed once, as they do not change. */
+    private val freqCores: List<CoreFreq> by lazy {
+        safe {
+            File("/sys/devices/system/cpu").listFiles { f -> f.name.matches(Regex("cpu\\d+")) }
+                ?.mapNotNull { dir ->
+                    val i = dir.name.removePrefix("cpu").toIntOrNull() ?: return@mapNotNull null
+                    val min = readLong("${dir.path}/cpufreq/cpuinfo_min_freq") ?: return@mapNotNull null
+                    val max = readLong("${dir.path}/cpufreq/cpuinfo_max_freq") ?: return@mapNotNull null
+                    // Emulators report tiny bogus limits (min 1, max 2 kHz): no estimate there.
+                    if (max < MIN_PLAUSIBLE_MAX_KHZ || min < 0 || max <= min) return@mapNotNull null
+                    CoreFreq(i, min, max)
+                }
+                ?.sortedBy { it.index }
+        }.orEmpty()
+    }
 
     fun read(): Map<String, Any?> {
         val parts = cpuParts()
@@ -17,6 +42,7 @@ class CpuCollector {
             val n = maxOf(dirs.size, count ?: 0)
             (0 until n).map { i -> core(i, parts) }
         } ?: emptyList()
+        val usage = usageReading()
         return mapOf(
             "chipset" to chipset(),
             "abis" to Build.SUPPORTED_ABIS.toList(),
@@ -24,7 +50,8 @@ class CpuCollector {
             "governor" to cores.firstNotNullOfOrNull { it["governor"] as? String },
             "cores" to cores,
             "coreCount" to count,
-            "usagePercent" to usage(),
+            "usagePercent" to usage?.percent,
+            "usageSource" to usage?.source,
         )
     }
 
@@ -71,10 +98,25 @@ class CpuCollector {
         result
     } ?: emptyMap()
 
-    /** CPU use in percent since the previous call; null on the first call. */
+    /** CPU use in percent (see [usageReading]); null when unavailable. */
+    fun usage(): Double? = usageReading()?.percent
+
+    /**
+     * CPU use: from /proc/stat deltas since the previous call where the file is
+     * readable (null on that first call), else a load estimate from the cores'
+     * current frequencies; null when neither is available.
+     */
     @Synchronized
-    fun usage(): Double? = safe {
-        val line = File("/proc/stat").useLines { it.firstOrNull() } ?: return@safe null
+    fun usageReading(): Usage? {
+        if (statReadable) {
+            val line = safe { File("/proc/stat").useLines { it.firstOrNull() } }
+            if (line != null) return statUsage(line)?.let { Usage(it, SOURCE_STAT) }
+            statReadable = false
+        }
+        return frequencyLoad()?.let { Usage(it, SOURCE_FREQUENCY) }
+    }
+
+    private fun statUsage(line: String): Double? = safe {
         val f = line.trim().split(Regex("\\s+")).drop(1).mapNotNull { it.toLongOrNull() }
         if (f.size < 4) return@safe null
         val idle = f[3] + f.getOrElse(4) { 0L }
@@ -85,5 +127,28 @@ class CpuCollector {
         lastTotal = total
         lastIdle = idle
         if (first || dTotal <= 0) null else (100.0 * (dTotal - dIdle) / dTotal).coerceIn(0.0, 100.0)
+    }
+
+    /**
+     * Mean over online cores of (cur - min) / (max - min) x 100: 0 when every
+     * core idles at its lowest step, 100 when all run at their top step. An
+     * estimate of load, not a measure of busy time.
+     */
+    private fun frequencyLoad(): Double? = safe {
+        val loads = freqCores.mapNotNull { c ->
+            val base = "/sys/devices/system/cpu/cpu${c.index}"
+            if (c.index != 0 && readText("$base/online") == "0") return@mapNotNull null
+            val cur = readLong("$base/cpufreq/scaling_cur_freq") ?: return@mapNotNull null
+            ((cur - c.minKhz).toDouble() / (c.maxKhz - c.minKhz)).coerceIn(0.0, 1.0)
+        }
+        if (loads.isEmpty()) null else (loads.average() * 100).coerceIn(0.0, 100.0)
+    }
+
+    companion object {
+        const val SOURCE_STAT = "stat"
+        const val SOURCE_FREQUENCY = "frequency"
+
+        /** A cpuinfo_max_freq below 100 MHz is not a real CPU limit. */
+        private const val MIN_PLAUSIBLE_MAX_KHZ = 100_000L
     }
 }
