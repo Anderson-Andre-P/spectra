@@ -251,6 +251,9 @@ abstract final class AppSizes {
   /// Round tone icon at the start of a toast.
   static double get toastIcon => 28.r;
 
+  /// Solid tone badge in the header of a stat or chart card.
+  static double get statBadge => 28.r;
+
   /// Toasts never grow wider than this on a tablet.
   static double get toastMaxWidth => 500.w;
 

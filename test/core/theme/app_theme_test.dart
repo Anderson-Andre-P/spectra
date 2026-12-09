@@ -99,6 +99,7 @@ void main() {
     expect(AppSizes.chip, 32);
     expect(AppSizes.segment, 36);
     expect(AppSizes.segmentTrack, 46);
+    expect(AppSizes.statBadge, 28);
   });
 
   testWidgets('context.colors reads the active palette', (tester) async {
