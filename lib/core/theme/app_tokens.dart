@@ -360,6 +360,25 @@ abstract final class AppSizes {
   static double get testStepCheck => 16.r;
   static const double testStepRing = 2;
 
+  /// The colour dots under the display test's panel (frame 38): the shown
+  /// colour is larger and ringed; white and black get a thin edge so they
+  /// show on a screen of the same colour.
+  static double get testColorDot => 12.r;
+  static double get testColorDotCurrent => 16.r;
+  static const double testColorDotRing = 2;
+  static const double testColorDotEdge = 1;
+
+  /// A cell of the touchscreen grid and the gap between cells (frame 39).
+  /// Cells shrink below [testTouchCell] when the screen is short.
+  static double get testTouchCell => 48.r;
+  static double get testTouchGap => 7.r;
+
+  /// The multitouch area (frame 40), at most this tall, and the ringed
+  /// circle drawn under each finger.
+  static double get testTouchArea => 400.r;
+  static double get testFinger => 72.r;
+  static const double testFingerRing = 2;
+
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;
   static double get iconField => 17.r;
@@ -375,6 +394,9 @@ abstract final class AppOpacity {
 
   /// How much an unavailable row fades (the tests list, frame 36).
   static const double disabledRow = .5;
+
+  /// The primary fill under each finger of the multitouch test (frame 40).
+  static const double testFinger = .22;
 }
 
 /// Motion tokens.
