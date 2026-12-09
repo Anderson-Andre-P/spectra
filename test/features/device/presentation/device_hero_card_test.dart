@@ -37,4 +37,23 @@ void main() {
     );
     expect(find.byType(Wrap), findsNothing);
   });
+
+  testBothThemes('the overline is solid white on the blue card', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      const DeviceHeroCard(name: 'X', details: 'Y', chips: []),
+      dark: dark,
+    );
+    final overline = find.text(
+      const DeviceStringsPt().yourDevice.toUpperCase(),
+    );
+    expect(tester.widget<Text>(overline).style!.color, const Color(0xFFFFFFFF));
+    expect(
+      find.ancestor(of: overline, matching: find.byType(Opacity)),
+      findsNothing,
+    );
+  });
 }
