@@ -8,6 +8,7 @@ class FaqItem extends Equatable {
     required this.icon,
     required this.question,
     required this.answer,
+    this.keywords = const [],
   });
 
   final String id;
@@ -15,6 +16,9 @@ class FaqItem extends Equatable {
   final String question;
   final String answer;
 
+  /// Extra search terms, never shown.
+  final List<String> keywords;
+
   @override
-  List<Object?> get props => [id, icon, question, answer];
+  List<Object?> get props => [id, icon, question, answer, keywords];
 }

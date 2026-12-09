@@ -107,7 +107,10 @@ class HelpBloc extends Bloc<HelpEvent, HelpState> {
     if (needle.isEmpty) return _items;
     return [
       for (final item in _items)
-        if (foldText('${item.question} ${item.answer}').contains(needle)) item,
+        if (foldText(
+          '${item.question} ${item.answer} ${item.keywords.join(' ')}',
+        ).contains(needle))
+          item,
     ];
   }
 }
