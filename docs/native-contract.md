@@ -228,7 +228,10 @@ Interactive tests use their own channels; the Dart side is
   - `vibrate`: pattern 150 on, 100 off, 600 on, 100 off, 150 on (ms).
   - `openBluetoothSettings`: starts the system Bluetooth settings.
   - `playRecording`: plays the last recording; the call returns when playback
-    ends. `discardRecording`: drops it from memory.
+    ends. `discardRecording`: drops it from memory and also stops any
+    playback in progress; a pending `playRecording` then completes with
+    `false` (not played to the end). Dart ignores the value, so leaving
+    mid-playback is defined.
   - `authenticate {title, subtitle, cancel}`: `BiometricPrompt` (API 28+),
     returns `'success'|'failed'|'canceled'|'noneEnrolled'|'unavailable'|
     'lockout'`.
@@ -239,6 +242,13 @@ Interactive tests use their own channels; the Dart side is
 - `EventChannel('app.spectra/keys')`: while listened, `MainActivity.onKeyDown`
   consumes the volume keys (the volume does not change) and emits `'up'` or
   `'down'`. Cancelling releases them.
+- Gating: a missing native side never errors on an EventChannel, so callers
+  gate the streams on the `tests` capabilities.
+- Lifecycle: native releases the torch and volume-key capture and stops the
+  tone, vibration, recording and playback when the Activity pauses or is
+  destroyed and when the engine detaches. Dart also calls the stop methods
+  (`setTorch false`, `stopTone`, `discardRecording`, stream cancel) when a
+  test is left.
 
 ## Android manifest
 
