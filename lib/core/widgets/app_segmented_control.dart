@@ -7,8 +7,10 @@ import 'app_interactive.dart';
 
 /// Pill-style segmented control for slices of the same content or a choice
 /// among a few values — Claro / Escuro / Sistema (design system). The track
-/// is sunken; the selected option is a solid primary pill with bold
-/// [AppColors.onPrimary] text (white on blue, both themes).
+/// is sunken ([AppSizes.segmentTrack] tall); each option is a
+/// [AppSizes.segment] pill with a 44 px touch target inside the track. The
+/// selected option is a solid primary pill with bold white
+/// (`onPrimary`) text, in both themes; the others are bold muted text.
 /// For different content of one object use `AppTabs`.
 class AppSegmentedControl<T> extends StatelessWidget {
   const AppSegmentedControl({
@@ -18,6 +20,9 @@ class AppSegmentedControl<T> extends StatelessWidget {
     required this.onChanged,
   });
 
+  /// The sunken track behind the options.
+  static const trackKey = ValueKey('app-segmented-control-track');
+
   final List<(T value, String label)> options;
   final T selected;
   final ValueChanged<T> onChanged;
@@ -26,11 +31,14 @@ class AppSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: EdgeInsets.all(AppSpacing.xxs),
+      key: trackKey,
+      constraints: BoxConstraints(minHeight: AppSizes.segmentTrack),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       decoration: BoxDecoration(color: c.sunken, borderRadius: AppRadius.brMd),
       child: Row(
         children: [
-          for (final (value, label) in options)
+          for (final (i, (value, label)) in options.indexed) ...[
+            if (i > 0) SizedBox(width: AppSpacing.xs),
             Expanded(
               child: _Segment(
                 label: label,
@@ -38,12 +46,16 @@ class AppSegmentedControl<T> extends StatelessWidget {
                 onTap: () => onChanged(value),
               ),
             ),
+          ],
         ],
       ),
     );
   }
 }
 
+/// One option: a pill of the designed height. [AppInteractive] gives it an
+/// invisible 44 px touch target, which fits inside the 46 px track, so taps
+/// just above or below the pill still count and the layout does not grow.
 class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
@@ -66,7 +78,7 @@ class _Segment extends StatelessWidget {
         enabled: true,
         child: AppInteractive(
           onTap: onTap,
-          borderRadius: AppRadius.brSm,
+          borderRadius: AppRadius.brSmPlus,
           ringInside: true,
           surface: (state) => (
             color: selected ? c.primary : Colors.transparent,
@@ -74,23 +86,23 @@ class _Segment extends StatelessWidget {
             shadows: const <BoxShadow>[],
           ),
           builder: (context, state) => ConstrainedBox(
-            constraints: BoxConstraints(minHeight: AppSizes.field),
+            constraints: BoxConstraints(
+              minHeight: AppSizes.segment,
+              minWidth: double.infinity,
+            ),
             child: Center(
+              heightFactor: 1,
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
+                  horizontal: AppSpacing.md,
                   vertical: AppSpacing.xs,
                 ),
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
-                  style:
-                      (selected
-                              ? AppTypography.label
-                              : AppTypography.labelMedium)
-                          .copyWith(
-                            color: selected ? c.onPrimary : c.textMuted,
-                          ),
+                  style: AppTypography.label.copyWith(
+                    color: selected ? c.onPrimary : c.textMuted,
+                  ),
                 ),
               ),
             ),

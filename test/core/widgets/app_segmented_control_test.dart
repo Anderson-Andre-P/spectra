@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/widgets/app_interactive.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
 
@@ -72,20 +73,53 @@ void main() {
     handle.dispose();
   });
 
-  testBothThemes('keeps a 48 px tap target and fits at text scale 2.0', (
+  testBothThemes('the pill keeps the designed height inside a 44 px target', (
     tester,
     dark,
   ) async {
+    await pumpApp(tester, _control((_) {}), dark: dark);
+
+    final pill = find
+        .ancestor(of: find.text('Escuro'), matching: find.byType(Material))
+        .first;
+    final track = find.byKey(AppSegmentedControl.trackKey);
+    expect(tester.getSize(pill).height, AppSizes.segment);
+    expect(tester.getSize(track).height, AppSizes.segmentTrack);
+    expect(
+      tester.getSize(find.byType(AppSegmentedControl<_Choice>)).height,
+      AppSizes.segmentTrack,
+    );
+    expect(
+      tester.getSemantics(find.text('Escuro')).rect.height,
+      greaterThanOrEqualTo(AppSizes.minTouchTarget),
+    );
+  });
+
+  testBothThemes('a tap just above the pill still picks its option', (
+    tester,
+    dark,
+  ) async {
+    _Choice? picked;
+    await pumpApp(tester, _control((v) => picked = v), dark: dark);
+
+    final pill = tester.getRect(
+      find
+          .ancestor(of: find.text('Escuro'), matching: find.byType(Material))
+          .first,
+    );
+    final track = tester.getRect(find.byKey(AppSegmentedControl.trackKey));
+    expect(pill.top, greaterThan(track.top));
+    await tester.tapAt(Offset(pill.center.dx, (track.top + pill.top) / 2));
+
+    expect(picked, _Choice.dark);
+  });
+
+  testBothThemes('fits at text scale 2.0', (tester, dark) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpApp(tester, _control((_) {}), dark: dark);
 
     expect(tester.takeException(), isNull);
-    final option = find.ancestor(
-      of: find.text('Claro'),
-      matching: find.byType(AppInteractive),
-    );
-    expect(tester.getSize(option).height, greaterThanOrEqualTo(48));
   });
 
   testBothThemes('the selected segment is a solid blue pill with white text', (
@@ -114,5 +148,6 @@ void main() {
     expect(style('Claro').fontWeight, FontWeight.w700);
     expect(surface('Escuro').color, Colors.transparent);
     expect(style('Escuro').color, c.textMuted);
+    expect(style('Escuro').fontWeight, FontWeight.w700);
   });
 }
