@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/widgets/app_info_rows.dart';
 
 import '../../helpers/pump_app.dart';
@@ -68,5 +69,47 @@ void main() {
       rowHeight(find.text('Rede')).height,
       rowHeight(find.text('Sinal')).height,
     );
+  });
+
+  testBothThemes('the action is a reachable button of touch-target size', (
+    tester,
+    dark,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    await pumpApp(
+      tester,
+      AppInfoRows(
+        rows: [
+          AppInfoRow(
+            'Rede',
+            '—',
+            action: ('Permitir', () => taps++),
+            actionSemanticLabel: 'Permitir localização',
+          ),
+        ],
+      ),
+      dark: dark,
+    );
+    final size = tester.getSize(
+      find.ancestor(of: find.text('Permitir'), matching: find.byType(InkWell)),
+    );
+    expect(size.width, greaterThanOrEqualTo(AppSizes.minTouchTarget));
+    expect(size.height, greaterThanOrEqualTo(AppSizes.minTouchTarget));
+
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Permitir localização'),
+    );
+    expect(
+      node,
+      isSemantics(
+        label: 'Permitir localização',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Permitir localização'));
+    expect(taps, 1);
+    semantics.dispose();
   });
 }

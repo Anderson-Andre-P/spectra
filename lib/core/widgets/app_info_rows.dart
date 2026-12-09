@@ -50,11 +50,16 @@ class AppInfoRows extends StatelessWidget {
     );
   }
 
+  /// A cell at least as tall as a touch target, its [child] centred in it.
+  Widget _cell(Widget child, {required AlignmentGeometry alignment}) =>
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTouchTarget),
+        child: Align(alignment: alignment, child: child),
+      );
+
   Widget _row(BuildContext context, AppInfoRow row) {
     final c = context.colors;
     final action = row.action;
-    // The vertical padding belongs to each cell, so the action's tap area
-    // covers the full row height.
     final pad = EdgeInsets.symmetric(vertical: AppSpacing.md);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,11 +67,14 @@ class AppInfoRows extends StatelessWidget {
         Expanded(
           flex: 2,
           child: MergeSemantics(
-            child: Padding(
-              padding: pad,
-              child: Text(
-                row.label,
-                style: AppTypography.caption.copyWith(color: c.textMuted),
+            child: _cell(
+              alignment: AlignmentDirectional.centerStart,
+              Padding(
+                padding: pad,
+                child: Text(
+                  row.label,
+                  style: AppTypography.caption.copyWith(color: c.textMuted),
+                ),
               ),
             ),
           ),
@@ -79,13 +87,16 @@ class AppInfoRows extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Flexible(
-                child: Padding(
-                  padding: pad,
-                  child: Text(
-                    row.value,
-                    textAlign: TextAlign.end,
-                    style: AppTypography.captionBold.copyWith(
-                      color: c.textPrimary,
+                child: _cell(
+                  alignment: AlignmentDirectional.centerEnd,
+                  Padding(
+                    padding: pad,
+                    child: Text(
+                      row.value,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.captionBold.copyWith(
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -94,18 +105,28 @@ class AppInfoRows extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: row.actionSemanticLabel ?? action.$1,
+                  onTap: action.$2,
                   excludeSemantics: true,
                   child: InkWell(
                     onTap: action.$2,
-                    child: Padding(
-                      padding: pad.copyWith(
-                        left: AppSpacing.sm,
-                        right: AppSpacing.xs,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: AppSizes.minTouchTarget,
+                        minHeight: AppSizes.minTouchTarget,
                       ),
-                      child: Text(
-                        action.$1,
-                        style: AppTypography.captionBold.copyWith(
-                          color: c.link,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: AppSpacing.sm,
+                          end: AppSpacing.xs,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            action.$1,
+                            style: AppTypography.captionBold.copyWith(
+                              color: c.link,
+                            ),
+                          ),
                         ),
                       ),
                     ),
