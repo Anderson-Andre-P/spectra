@@ -1,0 +1,434 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
+import '../theme/app_typography.dart';
+import '../theme/theme_context.dart';
+import 'app_card.dart';
+import 'app_icon_box.dart';
+
+export 'app_tone.dart';
+
+/// Width of a [AppChartCard]: one column of the two-column grid, or the
+/// whole row.
+enum AppChartSize { half, full }
+
+/// One line of an [AppChartCard]: readings oldest first, one per time slot;
+/// `null` is a slot with no reading, which breaks the line instead of
+/// drawing a zero.
+@immutable
+class AppChartSeries {
+  const AppChartSeries({required this.points, required this.tone, this.legend});
+
+  final List<double?> points;
+  final AppTone tone;
+
+  /// Name in the legend row, shown when the card has two or more series.
+  final String? legend;
+}
+
+/// The "Cartão de gráfico": a solid [tone] badge and the [title] in caps,
+/// the current [value] with its [unit], a [caption] ("mín. … · máx. …") and
+/// a plot of [series] over three grid lines, with the legend (two or more
+/// series) and the axis ends ([startLabel], [endLabel]) below it.
+///
+/// The first series also fills the area under its line. The scale is fixed
+/// by [minY] / [maxY] when given (a percentage), otherwise it follows the
+/// data. While [collectingLabel] is set it replaces the plot. A screen
+/// reader hears [semanticLabel] only; with [onTap] the card is a button.
+class AppChartCard extends StatelessWidget {
+  const AppChartCard({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.tone,
+    required this.value,
+    this.unit,
+    required this.caption,
+    required this.series,
+    required this.semanticLabel,
+    this.size = AppChartSize.half,
+    this.collectingLabel,
+    this.minY,
+    this.maxY,
+    this.onTap,
+    this.startLabel,
+    this.endLabel,
+  });
+
+  final String title;
+  final IconData icon;
+  final AppTone tone;
+  final String value;
+  final String? unit;
+  final String caption;
+  final List<AppChartSeries> series;
+  final String semanticLabel;
+  final AppChartSize size;
+  final String? collectingLabel;
+  final double? minY;
+  final double? maxY;
+  final VoidCallback? onTap;
+
+  /// Ends of the time axis under the plot ("−5 min", "agora"); no axis row
+  /// when both are `null`.
+  final String? startLabel;
+  final String? endLabel;
+
+  static const plotKey = ValueKey('app-chart-card-plot');
+  static const legendKey = ValueKey('app-chart-card-legend');
+  static const axisKey = ValueKey('app-chart-card-axis');
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final gap = SizedBox(height: AppSpacing.xsPlus);
+    final legend = [
+      for (final s in series)
+        if (s.legend case final name?) (name, c.toneSolid(s.tone)),
+    ];
+    final start = startLabel;
+    final end = endLabel;
+    final collecting = collectingLabel;
+    final card = AppCard(
+      onTap: onTap,
+      // The frame's 12 sits inside the 1px border.
+      padding: EdgeInsets.all(AppSpacing.md + AppSizes.hairline),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Header(icon: icon, tone: tone, title: title),
+          gap,
+          _Reading(value: value, unit: unit),
+          gap,
+          Text(
+            caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.chartCaption.copyWith(color: c.textMuted),
+          ),
+          gap,
+          SizedBox(
+            key: plotKey,
+            height: AppSizes.chartPlot,
+            child: collecting == null
+                ? _Plot(series: series, minY: minY, maxY: maxY)
+                : _Collecting(label: collecting),
+          ),
+          if (legend.length > 1) ...[gap, _Legend(key: legendKey, legend)],
+          if (start != null || end != null) ...[
+            gap,
+            _Axis(key: axisKey, start: start, end: end),
+          ],
+        ],
+      ),
+    );
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      label: semanticLabel,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: switch (size) {
+        AppChartSize.full => SizedBox(width: double.infinity, child: card),
+        AppChartSize.half => card,
+      },
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.icon, required this.tone, required this.title});
+
+  final IconData icon;
+  final AppTone tone;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      AppIconBox(
+        icon: icon,
+        tone: tone,
+        solid: true,
+        size: AppSizes.statBadge,
+        iconSize: AppSizes.statBadgeIcon,
+        borderRadius: AppRadius.brBadge,
+      ),
+      SizedBox(width: AppSpacing.sm),
+      Expanded(
+        child: Text(
+          title.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.chartTitle.copyWith(
+            color: context.colors.textMuted,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Reading extends StatelessWidget {
+  const _Reading({required this.value, required this.unit});
+
+  final String value;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final unit = this.unit;
+    // A long reading or a large text scale shrinks the line, never
+    // overflows the card.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            value,
+            style: AppTypography.chartValue.copyWith(color: c.textPrimary),
+          ),
+          if (unit != null) ...[
+            SizedBox(width: AppSpacing.xs),
+            Text(
+              unit,
+              style: AppTypography.chartUnit.copyWith(color: c.textMuted),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Three hairlines across the plot: the top (inset like the frame), the
+/// middle and the bottom. [middle] is off while collecting.
+class _Grid extends StatelessWidget {
+  const _Grid({this.middle = true});
+
+  final bool middle;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = ColoredBox(
+      color: context.colors.border,
+      child: const SizedBox(height: AppSizes.hairline, width: double.infinity),
+    );
+    return Stack(
+      children: [
+        Positioned(left: 0, right: 0, top: AppSpacing.xxs, child: line),
+        if (middle) Align(child: line),
+        Positioned(left: 0, right: 0, bottom: 0, child: line),
+      ],
+    );
+  }
+}
+
+class _Collecting extends StatelessWidget {
+  const _Collecting({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const _Grid(middle: false),
+      Center(
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.chartCaption.copyWith(
+            color: context.colors.textMuted,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Plot extends StatelessWidget {
+  const _Plot({required this.series, required this.minY, required this.maxY});
+
+  final List<AppChartSeries> series;
+  final double? minY;
+  final double? maxY;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (lo, hi) = _range();
+    final slots = series.fold(
+      0,
+      (n, s) => s.points.length > n ? s.points.length : n,
+    );
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const _Grid(),
+        LineChart(
+          duration: Duration.zero,
+          LineChartData(
+            minX: 0,
+            maxX: slots > 1 ? (slots - 1).toDouble() : 1,
+            minY: lo,
+            maxY: hi,
+            clipData: const FlClipData.all(),
+            titlesData: const FlTitlesData(show: false),
+            borderData: FlBorderData(show: false),
+            gridData: const FlGridData(show: false),
+            lineTouchData: const LineTouchData(enabled: false),
+            lineBarsData: [
+              for (final (i, s) in series.indexed)
+                for (final segment in _segments(s.points))
+                  _bar(c, s.tone, segment, area: i == 0),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  LineChartBarData _bar(
+    AppColors c,
+    AppTone tone,
+    List<FlSpot> spots, {
+    required bool area,
+  }) {
+    final color = c.toneSolid(tone);
+    return LineChartBarData(
+      spots: spots,
+      color: color,
+      barWidth: AppSizes.chartLine,
+      isCurved: true,
+      preventCurveOverShooting: true,
+      isStrokeCapRound: true,
+      isStrokeJoinRound: true,
+      // A lone reading between gaps has no line to draw: show it as a dot.
+      dotData: FlDotData(
+        show: spots.length == 1,
+        getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+          radius: AppSizes.chartLine,
+          color: color,
+          strokeWidth: 0,
+        ),
+      ),
+      belowBarData: BarAreaData(show: area, color: c.toneBackground(tone)),
+    );
+  }
+
+  /// Runs of consecutive readings; each `null` ends a run.
+  static List<List<FlSpot>> _segments(List<double?> points) {
+    final runs = <List<FlSpot>>[];
+    var run = <FlSpot>[];
+    for (final (i, y) in points.indexed) {
+      if (y == null) {
+        if (run.isNotEmpty) runs.add(run);
+        run = [];
+      } else {
+        run.add(FlSpot(i.toDouble(), y));
+      }
+    }
+    if (run.isNotEmpty) runs.add(run);
+    return runs;
+  }
+
+  /// The fixed scale, or the data's own; a flat or empty plot still gets a
+  /// non-empty range.
+  (double, double) _range() {
+    final values = [
+      for (final s in series)
+        for (final y in s.points) ?y,
+    ];
+    var lo = minY ?? (values.isEmpty ? 0.0 : values.reduce(_min));
+    var hi = maxY ?? (values.isEmpty ? 1.0 : values.reduce(_max));
+    if (hi <= lo) {
+      lo -= 1;
+      hi += 1;
+    }
+    return (lo, hi);
+  }
+
+  static double _min(double a, double b) => a < b ? a : b;
+  static double _max(double a, double b) => a > b ? a : b;
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.entries, {super.key});
+
+  final List<(String, Color)> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTypography.chartMicro.copyWith(
+      color: context.colors.textMuted,
+    );
+    return Wrap(
+      spacing: AppSpacing.smPlus,
+      runSpacing: AppSpacing.xxs,
+      children: [
+        for (final (name, color) in entries)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                child: SizedBox.square(dimension: AppSizes.legendDot),
+              ),
+              SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _Axis extends StatelessWidget {
+  const _Axis({super.key, required this.start, required this.end});
+
+  final String? start;
+  final String? end;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTypography.chartMicro.copyWith(
+      color: context.colors.textMuted,
+    );
+    final start = this.start;
+    final end = this.end;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: start == null
+              ? const SizedBox.shrink()
+              : Text(
+                  start,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+        ),
+        if (end != null) Text(end, maxLines: 1, style: style),
+      ],
+    );
+  }
+}

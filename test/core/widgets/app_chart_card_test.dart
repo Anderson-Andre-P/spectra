@@ -1,0 +1,366 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
+import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_icon_box.dart';
+
+import '../../helpers/pump_app.dart';
+
+// Widths of the "Cartão de gráfico" variants on the 390-wide frames.
+const _halfWidth = 165.0;
+const _fullWidth = 342.0;
+
+AppChartCard _card({
+  AppChartSize size = AppChartSize.half,
+  List<AppChartSeries> series = const [
+    AppChartSeries(points: [19, 30, 51, 37], tone: AppTone.primary),
+  ],
+  String? collectingLabel,
+  VoidCallback? onTap,
+  String? startLabel = '−5 min',
+  String? endLabel = 'agora',
+}) => AppChartCard(
+  title: 'CPU',
+  icon: Icons.memory,
+  tone: AppTone.primary,
+  value: '37',
+  unit: '%',
+  caption: 'mín. 19 % · máx. 51 %',
+  series: series,
+  semanticLabel: 'CPU, 37 %, mínimo 19 %, máximo 51 %',
+  size: size,
+  collectingLabel: collectingLabel,
+  minY: 0,
+  maxY: 100,
+  onTap: onTap,
+  startLabel: startLabel,
+  endLabel: endLabel,
+);
+
+Future<void> _pump(
+  WidgetTester tester,
+  AppChartCard card, {
+  bool dark = false,
+  double width = _halfWidth,
+}) => pumpApp(
+  tester,
+  SizedBox(width: width, child: card),
+  dark: dark,
+);
+
+List<LineChartBarData> _bars(WidgetTester tester) =>
+    tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData;
+
+void main() {
+  for (final size in AppChartSize.values) {
+    testBothThemes('the ${size.name} card shows header, value and plot', (
+      tester,
+      dark,
+    ) async {
+      final c = dark ? AppColors.dark : AppColors.light;
+      await _pump(
+        tester,
+        _card(size: size),
+        dark: dark,
+        width: size == AppChartSize.half ? _halfWidth : _fullWidth,
+      );
+      expect(find.text('CPU'), findsOneWidget);
+      expect(find.text('37'), findsOneWidget);
+      expect(find.text('%'), findsOneWidget);
+      expect(find.text('mín. 19 % · máx. 51 %'), findsOneWidget);
+      expect(find.text('−5 min'), findsOneWidget);
+      expect(find.text('agora'), findsOneWidget);
+      final badge = tester.widget<AppIconBox>(find.byType(AppIconBox));
+      expect(badge.solid, isTrue);
+      expect(badge.tone, AppTone.primary);
+      expect(tester.getSize(find.byType(AppIconBox)).width, AppSizes.statBadge);
+      final glyph = tester.widget<Icon>(find.byIcon(Icons.memory));
+      expect(glyph.color, c.onPrimary);
+      expect(glyph.size, AppSizes.statBadgeIcon);
+      final bar = _bars(tester).single;
+      expect(bar.color, c.toneSolid(AppTone.primary));
+      expect(bar.barWidth, AppSizes.chartLine);
+      expect(bar.belowBarData.show, isTrue);
+      expect(bar.belowBarData.color, c.toneBackground(AppTone.primary));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the full card fills the width it is given', (tester) async {
+    await pumpApp(
+      tester,
+      Column(
+        children: [
+          SizedBox(
+            width: _fullWidth,
+            child: _card(size: AppChartSize.full),
+          ),
+        ],
+      ),
+    );
+    expect(tester.getSize(find.byType(AppChartCard)).width, _fullWidth);
+  });
+
+  testWidgets('a gap breaks the line into separate segments', (tester) async {
+    await _pump(
+      tester,
+      _card(
+        series: const [
+          AppChartSeries(
+            points: [10, 20, null, null, 40, 50, 60],
+            tone: AppTone.primary,
+          ),
+        ],
+      ),
+    );
+    final bars = _bars(tester);
+    expect(bars, hasLength(2));
+    expect(bars[0].spots, const [FlSpot(0, 10), FlSpot(1, 20)]);
+    expect(bars[1].spots, const [FlSpot(4, 40), FlSpot(5, 50), FlSpot(6, 60)]);
+  });
+
+  testWidgets('the axis spans every slot, gaps included', (tester) async {
+    await _pump(
+      tester,
+      _card(
+        series: const [
+          AppChartSeries(points: [null, null, 5, 6], tone: AppTone.primary),
+        ],
+      ),
+    );
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.minX, 0);
+    expect(data.maxX, 3);
+    expect(data.minY, 0);
+    expect(data.maxY, 100);
+  });
+
+  testWidgets('a lone point between gaps is drawn as a dot', (tester) async {
+    await _pump(
+      tester,
+      _card(
+        series: const [
+          AppChartSeries(points: [null, 7, null], tone: AppTone.primary),
+        ],
+      ),
+    );
+    final bar = _bars(tester).single;
+    expect(bar.spots, const [FlSpot(1, 7)]);
+    expect(bar.dotData.show, isTrue);
+  });
+
+  testWidgets('a reading never given draws an empty plot, not zero', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _card(
+        series: const [
+          AppChartSeries(points: [null, null, null], tone: AppTone.primary),
+        ],
+      ),
+    );
+    expect(_bars(tester), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without a fixed scale it follows the data', (tester) async {
+    await _pump(
+      tester,
+      const AppChartCard(
+        title: 'RAM',
+        icon: Icons.sd_card,
+        tone: AppTone.success,
+        value: '5,2',
+        unit: 'GB',
+        caption: 'mín. 5,1 · máx. 5,5 GB',
+        series: [
+          AppChartSeries(points: [5.1, 5.5, 5.2], tone: AppTone.success),
+        ],
+        semanticLabel: 'RAM',
+      ),
+    );
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.minY, lessThanOrEqualTo(5.1));
+    expect(data.maxY, greaterThanOrEqualTo(5.5));
+  });
+
+  testWidgets('a flat line still gets a scale', (tester) async {
+    await _pump(
+      tester,
+      const AppChartCard(
+        title: 'Bateria',
+        icon: Icons.battery_full,
+        tone: AppTone.success,
+        value: '82',
+        caption: 'mín. 82 % · máx. 82 %',
+        series: [
+          AppChartSeries(points: [82, 82], tone: AppTone.success),
+        ],
+        semanticLabel: 'Bateria',
+      ),
+    );
+    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    expect(data.maxY > data.minY, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testBothThemes('two series draw two lines and a legend', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await _pump(
+      tester,
+      _card(
+        series: const [
+          AppChartSeries(
+            points: [34, 45, 41],
+            tone: AppTone.alert,
+            legend: 'CPU',
+          ),
+          AppChartSeries(
+            points: [30, 31, 31],
+            tone: AppTone.success,
+            legend: 'Bateria',
+          ),
+        ],
+      ),
+      dark: dark,
+    );
+    final bars = _bars(tester);
+    expect(bars, hasLength(2));
+    expect(bars[0].color, c.toneSolid(AppTone.alert));
+    expect(bars[1].color, c.toneSolid(AppTone.success));
+    expect(bars[0].belowBarData.show, isTrue);
+    expect(bars[0].belowBarData.color, c.toneBackground(AppTone.alert));
+    expect(bars[1].belowBarData.show, isFalse);
+    expect(find.byKey(AppChartCard.legendKey), findsOneWidget);
+    expect(find.text('Bateria'), findsOneWidget);
+    // "CPU" is both the title and a legend entry.
+    expect(find.text('CPU'), findsNWidgets(2));
+  });
+
+  testWidgets('one series has no legend', (tester) async {
+    await _pump(tester, _card());
+    expect(find.byKey(AppChartCard.legendKey), findsNothing);
+  });
+
+  testWidgets('no axis row without axis labels', (tester) async {
+    await _pump(tester, _card(startLabel: null, endLabel: null));
+    expect(find.byKey(AppChartCard.axisKey), findsNothing);
+  });
+
+  testBothThemes('the collecting label replaces the plot', (
+    tester,
+    dark,
+  ) async {
+    await _pump(tester, _card(collectingLabel: 'Coletando dados…'), dark: dark);
+    expect(find.text('Coletando dados…'), findsOneWidget);
+    expect(find.byType(LineChart), findsNothing);
+    expect(
+      tester.getSize(find.byKey(AppChartCard.plotKey)).height,
+      AppSizes.chartPlot,
+    );
+  });
+
+  testWidgets('reads as the given label, not as its parts', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, _card());
+    expect(
+      find.bySemanticsLabel('CPU, 37 %, mínimo 19 %, máximo 51 %'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('CPU'), findsNothing);
+    final node = tester.getSemantics(find.byType(AppChartCard));
+    expect(node.flagsCollection.isButton, isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('is a button when it can be tapped', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    await _pump(tester, _card(onTap: () => taps++));
+    final node = tester.getSemantics(find.byType(AppChartCard));
+    expect(node.flagsCollection.isButton, isTrue);
+    expect(node.label, 'CPU, 37 %, mínimo 19 %, máximo 51 %');
+    await tester.tap(find.byType(AppChartCard));
+    expect(taps, 1);
+    semantics.dispose();
+  });
+
+  group('measured on the frames', () {
+    for (final (size, width) in [
+      (AppChartSize.half, _halfWidth),
+      (AppChartSize.full, _fullWidth),
+    ]) {
+      testWidgets('the ${size.name} card is 196 tall', (tester) async {
+        await _pump(tester, _card(size: size), width: width);
+        expect(tester.getSize(find.byType(AppChartCard)).height, 196);
+        expect(tester.getSize(find.byKey(AppChartCard.plotKey)).height, 56);
+      });
+    }
+
+    testWidgets('with a legend the card is 214 tall', (tester) async {
+      await _pump(
+        tester,
+        _card(
+          series: const [
+            AppChartSeries(points: [1, 2], tone: AppTone.alert, legend: 'CPU'),
+            AppChartSeries(
+              points: [2, 1],
+              tone: AppTone.success,
+              legend: 'Bateria',
+            ),
+          ],
+        ),
+      );
+      expect(tester.getSize(find.byType(AppChartCard)).height, 214);
+    });
+
+    testWidgets('the collecting card keeps the 196 height', (tester) async {
+      await _pump(tester, _card(collectingLabel: 'Coletando dados…'));
+      expect(tester.getSize(find.byType(AppChartCard)).height, 196);
+    });
+
+    testWidgets('content sits 13 from the edge (12 + border)', (tester) async {
+      await _pump(tester, _card());
+      final card = tester.getTopLeft(find.byType(AppChartCard));
+      final badge = tester.getTopLeft(find.byType(AppIconBox));
+      expect(badge - card, const Offset(13, 13));
+      final plot = tester.getTopLeft(find.byKey(AppChartCard.plotKey));
+      expect(plot.dy - card.dy, 109);
+      final axis = tester.getTopLeft(find.byKey(AppChartCard.axisKey));
+      expect(axis.dy - card.dy, 171);
+    });
+  });
+
+  testWidgets('text scale 2 on a half card does not overflow', (tester) async {
+    await pumpApp(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: SizedBox(
+          width: _halfWidth,
+          child: _card(
+            series: const [
+              AppChartSeries(
+                points: [1, 2],
+                tone: AppTone.alert,
+                legend: 'CPU',
+              ),
+              AppChartSeries(
+                points: [2, 1],
+                tone: AppTone.success,
+                legend: 'Bateria',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
