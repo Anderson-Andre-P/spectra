@@ -237,8 +237,13 @@ Interactive tests use their own channels; the Dart side is
     'lockout'`.
 - `EventChannel('app.spectra/recording')`: listening starts a 3 s recording
   kept only in memory. Events `{level: double 0..1, elapsedMs: int}` every
-  100 ms; the stream ends after 3 s. Cancelling stops and discards it.
-  `RECORD_AUDIO` must already be granted (Dart asks).
+  100 ms; the stream ends after 3 s. Cancelling stops and discards it (a
+  recording that already ended stays until `discardRecording` or the next
+  listen). `RECORD_AUDIO` must already be granted (Dart asks); without it
+  the stream errors with `permission`. A microphone that cannot record
+  errors with `unavailable`; a recording stopped by the Activity pausing or
+  by `discardRecording` errors with `interrupted`. `playRecording` without
+  a recording errors with `unavailable`.
 - `EventChannel('app.spectra/keys')`: while listened, `MainActivity.onKeyDown`
   consumes the volume keys (the volume does not change) and emits `'up'` or
   `'down'`. Cancelling releases them.
