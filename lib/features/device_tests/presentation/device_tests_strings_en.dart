@@ -212,8 +212,9 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   String touches(int count) => count == 1 ? '1 touch' : '$count touches';
 
   @override
-  String multitouchLimits(int min, int max) =>
-      'Minimum $min · this device supports up to $max';
+  String multitouchLimits(int min, int? max) => max == null
+      ? 'Minimum $min'
+      : 'Minimum $min · this device supports up to $max';
 
   @override
   String get tonePlaying => 'Playing a 1 kHz tone';

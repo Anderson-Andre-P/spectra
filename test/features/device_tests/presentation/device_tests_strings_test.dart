@@ -84,6 +84,16 @@ void main() {
     expect(en.touches(3), '3 touches');
   });
 
+  test('the multitouch line drops the limit the phone does not report', () {
+    expect(
+      pt.multitouchLimits(2, 10),
+      'Mínimo 2 · este aparelho aceita até 10',
+    );
+    expect(pt.multitouchLimits(2, null), 'Mínimo 2');
+    expect(en.multitouchLimits(2, null), 'Minimum 2');
+    expect(const DeviceTestsStringsEs().multitouchLimits(2, null), 'Mínimo 2');
+  });
+
   test('dates read today, yesterday and older in pt and en', () {
     final today = DateTime(2026, 12, 9, 14, 32);
     final yesterday = DateTime(2026, 12, 8, 14, 32);

@@ -130,8 +130,9 @@ abstract class DeviceTestsStrings {
   /// "3 toques" / "1 toque".
   String touches(int count);
 
-  /// "Mínimo 2 · este aparelho aceita até 10".
-  String multitouchLimits(int min, int max);
+  /// "Mínimo 2 · este aparelho aceita até 10"; only "Mínimo 2" when the
+  /// phone does not report its [max].
+  String multitouchLimits(int min, int? max);
 
   // ---- Loudspeaker and earpiece ---------------------------------------
 

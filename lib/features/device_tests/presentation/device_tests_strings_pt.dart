@@ -216,8 +216,9 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   String touches(int count) => count == 1 ? '1 toque' : '$count toques';
 
   @override
-  String multitouchLimits(int min, int max) =>
-      'Mínimo $min · este aparelho aceita até $max';
+  String multitouchLimits(int min, int? max) => max == null
+      ? 'Mínimo $min'
+      : 'Mínimo $min · este aparelho aceita até $max';
 
   @override
   String get tonePlaying => 'Tocando tom de 1 kHz';
