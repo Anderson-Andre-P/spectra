@@ -69,6 +69,16 @@ void main() {
     expect(pt.testedChip(today, now, 8, 16), 'Testado hoje às 14:32 · 8 de 16');
   });
 
+  test('yesterday and today stay apart across a daylight saving change', () {
+    // 2026-03-08 is 23 hours long in the US, so the local midnights of
+    // Mar 8 and Mar 9 are less than 24 hours apart.
+    final at = DateTime(2026, 3, 8, 12, 0);
+    final later = DateTime(2026, 3, 9, 12, 0);
+    expect(pt.runDate(at, later), 'Ontem, 12:00');
+    expect(DeviceTestsStrings.dayOffset(at, later), 1);
+    expect(DeviceTestsStrings.dayOffset(DateTime(2026, 3, 7, 23), later), 2);
+  });
+
   test('summary drops the failure part and the date when there are none', () {
     expect(
       pt.summaryLine(

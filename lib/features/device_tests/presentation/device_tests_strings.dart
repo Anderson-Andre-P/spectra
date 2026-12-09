@@ -24,8 +24,9 @@ abstract class DeviceTestsStrings {
 
   /// How [at] relates to [now]: 0 the same day, 1 the day before, else 2.
   static int dayOffset(DateTime at, DateTime now) {
-    final a = DateTime(at.year, at.month, at.day);
-    final n = DateTime(now.year, now.month, now.day);
+    // UTC midnights: calendar days, immune to daylight saving changes.
+    final a = DateTime.utc(at.year, at.month, at.day);
+    final n = DateTime.utc(now.year, now.month, now.day);
     final days = n.difference(a).inDays;
     return days == 0 || days == 1 ? days : 2;
   }
