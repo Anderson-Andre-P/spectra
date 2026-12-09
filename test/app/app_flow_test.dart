@@ -1,5 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spectra/app/app.dart';
@@ -9,12 +9,17 @@ import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/platform/device_channel.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
+import 'package:spectra/features/home/presentation/home_strings_en.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
 import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
 import 'package:spectra/features/device/presentation/pages/system_page.dart';
+import 'package:spectra/features/settings/application/preferences_bloc.dart';
+import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
+import 'package:spectra/features/settings/domain/usecases/save_language.dart';
+import 'package:spectra/features/settings/domain/usecases/save_theme.dart';
 import 'package:spectra/features/splash/presentation/pages/splash_page.dart';
 
 import '../helpers/phone_screen.dart';
@@ -54,7 +59,14 @@ Future<GoRouter> _start(WidgetTester tester) async {
   usePhoneScreen(tester);
   final router = AppRouter.create();
   await tester.pumpWidget(
-    App(router: router, locale: const Locale('pt', 'BR')),
+    BlocProvider(
+      create: (_) => PreferencesBloc(
+        initial: const AppPreferences(language: LanguageChoice.ptBr),
+        saveTheme: sl<SaveTheme>(),
+        saveLanguage: sl<SaveLanguage>(),
+      ),
+      child: App(router: router),
+    ),
   );
   return router;
 }
@@ -121,5 +133,22 @@ void main() {
     await _leaveSplash(tester);
     expect(router.routerDelegate.currentConfiguration.uri.path, AppRoutes.home);
     expect(find.byType(SplashPage), findsNothing);
+  });
+
+  testWidgets('changing the language relabels the open screen at once', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    expect(find.text(const HomeStringsPt().tabHome), findsOneWidget);
+
+    tester
+        .element(find.byType(App))
+        .read<PreferencesBloc>()
+        .add(const LanguageChanged(LanguageChoice.enUs));
+    await tester.pumpAndSettle();
+
+    expect(find.text(const HomeStringsEn().tabHome), findsOneWidget);
+    expect(find.text(const HomeStringsPt().tabHome), findsNothing);
   });
 }
