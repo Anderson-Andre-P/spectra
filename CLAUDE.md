@@ -70,8 +70,9 @@ because they must hold even when a skill is not loaded.
    `AppDurations`, `AppTypography`); asset paths from
    `core/constants/assets/`. Screens are built from `core/widgets`.
    Sizes follow the screen through `flutter_screenutil_plus`, but only
-   inside the tokens (`.w` widths, `.h` heights, `.r` radii and spacing,
-   `.sp` fonts, on the 360 × 690 `AppScreen.designSize`): a widget writes
+   inside the tokens (`.w` widths, `.r` heights, radii and spacing, `.sp`
+   fonts, on the 390 × 844 `AppScreen.designSize`, the FigCraft frame size;
+   never `.h`, so a taller screen does not stretch a box): a widget writes
    `AppSpacing.lg`, never `16.w`. Tokens are getters, so they are not `const`.
 5. **Both themes, always.** Light and dark differ only in colours
    (`AppColors.light` / `AppColors.dark`) and shadows (dark has none). Every
