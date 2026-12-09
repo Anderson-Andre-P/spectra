@@ -12,7 +12,7 @@ export 'app_tone.dart';
 /// [tone] at its end, the [value] with its [unit], a [caption] and a bar
 /// filled to [progress] (0 to 1; no bar when `null`). A reading that does
 /// not change over time, beside the chart cards of the Home. A screen
-/// reader hears [semanticLabel] only.
+/// reader hears [semanticLabel] only; with [onTap] the card is a button.
 class AppMetricCard extends StatelessWidget {
   const AppMetricCard({
     super.key,
@@ -24,6 +24,7 @@ class AppMetricCard extends StatelessWidget {
     this.caption,
     this.progress,
     required this.semanticLabel,
+    this.onTap,
   });
 
   /// The bar's track, and its filled part.
@@ -39,6 +40,9 @@ class AppMetricCard extends StatelessWidget {
   final double? progress;
   final String semanticLabel;
 
+  /// Makes the card a button.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -48,9 +52,12 @@ class AppMetricCard extends StatelessWidget {
     final progress = this.progress;
     return Semantics(
       container: true,
+      button: onTap != null,
       label: semanticLabel,
+      onTap: onTap,
       excludeSemantics: true,
       child: AppCard(
+        onTap: onTap,
         // The frame's 14 sits inside the 1px border.
         padding: EdgeInsets.all(AppSpacing.mdPlus + AppSizes.hairline),
         child: Column(

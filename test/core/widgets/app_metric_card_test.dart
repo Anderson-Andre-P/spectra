@@ -100,4 +100,37 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testBothThemes('with onTap the card is a button that answers the tap', (
+    tester,
+    dark,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await pumpApp(
+      tester,
+      SizedBox(
+        width: 167,
+        child: AppMetricCard(
+          title: 'Armazenamento',
+          icon: Icons.storage,
+          value: '142',
+          semanticLabel: 'Armazenamento, 142 GB',
+          onTap: () => taps++,
+        ),
+      ),
+      dark: dark,
+    );
+    await tester.tap(find.byType(AppMetricCard));
+    expect(taps, 1);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Armazenamento, 142 GB')),
+      matchesSemantics(
+        label: 'Armazenamento, 142 GB',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
 }
