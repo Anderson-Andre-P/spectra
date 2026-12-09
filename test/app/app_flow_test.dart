@@ -35,7 +35,10 @@ import 'package:spectra/features/device/presentation/pages/system_page.dart';
 import 'package:spectra/features/device_tests/application/test_session_bloc.dart';
 import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
+import 'package:spectra/features/device_tests/presentation/pages/display_test_page.dart';
+import 'package:spectra/features/device_tests/presentation/pages/multitouch_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/tests_list_page.dart';
+import 'package:spectra/features/device_tests/presentation/pages/touchscreen_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/tests_shortcut_card.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_header.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
@@ -175,12 +178,32 @@ Widget _placeholderTest(BuildContext context, DeviceTest test) => BlocProvider(
   ),
 );
 
+/// The test screens the app ships, put back after each test that changes
+/// them. Lazy, like every top-level final: first read before any change.
+final _realPages = Map.of(deviceTestPages);
+
+/// Call before changing [deviceTestPages].
+void _restorePagesAfterTest() {
+  final real = _realPages;
+  addTearDown(
+    () => deviceTestPages
+      ..clear()
+      ..addAll(real),
+  );
+}
+
 /// Gives [tests] the stand-in screen until the test ends.
 void _usePlaceholders(Iterable<DeviceTest> tests) {
+  _restorePagesAfterTest();
   for (final t in tests) {
     deviceTestPages[t] = _placeholderTest;
   }
-  addTearDown(deviceTestPages.clear);
+}
+
+/// Takes the screen away from [tests] until the test ends.
+void _withoutScreens(Iterable<DeviceTest> tests) {
+  _restorePagesAfterTest();
+  tests.forEach(deviceTestPages.remove);
 }
 
 /// Opens Sistema › Testes and waits for the list.
@@ -594,6 +617,7 @@ void main() {
           _usePlaceholders(
             DeviceTest.values.where((t) => t != DeviceTest.touchscreen),
           );
+          _withoutScreens([DeviceTest.touchscreen]);
           final router = await _start(tester);
           await _leaveSplash(tester);
           await _openTestsTab(tester);
@@ -617,6 +641,7 @@ void main() {
       tester,
     ) async {
       _usePlaceholders([DeviceTest.display]);
+      _withoutScreens([DeviceTest.touchscreen]);
       final router = await _start(tester);
       await _leaveSplash(tester);
       await _openTestsTab(tester);
@@ -632,6 +657,7 @@ void main() {
     });
 
     testWidgets('a row without a screen yet opens nothing', (tester) async {
+      _withoutScreens([DeviceTest.display]);
       final router = await _start(tester);
       await _leaveSplash(tester);
       await _openTestsTab(tester);
@@ -640,6 +666,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(_path(router), AppRoutes.system);
       expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('the screen tests open their own pages, in order', (
+      tester,
+    ) async {
+      final router = await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+      await tester.tap(find.text(const DeviceTestsStringsPt().testAll));
+      await tester.pumpAndSettle();
+      expect(find.byType(DisplayTestPage), findsOneWidget);
+
+      await tester.tap(find.text(const DeviceTestsStringsPt().skip));
+      await tester.pumpAndSettle();
+      expect(find.byType(TouchscreenTestPage), findsOneWidget);
+
+      await tester.tap(find.text(const DeviceTestsStringsPt().skip));
+      await tester.pumpAndSettle();
+      expect(find.byType(MultitouchTestPage), findsOneWidget);
+      // The fake channel reports no touch limit.
+      expect(find.text('Mínimo 2'), findsOneWidget);
+
+      await tester.tap(find.text(const DeviceTestsStringsPt().skip));
+      await tester.pumpAndSettle();
+      expect(_path(router), AppRoutes.system);
+      expect(find.byType(TestsListPage), findsOneWidget);
     });
   });
 }
