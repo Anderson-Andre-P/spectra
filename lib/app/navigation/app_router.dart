@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants/contact.dart';
 import '../../core/di/injection_container.dart';
+import '../../core/platform/external_links.dart';
 import '../../core/widgets/app_visibility_listener.dart';
 import '../../features/device/application/section_bloc.dart';
 import '../../features/device/application/sensors_bloc.dart';
@@ -36,6 +38,9 @@ import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
+import '../../features/settings/application/help_bloc.dart';
+import '../../features/settings/presentation/help_strings.dart';
+import '../../features/settings/presentation/pages/help_page.dart';
 import '../../features/settings/presentation/pages/privacy_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/pages/terms_page.dart';
@@ -129,6 +134,20 @@ abstract final class AppRouter {
           onOpenTerms: () => context.push(AppRoutes.terms),
           onOpenPrivacy: () => context.push(AppRoutes.privacy),
           onOpenAbout: () => context.push(AppRoutes.about),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.help,
+        builder: (context, state) => BlocProvider(
+          create: (_) => HelpBloc(HelpStrings.of(context).faq),
+          child: HelpPage(
+            onBack: context.pop,
+            onEmail: () => sl<ExternalLinks>().email(
+              Contact.email,
+              subject: Contact.emailSubject,
+            ),
+            onOpenSite: () => sl<ExternalLinks>().open(Contact.site),
+          ),
         ),
       ),
       GoRoute(

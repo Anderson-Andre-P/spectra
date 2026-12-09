@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +21,10 @@ import 'package:spectra/features/settings/application/preferences_bloc.dart';
 import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
 import 'package:spectra/features/settings/domain/usecases/save_language.dart';
 import 'package:spectra/features/settings/domain/usecases/save_theme.dart';
+import 'package:spectra/features/settings/presentation/help_strings_pt.dart';
+import 'package:spectra/features/settings/presentation/pages/help_page.dart';
 import 'package:spectra/features/settings/presentation/pages/settings_page.dart';
+import 'package:spectra/features/settings/presentation/settings_strings_pt.dart';
 import 'package:spectra/features/splash/presentation/pages/splash_page.dart';
 
 import '../helpers/phone_screen.dart';
@@ -168,5 +172,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(OverviewPage), findsOneWidget);
     expect(find.text(const HomeStringsPt().tabHardware), findsOneWidget);
+  });
+
+  testWidgets('settings opens the help center, which filters and goes back', (
+    tester,
+  ) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(const SettingsStringsPt().helpCenter));
+    await tester.pumpAndSettle();
+    expect(find.byType(HelpPage), findsOneWidget);
+    expect(find.text(const HelpStringsPt().heading), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('help-search')), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.text(const HelpStringsPt().emptyTitle), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsPage), findsOneWidget);
   });
 }
