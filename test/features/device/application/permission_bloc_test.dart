@@ -1,0 +1,257 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/core/error/failure.dart';
+import 'package:spectra/core/error/result.dart';
+import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/features/device/application/permission_bloc.dart';
+import 'package:spectra/features/device/domain/entities/app_permission.dart';
+import 'package:spectra/features/device/domain/usecases/open_permission_settings.dart';
+
+const _denied = PermissionStatus(state: PermissionState.denied);
+const _declined = PermissionStatus(
+  state: PermissionState.denied,
+  declined: true,
+);
+const _granted = PermissionStatus(state: PermissionState.granted);
+const _forever = PermissionStatus(state: PermissionState.permanentlyDenied);
+const _serviceOff = PermissionStatus(
+  state: PermissionState.granted,
+  serviceOn: false,
+);
+
+class _Check implements UseCase<PermissionStatus, AppPermission> {
+  _Check(this.statuses);
+
+  final Map<AppPermission, Result<PermissionStatus>> statuses;
+
+  @override
+  Future<Result<PermissionStatus>> call(AppPermission params) async =>
+      statuses[params]!;
+}
+
+class _Request implements UseCase<PermissionStatus, AppPermission> {
+  _Request(this.result);
+
+  final PermissionStatus result;
+  final calls = <AppPermission>[];
+
+  @override
+  Future<Result<PermissionStatus>> call(AppPermission params) async {
+    calls.add(params);
+    return Success(result);
+  }
+}
+
+class _Decline implements UseCase<void, AppPermission> {
+  final calls = <AppPermission>[];
+
+  @override
+  Future<Result<void>> call(AppPermission params) async {
+    calls.add(params);
+    return const Success<void>(null);
+  }
+}
+
+class _Open implements UseCase<void, PermissionSettings> {
+  final calls = <PermissionSettings>[];
+
+  @override
+  Future<Result<void>> call(PermissionSettings params) async {
+    calls.add(params);
+    return const Success<void>(null);
+  }
+}
+
+void main() {
+  late Map<AppPermission, Result<PermissionStatus>> statuses;
+  late _Check check;
+  late _Request request;
+  late _Decline decline;
+  late _Open open;
+
+  setUp(() {
+    statuses = {
+      AppPermission.location: const Success(_denied),
+      AppPermission.phone: const Success(_denied),
+    };
+    check = _Check(statuses);
+    request = _Request(_granted);
+    decline = _Decline();
+    open = _Open();
+  });
+
+  PermissionBloc build() => PermissionBloc(check, request, decline, open);
+
+  PermissionsState at({
+    required Map<AppPermission, PermissionStatus> map,
+    AppPermission? notice,
+    int id = 0,
+    bool justGranted = false,
+  }) => PermissionsState(
+    statuses: map,
+    notice: notice,
+    noticeId: id,
+    justGranted: justGranted,
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'both denied: notice location, then phone, then none',
+    build: build,
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionNotNow(AppPermission.location));
+      b.add(const PermissionNotNow(AppPermission.phone));
+    },
+    expect: () => [
+      at(
+        map: {AppPermission.location: _denied, AppPermission.phone: _denied},
+        notice: AppPermission.location,
+        id: 1,
+      ),
+      at(
+        map: {AppPermission.location: _declined, AppPermission.phone: _denied},
+        notice: AppPermission.phone,
+        id: 2,
+      ),
+      at(
+        map: {
+          AppPermission.location: _declined,
+          AppPermission.phone: _declined,
+        },
+        id: 2,
+      ),
+    ],
+    verify: (_) =>
+        expect(decline.calls, [AppPermission.location, AppPermission.phone]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'declined location on start: notice phone only',
+    build: () {
+      statuses[AppPermission.location] = const Success(_declined);
+      return build();
+    },
+    act: (b) => b.add(const PermissionsTabShown()),
+    expect: () => [
+      at(
+        map: {AppPermission.location: _declined, AppPermission.phone: _denied},
+        notice: AppPermission.phone,
+        id: 1,
+      ),
+    ],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'both granted: no notice',
+    build: () {
+      statuses[AppPermission.location] = const Success(_granted);
+      statuses[AppPermission.phone] = const Success(_granted);
+      return build();
+    },
+    act: (b) => b.add(const PermissionsTabShown()),
+    expect: () => [
+      at(
+        map: {AppPermission.location: _granted, AppPermission.phone: _granted},
+      ),
+    ],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'the tab shown twice starts the flow once',
+    build: build,
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionsTabShown());
+    },
+    expect: () => [isA<PermissionsState>()],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'allowing asks the system, marks it granted and moves to the next notice',
+    build: build,
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.location));
+    },
+    skip: 1,
+    expect: () => [
+      at(
+        map: {AppPermission.location: _granted, AppPermission.phone: _denied},
+        notice: AppPermission.phone,
+        id: 2,
+        justGranted: true,
+      ),
+    ],
+    verify: (_) => expect(request.calls, [AppPermission.location]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'permanently denied: notice stays, settings open the app page, '
+    'recheck granted sets justGranted',
+    build: () {
+      statuses[AppPermission.location] = const Success(_forever);
+      statuses[AppPermission.phone] = const Success(_granted);
+      return build();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionSettingsOpened(AppPermission.location));
+      await Future<void>.delayed(Duration.zero);
+      statuses[AppPermission.location] = const Success(_granted);
+      b.add(const PermissionsRechecked());
+    },
+    expect: () => [
+      at(
+        map: {AppPermission.location: _forever, AppPermission.phone: _granted},
+        notice: AppPermission.location,
+        id: 1,
+      ),
+      at(
+        map: {AppPermission.location: _granted, AppPermission.phone: _granted},
+        id: 1,
+        justGranted: true,
+      ),
+    ],
+    verify: (_) => expect(open.calls, [PermissionSettings.app]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'granted with location services off: no notice, settings open location',
+    build: () {
+      statuses[AppPermission.location] = const Success(_serviceOff);
+      statuses[AppPermission.phone] = const Success(_granted);
+      return build();
+    },
+    act: (b) {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionSettingsOpened(AppPermission.location));
+    },
+    expect: () => [
+      at(
+        map: {
+          AppPermission.location: _serviceOff,
+          AppPermission.phone: _granted,
+        },
+      ),
+    ],
+    verify: (_) => expect(open.calls, [PermissionSettings.location]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'a failed recheck keeps the previous status',
+    build: build,
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      await Future<void>.delayed(Duration.zero);
+      statuses[AppPermission.location] = const ResultFailure(UnexpectedFailure());
+      b.add(const PermissionsRechecked());
+    },
+    skip: 1,
+    expect: () => [
+      at(
+        map: {AppPermission.location: _denied, AppPermission.phone: _denied},
+        id: 1,
+      ),
+    ],
+  );
+}

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/platform/device_channel.dart';
 import '../../core/usecase/usecase.dart';
+import 'application/permission_bloc.dart';
 import 'application/section_bloc.dart';
 import 'application/sensors_bloc.dart';
 import 'application/tab_bloc.dart';
@@ -101,7 +102,8 @@ void registerDeviceFeature(GetIt sl) {
         sl(),
       ),
     )
-    ..registerFactory(TabBloc.new);
+    ..registerFactory(TabBloc.new)
+    ..registerFactory(() => PermissionBloc(sl(), sl(), sl(), sl()));
 }
 
 /// Registers a factory of [SectionBloc<T>]: the usecase is built from the
