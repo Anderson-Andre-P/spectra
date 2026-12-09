@@ -43,6 +43,7 @@ class HistoryService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        requested = true // also after a sticky restart in a new process
         store = HistoryStore(this)
         cpu = CpuCollector()
         gpu = GpuCollector(this)
@@ -52,15 +53,19 @@ class HistoryService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            // "Parar" in the notification: turn the switch off and leave.
-            setEnabled(this, false)
+        val action = intent?.action
+        if (action == ACTION_STOP || action == ACTION_HALT) {
+            // Delivered with startService, never fgRequired. Any earlier
+            // startForegroundService was handled first (start commands are
+            // delivered in order), so it already called startForeground.
+            // "Parar" also turns the switch off; a halt from Dart does not.
+            if (action == ACTION_STOP) setEnabled(this, false)
             stopSelf()
             return START_NOT_STICKY
         }
         // Started with startForegroundService (or restarted by the system):
         // startForeground must come first, even when we are about to stop.
-        if (!goForeground() || !isEnabled(this)) {
+        if (!goForeground()) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -69,15 +74,23 @@ class HistoryService : Service() {
             val t = HandlerThread("spectra-history").also { it.start() }
             thread = t
             handler = Handler(t.looper).also { h ->
-                // The first CPU read only primes the delta; the first point comes one interval later.
-                h.post { safe { cpu.usage() } }
-                h.postDelayed(sample, INTERVAL_MS)
+                h.post {
+                    // The flag is read here, off the main thread.
+                    if (!isEnabled(this)) {
+                        stopSelf()
+                        return@post
+                    }
+                    // The first CPU read only primes the delta; the first point comes one interval later.
+                    safe { cpu.usage() }
+                    h.postDelayed(sample, INTERVAL_MS)
+                }
             }
         }
         return START_STICKY
     }
 
     override fun onDestroy() {
+        requested = false
         handler?.removeCallbacksAndMessages(null)
         thread?.quitSafely()
         handler = null
@@ -175,9 +188,15 @@ class HistoryService : Service() {
         private const val NOTIFICATION_ID = 4101
         private const val CHANNEL_ID = "history"
         private const val ACTION_STOP = "app.spectra.history.STOP"
+        private const val ACTION_HALT = "app.spectra.history.HALT"
         private const val PREFS = "spectra_history"
         private const val KEY_ENABLED = "enabled"
 
+        /** True from [start] until the service is destroyed: a start may still be pending. */
+        @Volatile
+        private var requested = false
+
+        /** Reads the flag; call it off the main thread (first read loads the prefs file). */
         fun isEnabled(context: Context): Boolean = safe {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true)
         } ?: true
@@ -185,7 +204,7 @@ class HistoryService : Service() {
         fun setEnabled(context: Context, on: Boolean) {
             safe {
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit().putBoolean(KEY_ENABLED, on).commit()
+                    .edit().putBoolean(KEY_ENABLED, on).apply()
             }
         }
 
@@ -194,6 +213,7 @@ class HistoryService : Service() {
             if (!isEnabled(context)) return false
             return try {
                 val intent = Intent(context, HistoryService::class.java)
+                requested = true // before the call: a stop right after must halt it
                 if (Build.VERSION.SDK_INT >= 26) {
                     context.startForegroundService(intent)
                 } else {
@@ -205,10 +225,22 @@ class HistoryService : Service() {
             }
         }
 
-        fun stop(context: Context): Boolean = try {
-            context.stopService(Intent(context, HistoryService::class.java))
-        } catch (_: Throwable) {
-            false
+        /**
+         * Stops the service. A plain stopService between startForegroundService
+         * and onStartCommand would crash the app (the service never called
+         * startForeground), so a running or pending service is sent a halt
+         * command instead, handled after any pending start.
+         */
+        fun stop(context: Context): Boolean {
+            if (!requested) return false
+            return try {
+                context.startService(Intent(context, HistoryService::class.java).setAction(ACTION_HALT))
+                true
+            } catch (_: Throwable) {
+                // startService refused (app in background on API 26+): only
+                // Dart calls this, from a visible screen, so this is a last resort.
+                safe { context.stopService(Intent(context, HistoryService::class.java)) } ?: false
+            }
         }
     }
 }

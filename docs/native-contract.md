@@ -149,8 +149,10 @@ else `versionCode`). Either is `null` when the lookup fails.
 A foreground service (`device/HistoryService.kt`) samples the overview
 readings every **10 s** while the "background history" flag is on, and
 `device/HistoryStore.kt` keeps them in an app-private file
-(`files/history.csv`, one point per line), trimmed to the last **70 min**
-on every write. The service samples at the same rate whether the app is
+(`files/history.csv`, one point per line). Each point is appended; the file
+is rewritten to the last **70 min** every 30 appends (5 min) and right away
+when the clock went back (stored points more than 60 s after the new one
+are dropped). `history` ignores points older than 70 min in between. The service samples at the same rate whether the app is
 open or not; the 2-s live resolution comes from Dart. It is never started
 at boot: only `startHistory` starts it.
 
@@ -166,7 +168,10 @@ at boot: only `startHistory` starts it.
 - Method `startHistory`, no arguments, returns `bool`: starts the service
   (`startForegroundService` on API 26+) only when the flag is on; `false`
   when the flag is off or the system refuses.
-- Method `stopHistory`, no arguments, returns `bool` (`stopService`).
+- Method `stopHistory`, no arguments, returns `bool`: when a start was
+  requested, sends the service a halt command with `startService` (handled
+  after any pending start, so it never stops a service before its
+  `startForeground`); `false` when there was nothing to stop.
 - Method `historyEnabled`, no arguments, returns `bool`: the flag
   (`SharedPreferences` `spectra_history`, key `enabled`, default `true`).
 - Method `setHistoryEnabled`, argument `{'on': bool}`, returns `bool`
@@ -179,6 +184,8 @@ at boot: only `startHistory` starts it.
   `res/values{,-pt-rBR,-es}/strings.xml`. If `POST_NOTIFICATIONS` (API 33+,
   asked by Dart) is denied, the service still runs and the system hides
   the notification.
+- The flag and start/stop calls run on the channel's single worker thread
+  (in call order) and answer on the main thread.
 - None of these methods throws to Dart; Dart treats a missing channel as
   empty list / no-op / `false`.
 

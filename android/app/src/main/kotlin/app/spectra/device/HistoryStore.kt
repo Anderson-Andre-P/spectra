@@ -6,35 +6,58 @@ import java.io.File
 /**
  * The readings history on disk: an app-private text file, one point per
  * line (`at,cpu,gpu,ram,battery,cpuTemp,batteryTemp`, an empty field is
- * `null`), trimmed to the last [KEEP_MS] on every write.
+ * `null`). Each point is appended; the file is rewritten without old points
+ * only every [TRIM_EVERY] appends (and after the clock went back), and
+ * [since] ignores points older than [KEEP_MS] in between.
  */
 class HistoryStore(context: Context) {
     private val file = File(context.applicationContext.filesDir, FILE_NAME)
 
-    /** Adds [point] and drops the points older than [KEEP_MS]. */
+    /** Adds [point]; trims the file every [TRIM_EVERY] appends or after a clock jump back. */
     fun append(point: HistoryPoint) {
         synchronized(lock) {
             safe {
-                val cutoff = point.at - KEEP_MS
-                val kept = lines().filter { line ->
-                    val at = line.substringBefore(',').toLongOrNull()
-                    at != null && at >= cutoff
+                // The first append in a process trims (appends == 0), which also sets lastAt.
+                val clockWentBack = lastAt > point.at + FUTURE_SLACK_MS
+                if (appends % TRIM_EVERY == 0 || clockWentBack) {
+                    rewrite(point)
+                } else {
+                    file.appendText(point.toLine() + "\n")
+                    lastAt = maxOf(lastAt, point.at)
                 }
-                val tmp = File(file.path + ".tmp")
-                tmp.writeText((kept + point.toLine()).joinToString("\n", postfix = "\n"))
-                if (!tmp.renameTo(file)) {
-                    file.writeText(tmp.readText())
-                    tmp.delete()
-                }
+                appends++
             }
         }
     }
 
-    /** The points taken at or after [sinceMillis], oldest first, as channel maps. */
+    /**
+     * Rewrites the file with the points in
+     * `[point.at - KEEP_MS, point.at + FUTURE_SLACK_MS]` plus [point]: drops
+     * old points and points from before a clock jump back.
+     */
+    private fun rewrite(point: HistoryPoint) {
+        val cutoff = point.at - KEEP_MS
+        val ceiling = point.at + FUTURE_SLACK_MS
+        val kept = lines().filter { line ->
+            val at = line.substringBefore(',').toLongOrNull()
+            at != null && at in cutoff..ceiling
+        }
+        val tmp = File(file.path + ".tmp")
+        tmp.writeText((kept + point.toLine()).joinToString("\n", postfix = "\n"))
+        if (!tmp.renameTo(file)) {
+            file.writeText(tmp.readText())
+            tmp.delete()
+        }
+        lastAt = kept.maxOfOrNull { it.substringBefore(',').toLong() }
+            ?.let { maxOf(it, point.at) } ?: point.at
+    }
+
+    /** The points taken at or after [sinceMillis] (and within [KEEP_MS]), oldest first, as channel maps. */
     fun since(sinceMillis: Long): List<Map<String, Any?>> = synchronized(lock) {
         safe {
+            val from = maxOf(sinceMillis, System.currentTimeMillis() - KEEP_MS)
             lines().mapNotNull { HistoryPoint.parse(it) }
-                .filter { it.at >= sinceMillis }
+                .filter { it.at >= from }
                 .sortedBy { it.at }
                 .map { it.toMap() }
         } ?: emptyList()
@@ -47,6 +70,16 @@ class HistoryStore(context: Context) {
         /** 60 minutes of charts plus a 10-minute margin. */
         const val KEEP_MS = 70L * 60 * 1000
         private const val FILE_NAME = "history.csv"
+
+        /** Rewrite (trim) the file once every 30 appends: every 5 min at 10 s. */
+        const val TRIM_EVERY = 30
+
+        /** A stored point this far after a new one means the clock went back. */
+        const val FUTURE_SLACK_MS = 60_000L
+
+        // Process-wide, guarded by [lock], like the file itself.
+        private var appends = 0
+        private var lastAt = Long.MIN_VALUE
 
         /** Shared by every instance: the service and the channel run on different threads. */
         private val lock = Any()

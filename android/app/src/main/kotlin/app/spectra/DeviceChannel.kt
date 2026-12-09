@@ -70,9 +70,9 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
         when (call.method) {
             "openLocationSettings" -> return openLocationSettings(result)
             "history" -> return history(call, result)
-            "startHistory" -> return result.success(safe { HistoryService.start(app) } ?: false)
-            "stopHistory" -> return result.success(safe { HistoryService.stop(app) } ?: false)
-            "historyEnabled" -> return result.success(safe { HistoryService.isEnabled(app) } ?: true)
+            "startHistory" -> return onWorker(result) { safe { HistoryService.start(app) } ?: false }
+            "stopHistory" -> return onWorker(result) { safe { HistoryService.stop(app) } ?: false }
+            "historyEnabled" -> return onWorker(result) { safe { HistoryService.isEnabled(app) } ?: true }
             "setHistoryEnabled" -> return setHistoryEnabled(call, result)
         }
         if (call.method != "read") {
@@ -112,11 +112,28 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
             result.success(false)
             return
         }
-        safe {
-            HistoryService.setEnabled(app, on)
-            if (!on) HistoryService.stop(app)
+        onWorker(result) {
+            safe {
+                HistoryService.setEnabled(app, on)
+                if (!on) HistoryService.stop(app)
+            }
+            true
         }
-        result.success(true)
+    }
+
+    /**
+     * Runs [block] on the single worker (prefs and file I/O stay off the main
+     * thread, and history calls keep their order), then answers on main.
+     */
+    private fun onWorker(result: MethodChannel.Result, block: () -> Any?) {
+        worker.execute {
+            val value = try {
+                block()
+            } catch (_: Throwable) {
+                null
+            }
+            main.post { result.success(value) }
+        }
     }
 
     private fun openLocationSettings(result: MethodChannel.Result) {
