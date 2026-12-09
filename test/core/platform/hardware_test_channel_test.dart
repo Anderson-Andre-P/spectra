@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/error/app_exception.dart';
@@ -141,6 +143,42 @@ void main() {
     final sub = channel.volumeKeys().listen(seen.add);
     await Future<void>.delayed(Duration.zero);
     expect(seen, ['up', 'down']);
+    await sub.cancel();
+    expect(cancelled, isTrue);
+  });
+
+  test(
+    'a pending playRecording resolves when discardRecording is called',
+    () async {
+      final pending = Completer<Object?>();
+      messenger.setMockMethodCallHandler(method, (call) async {
+        if (call.method == 'playRecording') return pending.future;
+        pending.complete(false);
+        return null;
+      });
+      var done = false;
+      final play = channel.playRecording().then((_) => done = true);
+      await Future<void>.delayed(Duration.zero);
+      expect(done, isFalse);
+      await channel.discardRecording();
+      await play;
+      expect(done, isTrue);
+    },
+  );
+
+  test('cancelling record reaches native', () async {
+    var cancelled = false;
+    messenger.setMockStreamHandler(
+      recording,
+      MockStreamHandler.inline(
+        onListen: (_, sink) => sink.success({'level': 0.1, 'elapsedMs': 100}),
+        onCancel: (_) => cancelled = true,
+      ),
+    );
+    final seen = <Map<String, Object?>>[];
+    final sub = channel.record().listen(seen.add);
+    await Future<void>.delayed(Duration.zero);
+    expect(seen, hasLength(1));
     await sub.cancel();
     expect(cancelled, isTrue);
   });
