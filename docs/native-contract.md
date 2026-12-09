@@ -256,8 +256,19 @@ Interactive tests use their own channels; the Dart side is
   and emits `'up'` or `'down'` on each down (key repeats are consumed but
   not sent). Cancelling releases them. Releasing on pause
   leaves the stream open but silent; Dart listens again to capture again.
+- `EventChannel('app.spectra/headphones')`: `true` while an output of type
+  `TYPE_WIRED_HEADSET`, `TYPE_WIRED_HEADPHONES`, `TYPE_USB_HEADSET`,
+  `TYPE_BLUETOOTH_A2DP`, `TYPE_BLUETOOTH_SCO`, `TYPE_BLE_HEADSET` or
+  `TYPE_BLE_SPEAKER` is connected (`AudioManager.getDevices(
+  GET_DEVICES_OUTPUTS)`), else `false`. Listening emits the current value,
+  then each change (an `AudioDeviceCallback` on the main looper; an equal
+  value is not sent again). Cancelling and engine detach unregister the
+  callback; an Activity pause does not (nothing is held). Dart: no native
+  side (iOS) emits a single `false` and closes; a native error is
+  `UnavailableException`.
 - Gating: a missing native side never errors on an EventChannel, so callers
-  gate the streams on the `tests` capabilities.
+  gate the streams on the `tests` capabilities (`headphones` reads as
+  `false` instead).
 - Lifecycle: native releases the torch and volume-key capture and stops the
   tone, vibration, recording and playback when the Activity pauses or is
   destroyed and when the engine detaches. A showing fingerprint prompt is
@@ -270,7 +281,7 @@ Interactive tests use their own channels; the Dart side is
 ## Android manifest
 
 Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
-`BLUETOOTH` (maxSdk 30), `NFC`, `VIBRATE`, `USE_BIOMETRIC`, plus `<queries>` for the launcher intent.
+`BLUETOOTH` (maxSdk 30), `NFC`, `VIBRATE`, `USE_BIOMETRIC`, `MODIFY_AUDIO_SETTINGS`, plus `<queries>` for the launcher intent.
 Runtime permissions, asked in context on the Network tab and never at launch:
 `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Wi-Fi name) and
 `READ_PHONE_STATE` (network type). Until granted, those fields stay null.
