@@ -11,9 +11,9 @@ void main() {
     });
 
     test('calls onFailure for ResultFailure', () {
-      const Result<int> result = ResultFailure(NetworkFailure());
+      const Result<int> result = ResultFailure(UnavailableFailure());
       final out = result.fold((v) => 'ok', (f) => f.message);
-      expect(out, const NetworkFailure().message);
+      expect(out, const UnavailableFailure().message);
     });
   });
 
@@ -24,7 +24,7 @@ void main() {
     });
 
     test('passes the same failure through', () {
-      const failure = ServerFailure(statusCode: 500);
+      const failure = UnexpectedFailure();
       const Result<int> result = ResultFailure(failure);
       final mapped = result.map((v) => '$v');
       expect(mapped, const ResultFailure<String>(failure));
@@ -36,14 +36,8 @@ void main() {
     expect(const Success(1), isNot(const Success(2)));
   });
 
-  test('failures with the same data compare equal', () {
-    expect(
-      const ServerFailure(statusCode: 404),
-      const ServerFailure(statusCode: 404),
-    );
-    expect(
-      const ServerFailure(statusCode: 404),
-      isNot(const ServerFailure(statusCode: 500)),
-    );
+  test('failures with the same message compare equal', () {
+    expect(const UnexpectedFailure('a'), const UnexpectedFailure('a'));
+    expect(const UnexpectedFailure('a'), isNot(const UnexpectedFailure('b')));
   });
 }

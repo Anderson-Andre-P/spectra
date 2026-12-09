@@ -19,45 +19,6 @@ final class UnexpectedFailure extends Failure {
   const UnexpectedFailure([super.message = 'Algo deu errado. Tente de novo.']);
 }
 
-/// No connection, timeout or transport error.
-final class NetworkFailure extends Failure {
-  const NetworkFailure([
-    super.message = 'Sem conexão. Tente de novo em instantes.',
-  ]);
-}
-
-/// The session or the credentials were rejected.
-final class UnauthorizedFailure extends Failure {
-  const UnauthorizedFailure([
-    super.message = 'Sua sessão expirou. Entre novamente.',
-  ]);
-}
-
-/// The server answered with an error status.
-final class ServerFailure extends Failure {
-  const ServerFailure({
-    required this.statusCode,
-    String message = 'Não foi possível concluir. Tente de novo.',
-  }) : super(message);
-
-  final int statusCode;
-
-  @override
-  List<Object?> get props => [...super.props, statusCode];
-}
-
-/// Input rejected before reaching a repository (e.g. invalid e-mail).
-final class ValidationFailure extends Failure {
-  const ValidationFailure(super.message);
-}
-
-/// Reading or writing local storage failed.
-final class StorageFailure extends Failure {
-  const StorageFailure([
-    super.message = 'Não foi possível acessar os dados do aparelho.',
-  ]);
-}
-
 /// The device or the operating system does not expose this reading.
 final class UnavailableFailure extends Failure {
   const UnavailableFailure([
