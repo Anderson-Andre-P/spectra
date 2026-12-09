@@ -23,6 +23,7 @@ typedef _Pair = (String fg, String bg);
 void main() {
   Map<String, Color> roles(AppColors c) => {
     'screen': c.screen,
+    'sunken': c.sunken,
     'card': c.card,
     'field': c.field,
     'raised': c.raised,
@@ -31,6 +32,7 @@ void main() {
     'textMuted': c.textMuted,
     'onPrimary': c.onPrimary,
     'primary': c.primary,
+    'primaryHover': c.primaryHover,
     'primarySubtle': c.primarySubtle,
     'primaryForeground': c.primaryForeground,
     'link': c.link,
@@ -67,10 +69,12 @@ void main() {
     ('textMuted', 'field'),
     ('textMuted', 'primarySubtle'),
     ('onPrimary', 'primary'),
-    ('onPrimary', 'success'),
+    ('onPrimary', 'primaryHover'),
+    ('onPrimary', 'successStrong'),
+    ('onPrimary', 'alertStrong'),
+    ('onPrimary', 'dangerStrong'),
+    ('onPrimary', 'infoStrong'),
     ('link', 'card'),
-    ('primary', 'card'),
-    ('primary', 'primarySubtle'),
     ('primaryForeground', 'card'),
     ('primaryForeground', 'screen'),
     ('primaryForeground', 'raised'),
@@ -89,11 +93,16 @@ void main() {
     ('inverseLink', 'inverse'),
   ];
 
+  /// 3:1 also covers large text (the 23 px bold brand and About title in
+  /// [primary] on the screen).
   const ui = <_Pair>[
     ('focus', 'card'),
     ('focus', 'screen'),
+    ('focus', 'field'),
     ('textMuted', 'card'),
     ('primary', 'card'),
+    ('primary', 'screen'),
+    ('primary', 'sunken'),
     ('alert', 'card'),
     ('alert', 'alertSubtle'),
     ('borderStrong', 'card'),

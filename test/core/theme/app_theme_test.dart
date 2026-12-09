@@ -35,10 +35,11 @@ void main() {
 
     test('dark uses the dark design-system values', () {
       final c = AppTheme.dark().extension<AppColors>()!;
-      expect(c.primary, const Color(0xFF5B92F0));
+      expect(c.primary, const Color(0xFF2B6BE2));
+      expect(c.primaryHover, const Color(0xFF2259C2));
       expect(c.screen, const Color(0xFF0E1626));
       expect(c.card, const Color(0xFF16213A));
-      expect(c.onPrimary, const Color(0xFF08122A));
+      expect(c.onPrimary, const Color(0xFFFFFFFF));
     });
 
     test('lerp at 1 reaches the target palette', () {
@@ -54,7 +55,23 @@ void main() {
       expect(AppTheme.light().brightness, Brightness.light);
       expect(AppTheme.dark().brightness, Brightness.dark);
       expect(AppTheme.light().scaffoldBackgroundColor, const Color(0xFFF7F9FB));
-      expect(AppTheme.dark().colorScheme.primary, const Color(0xFF5B92F0));
+      expect(AppTheme.dark().colorScheme.primary, const Color(0xFF2B6BE2));
+    });
+
+    test('white goes on the solid blue in both themes', () {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+        expect(theme.colorScheme.onPrimary, const Color(0xFFFFFFFF));
+      }
+    });
+
+    test('content on the tint and on error follows the palette', () {
+      for (final (theme, c) in [
+        (AppTheme.light(), AppColors.light),
+        (AppTheme.dark(), AppColors.dark),
+      ]) {
+        expect(theme.colorScheme.onPrimaryContainer, c.primaryForeground);
+        expect(theme.colorScheme.onError, c.card);
+      }
     });
 
     test('dark mode has no shadows', () {

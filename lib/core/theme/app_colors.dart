@@ -43,16 +43,20 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.inverseLink,
   });
 
-  /// Main action, active tab, link, selection.
+  /// Solid blue fill: the main button, the selected segment, the hero
+  /// card, solid badges, progress fills. Whatever sits on it uses
+  /// [onPrimary]. As text only at large sizes (the brand title); smaller
+  /// blue text and icons use [primaryForeground].
   final Color primary;
 
-  /// Pressed / hover state of the main action.
+  /// Pressed / hover state of the main action (darker, still under
+  /// [onPrimary]).
   final Color primaryHover;
 
   /// Active chip background, highlighted icon, tonal band.
   final Color primarySubtle;
 
-  /// Text and icons on solid primary.
+  /// Text and icons on solid [primary]: white in both themes.
   final Color onPrimary;
 
   /// Blue text and icons drawn on a surface ([screen], [card], [raised])
@@ -197,10 +201,10 @@ class AppColors extends ThemeExtension<AppColors> {
   );
 
   static const dark = AppColors(
-    primary: Color(0xFF5B92F0),
-    primaryHover: Color(0xFF7BA8F5),
+    primary: Color(0xFF2B6BE2),
+    primaryHover: Color(0xFF2259C2),
     primarySubtle: Color(0xFF16294A),
-    onPrimary: Color(0xFF08122A),
+    onPrimary: Color(0xFFFFFFFF),
     primaryForeground: Color(0xFF9FBDF0),
     screen: Color(0xFF0E1626),
     card: Color(0xFF16213A),
