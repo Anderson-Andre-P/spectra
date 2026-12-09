@@ -42,6 +42,16 @@ final class CpuCore extends Equatable {
   ];
 }
 
+/// Where [CpuInfo.usagePercent] comes from.
+enum CpuUsageSource {
+  /// Measured from `/proc/stat` (old Android).
+  stat,
+
+  /// Estimated from the cores' current speed against their range (Android
+  /// 8+ denies `/proc/stat` to apps): a load, not a measured use.
+  frequency,
+}
+
 /// The processor: chipset, cores and load.
 final class CpuInfo extends Equatable {
   const CpuInfo({
@@ -52,6 +62,7 @@ final class CpuInfo extends Equatable {
     this.cores = const [],
     this.coreCount,
     this.usagePercent,
+    this.usageSource,
   });
 
   final String? chipset;
@@ -63,6 +74,9 @@ final class CpuInfo extends Equatable {
 
   /// Measured by the platform; `null` when it cannot be read.
   final double? usagePercent;
+
+  /// How [usagePercent] was read; `null` when the platform gives neither.
+  final CpuUsageSource? usageSource;
 
   /// The measured usage, or the cores' speed against their maximum when the
   /// platform cannot measure it.
@@ -97,5 +111,6 @@ final class CpuInfo extends Equatable {
     cores,
     coreCount,
     usagePercent,
+    usageSource,
   ];
 }

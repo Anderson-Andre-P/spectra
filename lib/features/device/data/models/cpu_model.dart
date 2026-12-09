@@ -11,6 +11,11 @@ CpuInfo cpuFromMap(Map<String, Object?> raw) {
     governor: m.str('governor'),
     coreCount: m.integer('coreCount'),
     usagePercent: m.decimal('usagePercent'),
+    usageSource: switch (m.str('usageSource')) {
+      'stat' => CpuUsageSource.stat,
+      'frequency' => CpuUsageSource.frequency,
+      _ => null,
+    },
     cores: [
       for (final c in m.maps('cores'))
         CpuCore(

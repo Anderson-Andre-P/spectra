@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device/data/models/cpu_model.dart';
+import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 
 void main() {
   test('parses the cpu section', () {
@@ -32,6 +33,23 @@ void main() {
 
   test('a measured usage wins over the fallback', () {
     expect(cpuFromMap({'usagePercent': 38}).usage, 38);
+  });
+
+  test('reads where the usage comes from', () {
+    expect(
+      cpuFromMap({'usagePercent': 38, 'usageSource': 'stat'}).usageSource,
+      CpuUsageSource.stat,
+    );
+    expect(
+      cpuFromMap({'usagePercent': 41, 'usageSource': 'frequency'}).usageSource,
+      CpuUsageSource.frequency,
+    );
+  });
+
+  test('a missing or unknown usage source is null', () {
+    expect(cpuFromMap({}).usageSource, isNull);
+    expect(cpuFromMap({'usageSource': 'magic'}).usageSource, isNull);
+    expect(cpuFromMap({'usageSource': 3}).usageSource, isNull);
   });
 
   test('an empty map gives an empty cpu', () {
