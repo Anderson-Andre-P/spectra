@@ -103,7 +103,8 @@ readable (empty list otherwise), `zoneCount`.
 ### `sensors`
 `total` (count of `Sensor`s), `available`: list of type keys among
 `accelerometer, gyroscope, magnetometer, light, proximity, barometer,
-ambientTemperature, gravity, stepCounter`. Live values come from the
+ambientTemperature, gravity, stepCounter`. `proximityMaxCm` (double,
+`Sensor.maximumRange` of the default proximity sensor; null without one). Live values come from the
 EventChannel as `{accelerometer: [x,y,z], gyroscope: [x,y,z], magnetometer:
 [x,y,z], gravity: [x,y,z], light: [lux], proximity: [cm], barometer: [hPa],
 ambientTemperature: [°C], stepCounter: [steps]}` — only keys with a sensor and
@@ -152,8 +153,13 @@ Capability checks, not interactive tests: `display` (bool), `multitouchPoints`
 (int, from `FEATURE_TOUCHSCREEN_MULTITOUCH_*`), `flashlight`, `loudspeaker`
 (`FEATURE_AUDIO_OUTPUT`), `microphone`, `proximity`, `lightSensor`,
 `vibration` (`Vibrator.hasVibrator`), `fingerprint`
-(`FEATURE_FINGERPRINT`/`BiometricManager`), `volumeButtons` (always null: not
-detectable).
+(API ≥ 29: `BiometricManager.canAuthenticate()` is not `NO_HARDWARE`/
+`HW_UNAVAILABLE`; API 28: `FEATURE_FINGERPRINT`; below 28: `false`),
+`volumeButtons` (always null: not detectable), `earpiece`
+(`AudioManager.getDevices(GET_DEVICES_OUTPUTS)` lists a
+`TYPE_BUILTIN_EARPIECE`), `accelerometer`, `bluetooth` (`FEATURE_BLUETOOTH`),
+`battery` (`EXTRA_PRESENT` of the sticky `ACTION_BATTERY_CHANGED`). A key that
+is `null` means "unknown".
 
 ### `app`
 This app's own version from `PackageManager.getPackageInfo(packageName, 0)`:
