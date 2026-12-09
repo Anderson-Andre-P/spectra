@@ -59,8 +59,16 @@ abstract class DeviceTestsStrings {
   /// The home shortcut title ("Testar o aparelho").
   String get shortcutTitle;
 
+  /// "Tela, som, sensores, botões e mais": the shortcut subtitle before
+  /// the counts are read.
+  String get shortcutDescription;
+
   /// "Tela, som, sensores, botões e mais · 7 de 16 passaram".
   String shortcutSubtitle(int passed, int available);
+
+  /// The tests list when the stored results cannot be read.
+  String get listErrorTitle;
+  String get tryAgain;
 
   String name(DeviceTest test);
   String instruction(DeviceTest test);

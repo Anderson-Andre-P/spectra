@@ -49,6 +49,17 @@ void main() {
     );
   });
 
+  test('tests list error and shortcut description', () {
+    expect(pt.shortcutDescription, 'Tela, som, sensores, botões e mais');
+    expect(pt.listErrorTitle, 'Não foi possível ler os testes');
+    expect(pt.tryAgain, 'Tentar de novo');
+    for (final s in all) {
+      expect(s.shortcutSubtitle(7, 16), startsWith(s.shortcutDescription));
+      expect(s.listErrorTitle, isNotEmpty);
+      expect(s.tryAgain, isNotEmpty);
+    }
+  });
+
   test('call speaker name, headphones notice and volume mark', () {
     expect(pt.name(DeviceTest.earpiece), 'Alto-falante de ligação');
     expect(en.name(DeviceTest.earpiece), 'Call speaker');

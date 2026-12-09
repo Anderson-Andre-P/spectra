@@ -58,8 +58,17 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   String get shortcutTitle => 'Testar o aparelho';
 
   @override
+  String get shortcutDescription => 'Tela, som, sensores, botões e mais';
+
+  @override
   String shortcutSubtitle(int passed, int available) =>
-      'Tela, som, sensores, botões e mais · $passed de $available passaram';
+      '$shortcutDescription · $passed de $available passaram';
+
+  @override
+  String get listErrorTitle => 'Não foi possível ler os testes';
+
+  @override
+  String get tryAgain => 'Tentar de novo';
 
   @override
   String name(DeviceTest test) => switch (test) {
