@@ -35,6 +35,7 @@ void main() {
     'primaryHover': c.primaryHover,
     'primarySubtle': c.primarySubtle,
     'primaryForeground': c.primaryForeground,
+    'chartSecondary': c.chartSecondary,
     'link': c.link,
     'focus': c.focus,
     'borderStrong': c.borderStrong,
@@ -104,6 +105,8 @@ void main() {
     ('primary', 'card'),
     ('primary', 'screen'),
     ('primary', 'sunken'),
+    // The two lines of the temperature chart.
+    ('chartSecondary', 'card'),
     ('onPrimary', 'textMuted'),
     // Focus ring drawn inside the selected (solid) segment.
     ('onPrimary', 'primary'),
@@ -163,6 +166,18 @@ void main() {
         }
       });
     }
+  }
+
+  // The temperature chart tells its two blue lines apart by shade alone.
+  for (final (name, palette) in [
+    ('light', AppColors.light),
+    ('dark', AppColors.dark),
+  ]) {
+    final ratio = contrast(palette.chartSecondary, palette.primary);
+    test('$name · chartSecondary stands apart from primary '
+        '(${ratio.toStringAsFixed(2)}:1)', () {
+      expect(ratio, greaterThanOrEqualTo(1.5));
+    });
   }
 
   test('contrast matches the WCAG reference values', () {

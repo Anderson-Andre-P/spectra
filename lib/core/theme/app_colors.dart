@@ -11,6 +11,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primarySubtle,
     required this.onPrimary,
     required this.primaryForeground,
+    required this.chartSecondary,
     required this.screen,
     required this.card,
     required this.field,
@@ -65,6 +66,11 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Same as [primary] in light; a lighter blue in dark, where the solid
   /// fill is too dark to read on the dark surfaces.
   final Color primaryForeground;
+
+  /// Second line of a chart that already draws a [primary] line (the
+  /// battery under the CPU on the temperature card): a lighter blue that
+  /// keeps 3:1 on [card] and stays apart from [primary] in both themes.
+  final Color chartSecondary;
 
   /// Screen background.
   final Color screen;
@@ -168,6 +174,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primarySubtle: Color(0xFFEDF3FE),
     onPrimary: Color(0xFFFFFFFF),
     primaryForeground: Color(0xFF004AC6),
+    chartSecondary: Color(0xFF3F7BDC),
     screen: Color(0xFFF7F9FB),
     card: Color(0xFFFFFFFF),
     field: Color(0xFFFBFCFE),
@@ -206,6 +213,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primarySubtle: Color(0xFF16294A),
     onPrimary: Color(0xFFFFFFFF),
     primaryForeground: Color(0xFF9FBDF0),
+    chartSecondary: Color(0xFF9FBDF0),
     screen: Color(0xFF0E1626),
     card: Color(0xFF16213A),
     field: Color(0xFF1B2740),
@@ -245,6 +253,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? primarySubtle,
     Color? onPrimary,
     Color? primaryForeground,
+    Color? chartSecondary,
     Color? screen,
     Color? card,
     Color? field,
@@ -281,6 +290,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primarySubtle: primarySubtle ?? this.primarySubtle,
     onPrimary: onPrimary ?? this.onPrimary,
     primaryForeground: primaryForeground ?? this.primaryForeground,
+    chartSecondary: chartSecondary ?? this.chartSecondary,
     screen: screen ?? this.screen,
     card: card ?? this.card,
     field: field ?? this.field,
@@ -326,6 +336,7 @@ class AppColors extends ThemeExtension<AppColors> {
         other.primaryForeground,
         t,
       )!,
+      chartSecondary: Color.lerp(chartSecondary, other.chartSecondary, t)!,
       screen: Color.lerp(screen, other.screen, t)!,
       card: Color.lerp(card, other.card, t)!,
       field: Color.lerp(field, other.field, t)!,
