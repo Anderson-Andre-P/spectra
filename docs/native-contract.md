@@ -9,6 +9,9 @@ formats units (GB, MHz, °C) and copy.
   `{'section': <name>}`, returns `Map<String, Object?>`.
 - `EventChannel('app.spectra/sensors')` streams a merged `Map` about every
   500 ms while there is a listener (see *sensors*).
+- Method `openLocationSettings`, no arguments, returns `bool`: starts
+  `Settings.ACTION_LOCATION_SOURCE_SETTINGS` in a new task (`true`), or
+  `false` when it cannot start. Dart treats a missing channel as a no-op.
 - Rules: a value the device cannot give is `null` (key present or absent,
   both mean "unavailable") — never a made-up number. Sizes are **bytes**,
   frequencies **kHz**, temperatures **°C** (double), voltage **mV**, current
@@ -143,9 +146,11 @@ else `versionCode`). Either is `null` when the lookup fails.
 
 ## Android manifest
 
-Only normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
+Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
 `BLUETOOTH` (maxSdk 30), `NFC`, plus `<queries>` for the launcher intent.
-Location/phone-state permissions are not requested; their fields stay null.
+Runtime permissions, asked in context on the Network tab and never at launch:
+`ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Wi-Fi name) and
+`READ_PHONE_STATE` (network type). Until granted, those fields stay null.
 
 ## iOS
 

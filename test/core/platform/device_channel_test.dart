@@ -39,4 +39,19 @@ void main() {
     );
     expect(channel.read('nope'), throwsA(isA<UnavailableException>()));
   });
+
+  test('opens the location settings through the channel', () async {
+    String? called;
+    messenger.setMockMethodCallHandler(method, (call) async {
+      called = call.method;
+      return true;
+    });
+    await channel.openLocationSettings();
+    expect(called, 'openLocationSettings');
+  });
+
+  test('opening the location settings without a native side is a no-op', () {
+    messenger.setMockMethodCallHandler(method, null);
+    expect(channel.openLocationSettings(), completes);
+  });
 }

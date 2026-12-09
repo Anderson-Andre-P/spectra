@@ -1,8 +1,10 @@
 package app.spectra
 
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import app.spectra.device.AppInfoCollector
 import app.spectra.device.AppsCollector
 import app.spectra.device.BatteryCollector
@@ -62,6 +64,10 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "openLocationSettings") {
+            openLocationSettings(result)
+            return
+        }
         if (call.method != "read") {
             result.notImplemented()
             return
@@ -80,6 +86,18 @@ class DeviceChannel(context: Context) : MethodChannel.MethodCallHandler {
                 emptyMap()
             }
             main.post { result.success(data) }
+        }
+    }
+
+    private fun openLocationSettings(result: MethodChannel.Result) {
+        try {
+            app.startActivity(
+                Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            result.success(true)
+        } catch (_: Throwable) {
+            result.success(false)
         }
     }
 }

@@ -57,6 +57,9 @@ class _FakeChannel implements DeviceChannel {
 
   @override
   Stream<Map<String, Object?>> sensors() => const Stream.empty();
+
+  @override
+  Future<void> openLocationSettings() async {}
 }
 
 Future<GoRouter> _start(WidgetTester tester) async {

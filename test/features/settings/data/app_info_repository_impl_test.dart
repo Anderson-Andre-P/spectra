@@ -20,6 +20,9 @@ class _Channel implements DeviceChannel {
 
   @override
   Stream<Map<String, Object?>> sensors() => const Stream.empty();
+
+  @override
+  Future<void> openLocationSettings() async {}
 }
 
 void main() {

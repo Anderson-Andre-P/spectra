@@ -20,6 +20,9 @@ class _FakeChannel implements DeviceChannel {
 
   @override
   Stream<Map<String, Object?>> sensors() => Stream.fromIterable(events);
+
+  @override
+  Future<void> openLocationSettings() async {}
 }
 
 void main() {

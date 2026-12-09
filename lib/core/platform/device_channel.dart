@@ -11,6 +11,9 @@ abstract interface class DeviceChannel {
 
   /// Live sensor values, merged into one map about twice a second.
   Stream<Map<String, Object?>> sensors();
+
+  /// Opens the system location settings. A no-op where there is no such screen.
+  Future<void> openLocationSettings();
 }
 
 /// [DeviceChannel] over the `app.spectra` method and event channels.
@@ -38,6 +41,17 @@ final class PlatformDeviceChannel implements DeviceChannel {
       );
     } on PlatformException catch (e, s) {
       throw UnavailableException(e.message ?? section, cause: e, stackTrace: s);
+    }
+  }
+
+  @override
+  Future<void> openLocationSettings() async {
+    try {
+      await method.invokeMethod<bool>('openLocationSettings');
+    } on MissingPluginException {
+      // No native side (iOS): nothing to open.
+    } on PlatformException {
+      // The settings screen could not be opened; the caller has no fallback.
     }
   }
 
