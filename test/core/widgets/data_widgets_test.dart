@@ -102,4 +102,22 @@ void main() {
       );
     }
   });
+
+  testBothThemes('the glyph is half the box unless a size is given', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      const Row(
+        children: [
+          AppIconBox(icon: Icons.memory, size: 28),
+          AppIconBox(icon: Icons.star, size: 28, iconSize: 16),
+        ],
+      ),
+      dark: dark,
+    );
+    expect(tester.widget<Icon>(find.byIcon(Icons.memory)).size, 14);
+    expect(tester.widget<Icon>(find.byIcon(Icons.star)).size, 16);
+  });
 }

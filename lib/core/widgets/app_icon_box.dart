@@ -19,6 +19,7 @@ class AppIconBox extends StatelessWidget {
     this.circle = false,
     this.solid = false,
     this.borderRadius,
+    this.iconSize,
   });
 
   final IconData icon;
@@ -30,6 +31,9 @@ class AppIconBox extends StatelessWidget {
   /// Corners of the square box; [AppRadius.brMd] when `null`. Ignored for
   /// a [circle].
   final BorderRadius? borderRadius;
+
+  /// The glyph's size; half the box when `null`.
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,7 @@ class AppIconBox extends StatelessWidget {
       ),
       child: Icon(
         icon,
-        size: size * .5,
+        size: iconSize ?? size * .5,
         color: solid ? c.onPrimary : c.toneForeground(tone),
       ),
     );
