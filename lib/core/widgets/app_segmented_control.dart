@@ -7,7 +7,8 @@ import 'app_interactive.dart';
 
 /// Pill-style segmented control for slices of the same content or a choice
 /// among a few values — Claro / Escuro / Sistema (design system). The track
-/// is sunken; the selected option is a raised card with bold primary text.
+/// is sunken; the selected option is a solid primary pill with bold
+/// [AppColors.onPrimary] text (white on blue, both themes).
 /// For different content of one object use `AppTabs`.
 class AppSegmentedControl<T> extends StatelessWidget {
   const AppSegmentedControl({
@@ -68,7 +69,7 @@ class _Segment extends StatelessWidget {
           borderRadius: AppRadius.brSm,
           ringInside: true,
           surface: (state) => (
-            color: selected ? c.card : Colors.transparent,
+            color: selected ? c.primary : Colors.transparent,
             border: null,
             shadows: const <BoxShadow>[],
           ),
@@ -88,7 +89,7 @@ class _Segment extends StatelessWidget {
                               ? AppTypography.label
                               : AppTypography.labelMedium)
                           .copyWith(
-                            color: selected ? c.textPrimary : c.textMuted,
+                            color: selected ? c.onPrimary : c.textMuted,
                           ),
                 ),
               ),

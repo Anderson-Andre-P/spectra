@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_interactive.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
 
@@ -85,5 +86,33 @@ void main() {
       matching: find.byType(AppInteractive),
     );
     expect(tester.getSize(option).height, greaterThanOrEqualTo(48));
+  });
+
+  testBothThemes('the selected segment is a solid blue pill with white text', (
+    tester,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await pumpApp(tester, _control((_) {}), dark: dark);
+
+    Material surface(String label) => tester.widget<Material>(
+      find
+          .descendant(
+            of: find.ancestor(
+              of: find.text(label),
+              matching: find.byType(AppInteractive),
+            ),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    TextStyle style(String label) =>
+        tester.widget<Text>(find.text(label)).style!;
+
+    expect(surface('Claro').color, c.primary);
+    expect(style('Claro').color, c.onPrimary);
+    expect(style('Claro').fontWeight, FontWeight.w700);
+    expect(surface('Escuro').color, Colors.transparent);
+    expect(style('Escuro').color, c.textMuted);
   });
 }
