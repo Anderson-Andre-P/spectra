@@ -23,10 +23,9 @@ Every user-facing string is pt-BR and lives in a `*_strings.dart` class
 | Empty list | `Nenhum dado encontrado` | `Nenhuma OS por aqui. Crie a primeira.` |
 | Deletion | `Tem certeza?` | `Excluir esta OS? Não dá para desfazer.` |
 
-## Empty, error and offline states
+## Empty and error states
 
-Every list and detail screen plans what to show with no data, on a failure
-and without a connection (`AppEmptyView`, `AppErrorView`, `AppOfflineView`):
+Every list and detail screen plans what to show with no data, on a failure (`AppEmptyView`, `AppErrorView`):
 
 - **Title:** at most five words, saying what happened (`Não foi possível
   carregar`).
@@ -37,8 +36,6 @@ and without a connection (`AppEmptyView`, `AppErrorView`, `AppOfflineView`):
 - **Never blame the user.** The system owns the failure: `Não conseguimos
   salvar`, not `Você preencheu errado`. Field errors say how to fix it
   (`Informe um e-mail válido`).
-- **Offline:** say that the work is safe on the device and syncs later, and
-  how much is waiting (`CommonStrings.pendingChanges`).
 
 ## Toasts and dialogs
 
