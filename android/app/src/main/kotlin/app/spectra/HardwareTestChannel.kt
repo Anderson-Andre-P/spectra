@@ -17,6 +17,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import app.spectra.device.safe
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import kotlin.math.PI
@@ -24,12 +25,14 @@ import kotlin.math.sin
 
 /**
  * Registers the `app.spectra/tests` method channel: the output side of the
- * hardware tests (torch, tone, vibration, Bluetooth settings). See
+ * hardware tests (torch, tone, vibration, Bluetooth settings, playback of the
+ * microphone test), and the `app.spectra/recording` stream ([MicRecorder]). See
  * `docs/native-contract.md`. Calls arrive and answer on the main thread.
  *
  * Whatever is started here is stopped by [release], which [MainActivity]
  * calls when it pauses or is destroyed and when the engine is cleaned up, so
- * the phone is never left with the torch on, a tone playing or vibrating.
+ * the phone is never left with the torch on, a tone playing, vibrating,
+ * recording or playing back.
  */
 class HardwareTestChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val app = activity.applicationContext
@@ -46,19 +49,29 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
     /** The audio mode before an earpiece tone, restored by [stopTone]. */
     private var previousMode: Int? = null
 
+    private val mic = MicRecorder(app)
+
     private var channel: MethodChannel? = null
+    private var recording: EventChannel? = null
 
     fun register(engine: FlutterEngine) {
-        channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).also {
+        val messenger = engine.dartExecutor.binaryMessenger
+        channel = MethodChannel(messenger, CHANNEL).also {
             it.setMethodCallHandler(this)
+        }
+        recording = EventChannel(messenger, RECORDING_CHANNEL).also {
+            it.setStreamHandler(mic)
         }
     }
 
     /** Engine teardown: stops everything and detaches the handler. */
     fun unregister() {
         release()
+        mic.dispose()
         channel?.setMethodCallHandler(null)
         channel = null
+        recording?.setStreamHandler(null)
+        recording = null
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -87,6 +100,12 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
                     vibrate()
                     result.success(null)
                 }
+                // Replies when playback ends, from MicRecorder.
+                "playRecording" -> mic.play(result)
+                "discardRecording" -> {
+                    mic.discard()
+                    result.success(null)
+                }
                 "openBluetoothSettings" -> {
                     activity.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
                     result.success(null)
@@ -98,8 +117,12 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
         }
     }
 
-    /** Stops the tone and the vibration and turns the torch off; never throws. */
+    /**
+     * Stops the tone, the vibration, the recording and the playback and turns
+     * the torch off; never throws.
+     */
     fun release() {
+        safe { mic.release() }
         safe { stopTone() }
         safe { setTorch(false) }
         if (vibrating) {
@@ -243,6 +266,7 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
 
     private companion object {
         const val CHANNEL = "app.spectra/tests"
+        const val RECORDING_CHANNEL = "app.spectra/recording"
         const val SAMPLE_RATE = 44100
         const val TONE_HZ = 1000.0
         const val AMPLITUDE = 0.8 * Short.MAX_VALUE
