@@ -144,8 +144,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) {
     final o = event.overview;
     _reads++;
-    // The CPU counts as given once the platform names a source, even if
-    // that first read only primed it.
+    // A source without a value also counts as given. Native never sends
+    // one today (the priming /proc/stat read has neither), so the real
+    // guard against that first empty read is [unavailableAfter].
     if (o.cpu?.usagePercent != null || o.cpu?.usageSource != null) {
       _given.add(Reading.cpu);
     }

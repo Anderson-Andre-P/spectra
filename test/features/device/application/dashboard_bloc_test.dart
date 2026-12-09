@@ -291,11 +291,64 @@ void main() {
       expect(bloc.state.unavailable, {Reading.cpu, Reading.gpu});
     });
 
-    test('a cpu with a source is available while it primes', () async {
+    test('a source without a value counts as given', () async {
       final bloc = await readTwice(
         const DeviceOverview(cpu: CpuInfo(usageSource: CpuUsageSource.stat)),
       );
       expect(bloc.state.unavailable, {Reading.gpu});
+    });
+
+    test('the empty priming read of /proc/stat is not judged alone', () async {
+      final bloc = await readTwice(
+        const DeviceOverview(cpu: CpuInfo()),
+        const DeviceOverview(
+          cpu: CpuInfo(usagePercent: 12, usageSource: CpuUsageSource.stat),
+        ),
+      );
+      expect(bloc.state.unavailable, {Reading.gpu});
+    });
+
+    test('a value arriving after the mark clears it for good', () async {
+      final bloc = await readTwice(const DeviceOverview());
+      expect(bloc.state.unavailable, {Reading.cpu, Reading.gpu});
+
+      bloc.add(
+        const DashboardReadingAdded(
+          DeviceOverview(gpu: GpuInfo(usagePercent: 9)),
+        ),
+      );
+      await pumpEventQueue();
+      expect(bloc.state.unavailable, {Reading.cpu});
+
+      for (var i = 0; i < 3; i++) {
+        bloc.add(const DashboardReadingAdded(DeviceOverview()));
+        await pumpEventQueue();
+      }
+      expect(bloc.state.unavailable, {Reading.cpu});
+    });
+
+    test('history loaded after the live reads still clears the mark', () async {
+      history
+        ..stored.add(
+          ReadingSample(
+            at: t0.subtract(const Duration(minutes: 2)),
+            values: const {Reading.gpu: 15},
+          ),
+        )
+        ..gate = Completer<void>();
+      final bloc = build()..add(const DashboardStarted());
+      addTearDown(bloc.close);
+      await pumpEventQueue();
+      for (var i = 0; i < 2; i++) {
+        clock = clock.add(const Duration(seconds: 2));
+        bloc.add(const DashboardReadingAdded(DeviceOverview()));
+        await pumpEventQueue();
+      }
+      expect(bloc.state.unavailable, {Reading.cpu, Reading.gpu});
+
+      history.gate!.complete();
+      await pumpEventQueue();
+      expect(bloc.state.unavailable, {Reading.cpu});
     });
 
     test('a value on any read keeps the reading available', () async {
