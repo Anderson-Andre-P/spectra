@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -357,8 +359,9 @@ class _Header extends StatelessWidget {
   /// side. The header is that much wider than the page margin allows, so
   /// the whole target is inside it (a tap outside a parent's bounds is
   /// never delivered) while the circle stays where the frame draws it.
+  /// Zero on a screen wide enough to scale the circle past the target.
   static double get overhang =>
-      (AppSizes.minTouchTarget - AppSizes.iconBox) / 2;
+      math.max(0, (AppSizes.minTouchTarget - AppSizes.iconBox) / 2);
 
   @override
   Widget build(BuildContext context) {

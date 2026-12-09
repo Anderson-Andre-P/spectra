@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:spectra/core/error/result.dart';
 import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/core/widgets/app_metric_card.dart';
@@ -107,6 +109,7 @@ Future<_MockDashboard> _pump(
   Locale locale = const Locale('pt', 'BR'),
   Size size = const Size(390, 844),
   double textScale = 1,
+  bool scaled = false,
   ValueChanged<HardwarePart>? onOpen,
   VoidCallback? onOpenSettings,
 }) async {
@@ -123,27 +126,35 @@ Future<_MockDashboard> _pump(
     const Stream<DashboardState>.empty(),
     initialState: state ?? _frame30,
   );
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: dark ? AppTheme.dark() : AppTheme.light(),
-      locale: locale,
-      supportedLocales: AppLanguage.supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (_) =>
-                SectionBloc<DeviceOverview>(_Fixed(overview))
-                  ..add(const SectionStarted()),
-          ),
-          BlocProvider<DashboardBloc>(create: (_) => dashboard),
-        ],
-        child: OverviewPage(
-          onOpenSettings: onOpenSettings ?? () {},
-          onOpen: onOpen ?? (_) {},
+  Widget app(BuildContext _, Widget? _) => MaterialApp(
+    theme: dark ? AppTheme.dark() : AppTheme.light(),
+    locale: locale,
+    supportedLocales: AppLanguage.supportedLocales,
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              SectionBloc<DeviceOverview>(_Fixed(overview))
+                ..add(const SectionStarted()),
         ),
+        BlocProvider<DashboardBloc>(create: (_) => dashboard),
+      ],
+      child: OverviewPage(
+        onOpenSettings: onOpenSettings ?? () {},
+        onOpen: onOpen ?? (_) {},
       ),
     ),
+  );
+  // `scaled` sizes the tokens for this screen, as the app does.
+  await tester.pumpWidget(
+    scaled
+        ? ScreenUtilPlusInit(
+            designSize: AppScreen.designSize,
+            minTextAdapt: true,
+            builder: app,
+          )
+        : Builder(builder: (context) => app(context, null)),
   );
   await tester.pump();
   await tester.pump();
@@ -395,6 +406,20 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
+  });
+
+  testWidgets('builds on a screen wider than the design', (tester) async {
+    // A 412 wide phone scales the 40 gear circle past the fixed 44 target.
+    // The scale is global: put it back for the tests that follow.
+    addTearDown(
+      () => ScreenUtilPlus.configure(
+        data: const MediaQueryData(size: AppScreen.designSize),
+        designSize: AppScreen.designSize,
+      ),
+    );
+    await _pump(tester, size: const Size(412, 915), scaled: true);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(AppChartCard), findsWidgets);
   });
 
   testWidgets('each card opens its part', (tester) async {
