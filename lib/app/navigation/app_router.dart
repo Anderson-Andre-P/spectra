@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart' show showLicensePage;
 
 import '../../core/constants/contact.dart';
 import '../../core/di/injection_container.dart';
+import '../../core/error/result.dart';
+import '../../core/usecase/usecase.dart';
 import '../../core/platform/external_links.dart';
 import '../../core/widgets/app_visibility_listener.dart';
 import '../../features/device/application/dashboard_bloc.dart';
@@ -17,7 +19,6 @@ import '../../features/device/application/tab_bloc.dart';
 import '../../features/device/device_feature.dart';
 import '../../features/device/domain/entities/battery_info.dart';
 import '../../features/device/domain/entities/camera_info.dart';
-import '../../features/device/domain/entities/capability_tests.dart';
 import '../../features/device/domain/entities/cpu_info.dart';
 import '../../features/device/domain/entities/device_info.dart';
 import '../../features/device/domain/entities/device_overview.dart';
@@ -42,9 +43,12 @@ import '../../features/device/presentation/pages/overview_page.dart';
 import '../../features/device/presentation/pages/sensors_page.dart';
 import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
-import '../../features/device/presentation/pages/tests_tab.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
 import '../../features/device/presentation/widgets/notification_notice.dart';
+import '../../features/device_tests/application/tests_list_bloc.dart';
+import '../../features/device_tests/domain/entities/device_test.dart';
+import '../../features/device_tests/domain/usecases/read_tests_overview.dart';
+import '../../features/device_tests/presentation/pages/tests_list_page.dart';
 import '../../features/home/presentation/pages/home_shell.dart';
 import '../../features/settings/application/about_bloc.dart';
 import '../../features/settings/application/background_history_bloc.dart';
@@ -59,6 +63,7 @@ import '../../features/settings/presentation/pages/terms_page.dart';
 import '../../features/settings/domain/usecases/read_app_info.dart';
 import '../../features/splash/presentation/pages/splash_page.dart';
 import 'app_routes.dart';
+import 'device_test_pages.dart';
 
 abstract final class AppRouter {
   /// Builds the app router: splash first, then the four tabs. The splash is
@@ -86,6 +91,14 @@ abstract final class AppRouter {
             BlocProvider(
               lazy: false,
               create: (_) => sl<DashboardBloc>()..add(const DashboardStarted()),
+            ),
+            // The Sistema tabs: one for the app run, so the selected tab
+            // survives leaving Sistema (and opening a test over it).
+            BlocProvider(create: (_) => sl<TabBloc>()),
+            // The tests list, kept current as test screens save results;
+            // read the first time Sistema › Testes (or a shortcut) shows it.
+            BlocProvider(
+              create: (_) => sl<TestsListBloc>()..add(const TestsListStarted()),
             ),
           ],
           child: Builder(
@@ -169,17 +182,34 @@ abstract final class AppRouter {
             routes: [
               GoRoute(
                 path: AppRoutes.system,
-                builder: (context, state) => BlocProvider(
-                  create: (_) => sl<TabBloc>(),
-                  child: SystemPage(
-                    provide: _provideSystemTab,
-                    testsTab: (_) => const TestsTab(),
+                builder: (context, state) => SystemPage(
+                  provide: _provideSystemTab,
+                  testsTab: (context) => TestsListPage(
+                    onOpen: (test) => openTest(context, test),
+                    onTestAll: (test) => openTest(context, test),
                   ),
                 ),
               ),
             ],
           ),
         ],
+      ),
+      // Outside the shell, so the bottom bar is hidden. Only an available
+      // test with a screen opens; a link to anything else (an unknown slug,
+      // a test this phone cannot run, one without a screen yet) lands on the
+      // list.
+      GoRoute(
+        path: AppRoutes.deviceTestPattern,
+        redirect: (context, state) async =>
+            await _canOpenTest(state) ? null : AppRoutes.system,
+        builder: (context, state) {
+          final test = _deviceTest(state);
+          final page = test == null ? null : deviceTestPages[test];
+          // The redirect lets only a test with a screen reach here.
+          return test == null || page == null
+              ? const SizedBox.shrink()
+              : page(context, test);
+        },
       ),
       // Outside the shell, so the bottom bar is hidden.
       GoRoute(
@@ -352,5 +382,23 @@ Widget _provideSystemTab(SystemTab tab, Widget child) => switch (tab) {
   ),
   SystemTab.wireless => _section<WirelessInfo>(child),
   SystemTab.apps => _section<List<InstalledApp>>(child),
-  SystemTab.tests => _section<CapabilityTests>(child),
+  // The tests list reads the shell's [TestsListBloc].
+  SystemTab.tests => child,
 };
+
+DeviceTest? _deviceTest(GoRouterState state) =>
+    DeviceTest.fromSlug(state.pathParameters['test'] ?? '');
+
+/// True when the test of [state] exists, has a screen and this phone can
+/// run it. Reads the overview itself: the shell's [TestsListBloc] is not
+/// above the router, and a link may come before the list was ever shown
+/// (the capabilities are read once per run, so this is a cheap read). A
+/// failed read keeps the test closed.
+Future<bool> _canOpenTest(GoRouterState state) async {
+  final test = _deviceTest(state);
+  if (test == null || !deviceTestPages.containsKey(test)) return false;
+  return switch (await sl<ReadTestsOverview>()(const NoParams())) {
+    Success(:final value) => value.capabilities.isAvailable(test),
+    ResultFailure() => false,
+  };
+}

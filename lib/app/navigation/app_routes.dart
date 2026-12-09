@@ -6,6 +6,10 @@ abstract final class AppRoutes {
   static const sensors = '/sensores';
   static const system = '/sistema';
 
+  // A device test opens over the tabs (no bottom bar); `:test` is its slug.
+  static const deviceTestPattern = '$system/testes/:test';
+  static String deviceTest(String slug) => '$system/testes/$slug';
+
   // Settings opens over the tabs (no bottom bar); its pages are nested.
   static const settings = '/configuracoes';
   static const help = '$settings/ajuda';

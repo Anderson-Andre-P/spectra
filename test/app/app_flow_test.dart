@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show LicensePage;
 import 'package:go_router/go_router.dart';
 import 'package:spectra/app/app.dart';
 import 'package:spectra/app/navigation/app_router.dart';
 import 'package:spectra/app/navigation/app_routes.dart';
+import 'package:spectra/app/navigation/device_test_pages.dart';
 import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
@@ -28,6 +32,12 @@ import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
 import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
 import 'package:spectra/features/device/presentation/pages/system_page.dart';
+import 'package:spectra/features/device_tests/application/test_session_bloc.dart';
+import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
+import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
+import 'package:spectra/features/device_tests/presentation/pages/tests_list_page.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_header.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
 import 'package:spectra/features/settings/application/preferences_bloc.dart';
 import 'package:spectra/features/settings/domain/entities/app_preferences.dart';
 import 'package:spectra/features/settings/domain/usecases/save_language.dart';
@@ -145,6 +155,47 @@ Future<void> _leaveSplash(
     await tester.pumpAndSettle();
   }
 }
+
+/// A stand-in test screen (the real ones come with each test): the shared
+/// scaffold on its session, leaving the way the real pages do.
+Widget _placeholderTest(BuildContext context, DeviceTest test) => BlocProvider(
+  create: (_) =>
+      sl<TestSessionBloc>(param1: [test])..add(const TestSessionStarted()),
+  child: Builder(
+    builder: (context) => TestScaffold(
+      test: test,
+      instruction: 'placeholder ${test.slug}',
+      live: const SizedBox.shrink(),
+      actions: const SizedBox.shrink(),
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+      resultBody: (_) => '',
+    ),
+  ),
+);
+
+/// Gives [tests] the stand-in screen until the test ends.
+void _usePlaceholders(Iterable<DeviceTest> tests) {
+  for (final t in tests) {
+    deviceTestPages[t] = _placeholderTest;
+  }
+  addTearDown(deviceTestPages.clear);
+}
+
+/// Opens Sistema › Testes and waits for the list.
+Future<void> _openTestsTab(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-3')));
+  await tester.pumpAndSettle();
+  // The tabs scroll sideways; Testes is the last one.
+  final tab = find.text(const DeviceStringsPt().tabTests);
+  await tester.ensureVisible(tab);
+  await tester.pumpAndSettle();
+  await tester.tap(tab);
+  await tester.pumpAndSettle();
+}
+
+/// The path on screen, pushed routes included.
+String _path(GoRouter router) => router.state.uri.path;
 
 void main() {
   tearDown(() => sl.reset());
@@ -391,5 +442,158 @@ void main() {
     await tester.tap(find.text(pt.permissionNotNow));
     await tester.pumpAndSettle();
     expect(find.text(pt.phoneNoticeTitle), findsNothing);
+  });
+
+  group('device tests', () {
+    // The fake channel has no `tests` section, so only the Flutter-only
+    // tests are available: display, touchscreen and multitouch (as on iOS).
+
+    testWidgets('Sistema › Testes shows the tests list', (tester) async {
+      await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+      expect(find.byType(TestsListPage), findsOneWidget);
+      expect(
+        find.byKey(TestsListPage.rowKey(DeviceTest.display)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a row opens its test without the bottom bar; closing it '
+        'returns to the list on the same tab', (tester) async {
+      _usePlaceholders([DeviceTest.display]);
+      final router = await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+
+      await tester.tap(find.byKey(TestsListPage.rowKey(DeviceTest.display)));
+      await tester.pumpAndSettle();
+      expect(_path(router), AppRoutes.deviceTest(DeviceTest.display.slug));
+      expect(find.text('placeholder tela'), findsOneWidget);
+      expect(find.byType(AppBottomNav), findsNothing);
+
+      await tester.tap(find.byKey(TestHeader.closeKey));
+      await tester.pumpAndSettle();
+      expect(_path(router), AppRoutes.system);
+      expect(find.byType(TestsListPage), findsOneWidget);
+      expect(find.byType(AppBottomNav), findsOneWidget);
+    });
+
+    testWidgets('Android back leaves the test for the list', (tester) async {
+      _usePlaceholders([DeviceTest.display]);
+      await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+      await tester.tap(find.byKey(TestsListPage.rowKey(DeviceTest.display)));
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(TestScaffold), findsNothing);
+      expect(find.byType(TestsListPage), findsOneWidget);
+    });
+
+    testWidgets('"Testar tudo" opens the first available test', (tester) async {
+      _usePlaceholders(DeviceTest.values);
+      final router = await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+
+      await tester.tap(find.text(const DeviceTestsStringsPt().testAll));
+      await tester.pumpAndSettle();
+      expect(_path(router), AppRoutes.deviceTest(DeviceTest.display.slug));
+      expect(find.text('placeholder tela'), findsOneWidget);
+    });
+
+    testWidgets('"Pular" chains the available tests only, then the list', (
+      tester,
+    ) async {
+      _usePlaceholders(DeviceTest.values);
+      final router = await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+      await tester.tap(find.text(const DeviceTestsStringsPt().testAll));
+      await tester.pumpAndSettle();
+
+      final seen = <String>[_path(router)];
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.text(const DeviceTestsStringsPt().skip));
+        await tester.pumpAndSettle();
+        seen.add(_path(router));
+      }
+      expect(seen, [
+        AppRoutes.deviceTest(DeviceTest.display.slug),
+        AppRoutes.deviceTest(DeviceTest.touchscreen.slug),
+        AppRoutes.deviceTest(DeviceTest.multitouch.slug),
+        AppRoutes.system,
+      ]);
+      expect(find.byType(TestsListPage), findsOneWidget);
+      // Each next test replaced the one before: nothing is left to go
+      // back to above the list.
+      expect(find.byType(TestScaffold), findsNothing);
+      expect(router.canPop(), isFalse);
+    });
+
+    for (final (name, slug) in [
+      ('an unknown slug', 'xyz'),
+      ('an unavailable test', DeviceTest.flashlight.slug),
+      ('a test with no screen yet', DeviceTest.touchscreen.slug),
+    ]) {
+      // A typed link is a `go`; a push of it must not open the test either.
+      for (final push in [false, true]) {
+        testWidgets('${push ? 'pushing' : 'going to'} $name lands on the '
+            'list', (tester) async {
+          // Every test but touchscreen has a screen, the unavailable
+          // flashlight included: availability alone keeps it closed.
+          _usePlaceholders(
+            DeviceTest.values.where((t) => t != DeviceTest.touchscreen),
+          );
+          final router = await _start(tester);
+          await _leaveSplash(tester);
+          await _openTestsTab(tester);
+
+          final location = AppRoutes.deviceTest(slug);
+          if (push) {
+            unawaited(router.push(location));
+          } else {
+            router.go(location);
+          }
+          await tester.pumpAndSettle();
+          expect(_path(router), AppRoutes.system);
+          expect(find.byType(TestScaffold), findsNothing);
+          expect(find.byType(TestsListPage), findsOneWidget);
+          expect(find.byType(AppBottomNav), findsOneWidget);
+        });
+      }
+    }
+
+    testWidgets('"Pular" goes to the list when the next test has no screen', (
+      tester,
+    ) async {
+      _usePlaceholders([DeviceTest.display]);
+      final router = await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+      await tester.tap(find.text(const DeviceTestsStringsPt().testAll));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(const DeviceTestsStringsPt().skip));
+      await tester.pumpAndSettle();
+      expect(_path(router), AppRoutes.system);
+      expect(find.byType(TestScaffold), findsNothing);
+      expect(find.byType(TestsListPage), findsOneWidget);
+      expect(router.canPop(), isFalse);
+    });
+
+    testWidgets('a row without a screen yet opens nothing', (tester) async {
+      final router = await _start(tester);
+      await _leaveSplash(tester);
+      await _openTestsTab(tester);
+
+      await tester.tap(find.byKey(TestsListPage.rowKey(DeviceTest.display)));
+      await tester.pumpAndSettle();
+      expect(_path(router), AppRoutes.system);
+      expect(router.canPop(), isFalse);
+    });
   });
 }
