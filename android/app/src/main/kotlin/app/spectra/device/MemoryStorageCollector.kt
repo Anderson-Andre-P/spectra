@@ -38,12 +38,15 @@ class MemoryCollector(private val context: Context) {
 class StorageCollector(private val context: Context) {
     fun read(): Map<String, Any?> {
         val stat = safe { StatFs(Environment.getDataDirectory().path) }
+        val sd = safe { StatFs(removableVolumePath() ?: return@safe null) }
         return mapOf(
             "totalBytes" to safe { stat?.totalBytes },
             "freeBytes" to safe { stat?.availableBytes },
             "fileSystem" to fileSystem(),
             "encryption" to encryption(),
             "hasSdCard" to hasSdCard(),
+            "sdTotalBytes" to safe { sd?.totalBytes },
+            "sdFreeBytes" to safe { sd?.availableBytes },
             "type" to type(),
         )
     }
@@ -64,10 +67,25 @@ class StorageCollector(private val context: Context) {
         }
     }
 
-    private fun hasSdCard(): Boolean? = safe {
-        context.getExternalFilesDirs(null).drop(1).any { it != null } ||
-            (Environment.isExternalStorageRemovable() && Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED)
+    /**
+     * Path of the mounted removable volume, or null. API 30+ asks the
+     * StorageManager; before that the app-specific dir on the SD card sits on
+     * the same volume, so StatFs on it reports the card.
+     */
+    private fun removableVolumePath(): String? = safe {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val sm = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
+            sm?.storageVolumes
+                ?.firstOrNull { it.isRemovable && it.state == Environment.MEDIA_MOUNTED }
+                ?.directory?.path
+        } else {
+            context.getExternalFilesDirs(null)
+                .firstOrNull { it != null && Environment.isExternalStorageRemovable(it) }
+                ?.path
+        }
     }
+
+    private fun hasSdCard(): Boolean? = safe { removableVolumePath() != null }
 
     private fun type(): String? = safe {
         val ufs = File("/sys/class/ufs").exists() || File("/sys/devices/platform/soc").walkTopDown()

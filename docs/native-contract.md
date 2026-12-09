@@ -64,7 +64,10 @@ From `ActivityManager.MemoryInfo` and `/proc/meminfo`: `totalBytes`,
 ### `storage`
 `StatFs` on the data dir: `totalBytes`, `freeBytes`. `fileSystem` (from
 `/proc/mounts` for `/data`: f2fs, ext4…), `encryption` (`FBE`, `FDE`, null;
-from `ro.crypto.type` / `StorageManager.isEncrypted`), `hasSdCard` (bool),
+from `ro.crypto.type` / `StorageManager.isEncrypted`), `hasSdCard` (bool, true when a removable volume is mounted),
+`sdTotalBytes` / `sdFreeBytes` (`StatFs` on that volume: `StorageVolume.directory`
+on API 30+, the removable `getExternalFilesDirs` entry on 24-29; null when no
+card is mounted or it cannot be read),
 `type` (UFS/eMMC, best effort from sysfs, else null).
 
 ### `battery`
