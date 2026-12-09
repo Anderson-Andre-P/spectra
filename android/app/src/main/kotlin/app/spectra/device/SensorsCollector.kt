@@ -25,6 +25,9 @@ class SensorsCollector(private val context: Context) {
             "available" to safe {
                 sensorKeys.filter { sm?.getDefaultSensor(it.value) != null }.keys.toList()
             },
+            "proximityMaxCm" to safe {
+                sm?.getDefaultSensor(Sensor.TYPE_PROXIMITY)?.maximumRange?.toDouble()
+            },
         )
     }
 }
