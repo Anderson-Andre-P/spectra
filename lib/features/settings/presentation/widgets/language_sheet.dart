@@ -50,19 +50,21 @@ class LanguageSheet extends StatelessWidget {
             ),
           ),
           for (final choice in LanguageChoice.values)
-            Semantics(
-              selected: choice == selected,
-              inMutuallyExclusiveGroup: true,
-              child: AppListTile(
-                title: languageName(s, choice),
-                trailing: Icon(
-                  choice == selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  size: AppSizes.iconTopBar,
-                  color: choice == selected ? c.primary : c.textMuted,
+            MergeSemantics(
+              child: Semantics(
+                selected: choice == selected,
+                inMutuallyExclusiveGroup: true,
+                child: AppListTile(
+                  title: languageName(s, choice),
+                  trailing: Icon(
+                    choice == selected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    size: AppSizes.iconTopBar,
+                    color: choice == selected ? c.primary : c.textMuted,
+                  ),
+                  onTap: () => onSelected(choice),
                 ),
-                onTap: () => onSelected(choice),
               ),
             ),
           SizedBox(height: AppSpacing.sm),
