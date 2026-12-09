@@ -11,5 +11,7 @@ StorageInfo storageFromMap(Map<String, Object?> raw) {
     encryption: m.str('encryption'),
     hasSdCard: m.boolean('hasSdCard'),
     type: m.str('type'),
+    sdTotalBytes: m.integer('sdTotalBytes'),
+    sdFreeBytes: m.integer('sdFreeBytes'),
   );
 }
