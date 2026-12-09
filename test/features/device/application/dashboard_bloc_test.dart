@@ -270,6 +270,23 @@ void main() {
     },
   );
 
+  test('keeps the last cpu source across a read that names none', () async {
+    final bloc = build();
+    addTearDown(bloc.close);
+    bloc.add(
+      const DashboardReadingAdded(
+        DeviceOverview(
+          cpu: CpuInfo(usagePercent: 30, usageSource: CpuUsageSource.frequency),
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(bloc.state.cpuUsageSource, CpuUsageSource.frequency);
+    bloc.add(const DashboardReadingAdded(DeviceOverview(cpu: CpuInfo())));
+    await pumpEventQueue();
+    expect(bloc.state.cpuUsageSource, CpuUsageSource.frequency);
+  });
+
   group('unavailable readings', () {
     Future<DashboardBloc> readTwice(
       DeviceOverview first, [

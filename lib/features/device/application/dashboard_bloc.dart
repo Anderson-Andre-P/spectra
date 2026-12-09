@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/error/result.dart';
 import '../../../core/usecase/usecase.dart';
+import '../domain/entities/cpu_info.dart';
 import '../domain/entities/dashboard_period.dart';
 import '../domain/entities/device_overview.dart';
 import '../domain/entities/reading_sample.dart';
@@ -56,6 +57,7 @@ final class DashboardState extends Equatable {
     this.period = DashboardPeriod.fiveMinutes,
     this.series = const {},
     this.unavailable = const {},
+    this.cpuUsageSource,
   });
 
   final DashboardPeriod period;
@@ -66,8 +68,12 @@ final class DashboardState extends Equatable {
   /// from the stored history. Only the CPU and GPU use are judged.
   final Set<Reading> unavailable;
 
+  /// The last source the platform named for the CPU use, kept across a read
+  /// that names none, so the card's title does not flicker.
+  final CpuUsageSource? cpuUsageSource;
+
   @override
-  List<Object?> get props => [period, series, unavailable];
+  List<Object?> get props => [period, series, unavailable, cpuUsageSource];
 }
 
 /// The Home charts: stored history merged with live readings. A store that
@@ -107,6 +113,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   /// Live overviews read so far.
   var _reads = 0;
 
+  /// The last CPU use source a live read named.
+  CpuUsageSource? _cpuSource;
+
   /// The judged readings the phone gave at least once, live or stored.
   final Set<Reading> _given = {};
 
@@ -144,6 +153,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) {
     final o = event.overview;
     _reads++;
+    _cpuSource = o.cpu?.usageSource ?? _cpuSource;
     // A source without a value also counts as given. Native never sends
     // one today (the priming /proc/stat read has neither), so the real
     // guard against that first empty read is [unavailableAfter].
@@ -191,6 +201,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       series: {
         for (final r in Reading.values) r: _history.series(r, period, at),
       },
+      cpuUsageSource: _cpuSource,
       unavailable: _reads < unavailableAfter
           ? const {}
           : _judged.difference(_given),

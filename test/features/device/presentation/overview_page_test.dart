@@ -572,6 +572,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testBothThemes('the load title holds through a read that names no source', (
+    tester,
+    dark,
+  ) async {
+    await _pump(
+      tester,
+      dark: dark,
+      state: DashboardState(
+        series: _frame30.series,
+        cpuUsageSource: CpuUsageSource.frequency,
+      ),
+      overview: const DeviceOverview(cpu: CpuInfo(usagePercent: 37)),
+    );
+    expect(_chart(_pt.cpuLoadChart), findsOneWidget);
+  });
+
   testBothThemes('a cpu measured from the kernel keeps the CPU title', (
     tester,
     dark,

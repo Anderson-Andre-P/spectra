@@ -238,7 +238,8 @@ class _Dashboard extends StatelessWidget {
                 HardwarePart.cpu,
                 Reading.cpu,
                 // Android 8+ gives only an estimate from the cores' speed.
-                overview.cpu?.usageSource == CpuUsageSource.frequency
+                (dashboard.cpuUsageSource ?? overview.cpu?.usageSource) ==
+                        CpuUsageSource.frequency
                     ? s.cpuLoadChart
                     : s.cpu,
               ),
