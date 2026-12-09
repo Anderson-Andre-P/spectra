@@ -234,7 +234,13 @@ Interactive tests use their own channels; the Dart side is
     mid-playback is defined.
   - `authenticate {title, subtitle, cancel}`: `BiometricPrompt` (API 28+),
     returns `'success'|'failed'|'canceled'|'noneEnrolled'|'unavailable'|
-    'lockout'`.
+    'lockout'`. Below API 28, or without `FEATURE_FINGERPRINT`:
+    `unavailable`. No enrolled fingerprint (`FingerprintManager`, so an
+    enrolled face does not count) → `noneEnrolled`; on API 30+ the prompt
+    allows only `BIOMETRIC_STRONG`. A failed match does not answer (the
+    person may retry). User cancel, the `cancel` button or a cancelled
+    prompt → `canceled`; lockout (also permanent) → `lockout`; any other
+    error → `failed`. A second call cancels the first one (`canceled`).
 - `EventChannel('app.spectra/recording')`: listening starts a 3 s recording
   kept only in memory. Events `{level: double 0..1, elapsedMs: int}` every
   100 ms; the stream ends after 3 s. Cancelling stops and discards it (a
@@ -245,12 +251,15 @@ Interactive tests use their own channels; the Dart side is
   by `discardRecording` errors with `interrupted`. `playRecording` without
   a recording errors with `unavailable`.
 - `EventChannel('app.spectra/keys')`: while listened, `MainActivity.onKeyDown`
-  consumes the volume keys (the volume does not change) and emits `'up'` or
-  `'down'`. Cancelling releases them.
+  consumes the volume keys (the volume does not change, `onKeyUp` is
+  consumed too) and emits `'up'` or `'down'` once per press (key repeats are
+  consumed but not sent). Cancelling releases them. Releasing on pause
+  leaves the stream open but silent; Dart listens again to capture again.
 - Gating: a missing native side never errors on an EventChannel, so callers
   gate the streams on the `tests` capabilities.
-- Lifecycle: native releases the torch and volume-key capture and stops the
-  tone, vibration, recording and playback when the Activity pauses or is
+- Lifecycle: native releases the torch and volume-key capture, stops the
+  tone, vibration, recording and playback, and closes a showing fingerprint
+  prompt (answering `canceled`) when the Activity pauses or is
   destroyed and when the engine detaches. Dart also calls the stop methods
   (`setTorch false`, `stopTone`, `discardRecording`, stream cancel) when a
   test is left.
