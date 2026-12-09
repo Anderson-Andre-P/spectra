@@ -291,4 +291,14 @@ abstract class DeviceStrings {
   String get enableLocationForName;
   String get openSettingsForLocation;
   String get openSettingsForPhone;
+
+  // Detail charts
+  String chartCaption(String min, String max, String window);
+  String chartSemantics(String title, String value, String caption);
+  String get windowMinute;
+  String get windowTenMinutes;
+  String get axisMinute;
+  String get axisTenMinutes;
+  String get axisNow;
+  String get collectingData;
 }

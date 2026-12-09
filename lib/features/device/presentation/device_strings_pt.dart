@@ -92,7 +92,7 @@ final class DeviceStringsPt extends DeviceStrings {
   @override
   String get abis => 'ABIs';
   @override
-  String get cpuUsageChart => 'Uso da CPU · 60 s';
+  String get cpuUsageChart => 'Uso da CPU';
   @override
   String get perCoreFrequency => 'Frequência por núcleo';
   @override
@@ -121,7 +121,7 @@ final class DeviceStringsPt extends DeviceStrings {
   @override
   String get glExtensions => 'Extensões GL';
   @override
-  String get gpuUsageChart => 'Uso da GPU · 60 s';
+  String get gpuUsageChart => 'Uso da GPU';
   @override
   String maxFrequency(String value) => 'máx. $value';
 
@@ -268,7 +268,7 @@ final class DeviceStringsPt extends DeviceStrings {
   @override
   String zone(String name) => 'Zona $name';
   @override
-  String get cpuTemperatureChart => 'Temperatura da CPU · 10 min';
+  String get cpuTemperatureChart => 'Temperatura da CPU';
   @override
   String get thermalStatus => 'Estado térmico';
   @override
@@ -541,4 +541,23 @@ final class DeviceStringsPt extends DeviceStrings {
   @override
   String get openSettingsForPhone =>
       'Abrir configurações para permitir o acesso ao telefone';
+
+  @override
+  String chartCaption(String min, String max, String window) =>
+      'mín. $min · máx. $max · $window';
+  @override
+  String chartSemantics(String title, String value, String caption) =>
+      '$title: $value, $caption';
+  @override
+  String get windowMinute => 'últimos 60 s';
+  @override
+  String get windowTenMinutes => 'últimos 10 min';
+  @override
+  String get axisMinute => '−60 s';
+  @override
+  String get axisTenMinutes => '−10 min';
+  @override
+  String get axisNow => 'agora';
+  @override
+  String get collectingData => 'Coletando dados…';
 }
