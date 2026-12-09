@@ -103,7 +103,14 @@ void registerDeviceFeature(GetIt sl) {
       ),
     )
     ..registerFactory(TabBloc.new)
-    ..registerFactory(() => PermissionBloc(sl(), sl(), sl(), sl()));
+    ..registerFactory(
+      () => PermissionBloc(
+        sl<CheckPermission>(),
+        sl<RequestPermission>(),
+        sl<DeclinePermission>(),
+        sl<OpenPermissionSettings>(),
+      ),
+    );
 }
 
 /// Registers a factory of [SectionBloc<T>]: the usecase is built from the
