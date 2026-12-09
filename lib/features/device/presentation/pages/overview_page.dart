@@ -54,6 +54,7 @@ class OverviewPage extends StatelessWidget {
     required String label,
     required num? value,
     required String unit,
+    required IconData icon,
     String? caption,
     double? progress,
     AppTone tone = AppTone.primary,
@@ -67,6 +68,7 @@ class OverviewPage extends StatelessWidget {
     caption: caption,
     progress: value == null ? null : progress,
     tone: tone,
+    icon: icon,
   );
 
   @override
@@ -119,6 +121,7 @@ class OverviewPage extends StatelessWidget {
                   children: [
                     _stat(
                       label: s.cpu,
+                      icon: Icons.memory,
                       value: cpu,
                       unit: '%',
                       caption: o.cpu?.chipset,
@@ -126,6 +129,7 @@ class OverviewPage extends StatelessWidget {
                     ),
                     AppStatCard(
                       label: s.ramLabel,
+                      icon: Icons.sd_card,
                       value: ram?.$1 ?? DeviceStrings.unavailable,
                       unit: ram?.$2,
                       caption: mem?.totalBytes == null
@@ -141,6 +145,7 @@ class OverviewPage extends StatelessWidget {
                   children: [
                     _stat(
                       label: s.battery,
+                      icon: Icons.battery_std,
                       value: battery,
                       unit: '%',
                       caption: o.battery == null
@@ -151,6 +156,7 @@ class OverviewPage extends StatelessWidget {
                     ),
                     _stat(
                       label: s.temperature,
+                      icon: Icons.thermostat,
                       value: temp,
                       unit: '°C',
                       caption: s.cpu,
@@ -166,6 +172,7 @@ class OverviewPage extends StatelessWidget {
                   children: [
                     AppStatCard(
                       label: s.storage,
+                      icon: Icons.storage,
                       value: used?.$1 ?? DeviceStrings.unavailable,
                       unit: used?.$2,
                       caption: storage?.totalBytes == null
@@ -177,6 +184,7 @@ class OverviewPage extends StatelessWidget {
                     ),
                     _stat(
                       label: s.gpu,
+                      icon: Icons.developer_board,
                       value: gpu,
                       unit: '%',
                       caption: o.gpu?.renderer,
