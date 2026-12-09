@@ -1,10 +1,8 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spectra/core/constants/strings/common_strings.dart';
 import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_theme.dart';
-import 'package:spectra/core/widgets/app_counter.dart';
 import 'package:spectra/core/widgets/app_top_bar.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -27,72 +25,29 @@ void main() {
     ) async {
       await _pump(
         tester,
-        AppTopBar(
-          title: 'Triplicate',
+        const AppTopBar(
+          title: 'Spectra',
           brand: true,
-          leading: const Icon(Icons.menu),
-          actions: [AppNotificationButton(count: 3, onPressed: () {})],
+          leading: Icon(Icons.menu),
         ),
         dark: dark,
       );
-      expect(
-        tester.widget<Text>(find.text('Triplicate')).style!.color,
-        c.primary,
-      );
+      expect(tester.widget<Text>(find.text('Spectra')).style!.color, c.primary);
       expect(find.byIcon(Icons.menu), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
     });
 
-    testWidgets('viewer bar: close, title and position on ink ($mode)', (
+    testWidgets('back: the title in primary text and a tappable back ($mode)', (
       tester,
     ) async {
-      var closed = 0;
+      var back = 0;
       await _pump(
         tester,
-        AppViewerBar(
-          title: 'Visualizador',
-          position: '2 de 4',
-          onClose: () => closed++,
-        ),
+        AppTopBar(title: 'CPU', showBack: true, onBack: () => back++),
         dark: dark,
       );
-      expect(find.text('2 de 4'), findsOneWidget);
-      await tester.tap(find.byTooltip(CommonStrings.close));
-      expect(closed, 1);
-    });
-  }
-
-  testWidgets('the bell reads the count', (tester) async {
-    final handle = tester.ensureSemantics();
-    await _pump(
-      tester,
-      AppTopBar(
-        title: 'Início',
-        actions: [AppNotificationButton(count: 3, onPressed: () {})],
-      ),
-    );
-    expect(
-      find.bySemanticsLabel(CommonStrings.notifications(3)),
-      findsOneWidget,
-    );
-    handle.dispose();
-  });
-
-  for (final count in [3, 12, 140]) {
-    testWidgets('the counter ($count) sits on the bell\'s top-right corner '
-        'and leaves the bell visible', (tester) async {
-      await _pump(
-        tester,
-        AppTopBar(
-          title: 'Início',
-          actions: [AppNotificationButton(count: count, onPressed: () {})],
-        ),
-      );
-      final bell = tester.getRect(find.byIcon(Icons.notifications_none));
-      final counter = tester.getRect(find.byType(AppCounter));
-      expect(counter.left, greaterThanOrEqualTo(bell.center.dx));
-      expect(counter.bottom, lessThanOrEqualTo(bell.center.dy));
-      expect(counter.height, lessThan(bell.height));
+      expect(tester.widget<Text>(find.text('CPU')).style!.color, c.textPrimary);
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      expect(back, 1);
     });
   }
 }

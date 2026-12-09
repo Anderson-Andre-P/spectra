@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:spectra/core/constants/strings/common_strings.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
@@ -218,19 +217,5 @@ void main() {
     expect(find.textContaining('ERR-503'), findsOneWidget);
     await tester.tap(find.text('Reportar problema'));
     expect(reported, 1);
-  });
-
-  testBothThemes('the offline view counts the pending changes', (
-    tester,
-    dark,
-  ) async {
-    await pumpApp(tester, const AppOfflineView(pending: 3), dark: dark);
-    expect(find.text(CommonStrings.offlineTitle), findsOneWidget);
-    expect(find.text(CommonStrings.pendingChanges(3)), findsOneWidget);
-  });
-
-  test('pending changes reads in the singular and the plural', () {
-    expect(CommonStrings.pendingChanges(1), '1 alteração pendente');
-    expect(CommonStrings.pendingChanges(3), '3 alterações pendentes');
   });
 }

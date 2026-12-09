@@ -108,48 +108,6 @@ class AppErrorView extends StatelessWidget {
   }
 }
 
-/// No connection (design system, section 24): what was done is safe on the
-/// device and syncs later; [pending] says how much is waiting.
-class AppOfflineView extends StatelessWidget {
-  const AppOfflineView({
-    super.key,
-    required this.pending,
-    this.title = CommonStrings.offlineTitle,
-    this.message = CommonStrings.offlineMessage,
-  });
-
-  final int pending;
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return _StateLayout(
-      icon: Icons.cloud_off_outlined,
-      iconColor: c.alertText,
-      iconBackground: c.alertSubtle,
-      title: title,
-      message: message,
-      action: pending == 0
-          ? null
-          : Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: c.alertSubtle,
-                borderRadius: AppRadius.brMd,
-              ),
-              child: Text(
-                CommonStrings.pendingChanges(pending),
-                textAlign: TextAlign.center,
-                style: AppTypography.label.copyWith(color: c.alertText),
-              ),
-            ),
-    );
-  }
-}
-
 class AppLoadingView extends StatelessWidget {
   const AppLoadingView({super.key});
 
