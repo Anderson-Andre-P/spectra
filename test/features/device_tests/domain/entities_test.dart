@@ -9,14 +9,33 @@ TestRun run(DeviceTest t, TestResult r, [DateTime? at]) =>
 
 void main() {
   group('DeviceTest', () {
-    test('has 16 tests and slugs round-trip', () {
-      expect(DeviceTest.values.length, 16);
-      for (final t in DeviceTest.values) {
-        expect(DeviceTest.fromSlug(t.slug), t);
+    test('pins every slug and group', () {
+      const expected = {
+        DeviceTest.display: ('tela', TestGroup.screen),
+        DeviceTest.touchscreen: ('touchscreen', TestGroup.screen),
+        DeviceTest.multitouch: ('multitoque', TestGroup.screen),
+        DeviceTest.loudspeaker: ('alto-falante', TestGroup.sound),
+        DeviceTest.earpiece: ('alto-falante-chamada', TestGroup.sound),
+        DeviceTest.microphone: ('microfone', TestGroup.sound),
+        DeviceTest.vibration: ('vibracao', TestGroup.sound),
+        DeviceTest.lightSensor: ('sensor-de-luz', TestGroup.sensors),
+        DeviceTest.proximity: ('proximidade', TestGroup.sensors),
+        DeviceTest.accelerometer: ('acelerometro', TestGroup.sensors),
+        DeviceTest.charging: ('carregamento', TestGroup.connectivity),
+        DeviceTest.bluetooth: ('bluetooth', TestGroup.connectivity),
+        DeviceTest.flashlight: ('lanterna', TestGroup.connectivity),
+        DeviceTest.fingerprint: ('digital', TestGroup.buttons),
+        DeviceTest.volumeUp: ('volume-mais', TestGroup.buttons),
+        DeviceTest.volumeDown: ('volume-menos', TestGroup.buttons),
+      };
+      expect(expected.length, DeviceTest.values.length);
+      expect(DeviceTest.values, expected.keys.toList());
+      for (final e in expected.entries) {
+        expect(e.key.slug, e.value.$1, reason: e.key.name);
+        expect(e.key.group, e.value.$2, reason: e.key.name);
+        expect(DeviceTest.fromSlug(e.value.$1), e.key);
       }
       expect(DeviceTest.fromSlug('nope'), isNull);
-      expect(DeviceTest.display.slug, 'tela');
-      expect(DeviceTest.volumeDown.slug, 'volume-menos');
     });
 
     test('flutterOnly and kinds', () {
