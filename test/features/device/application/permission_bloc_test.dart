@@ -441,15 +441,92 @@ void main() {
     verify: (_) => expect(decline.calls, [AppPermission.microphone]),
   );
 
+  PermissionBloc micBloc() => PermissionBloc(
+    check,
+    request,
+    decline,
+    open,
+    permissions: const [AppPermission.microphone],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'microphone: a system refusal is declined and not offered again',
+    build: () {
+      statuses[AppPermission.microphone] = const Success(_denied);
+      request = _Request(_denied);
+      return micBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.microphone));
+      await Future<void>.delayed(Duration.zero);
+      b.add(const PermissionsRechecked());
+    },
+    skip: 1,
+    expect: () => [
+      at(map: {AppPermission.microphone: _declined}, id: 1),
+      at(map: {AppPermission.microphone: _denied}, id: 1),
+    ],
+    verify: (b) => expect(b.state.notice, isNull),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'microphone: an explicit allow after a decline requests it again',
+    build: () {
+      statuses[AppPermission.microphone] = const Success(_declined);
+      return micBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const PermissionAllowed(AppPermission.microphone));
+    },
+    skip: 1,
+    expect: () => [
+      at(map: {AppPermission.microphone: _granted}, justGranted: true),
+    ],
+    verify: (_) => expect(request.calls, [AppPermission.microphone]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'microphone: allow on a permanently denied one opens the settings',
+    build: () {
+      statuses[AppPermission.microphone] = const Success(_forever);
+      return micBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      await Future<void>.delayed(Duration.zero);
+      b.add(const PermissionAllowed(AppPermission.microphone));
+    },
+    verify: (_) {
+      expect(open.calls, [PermissionSettings.app]);
+      expect(request.calls, isEmpty);
+    },
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'microphone: granted in the settings, then rechecked, is just granted',
+    build: () {
+      statuses[AppPermission.microphone] = const Success(_foreverDeclined);
+      return micBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      await Future<void>.delayed(Duration.zero);
+      statuses[AppPermission.microphone] = const Success(_granted);
+      b.add(const PermissionsRechecked());
+    },
+    skip: 1,
+    expect: () => [
+      at(map: {AppPermission.microphone: _granted}, justGranted: true),
+    ],
+  );
+
   test('the network-tab bloc never reads or offers the microphone', () async {
     final reads = <AppPermission>[];
     statuses[AppPermission.microphone] = const Success(_denied);
-    final b = PermissionBloc(
-      _Spy(check, reads),
-      request,
-      decline,
-      open,
-    );
+    final b = PermissionBloc(_Spy(check, reads), request, decline, open);
     b.add(const PermissionsTabShown());
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);

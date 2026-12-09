@@ -114,4 +114,29 @@ void main() {
     final events = verify(() => bloc.add(captureAny())).captured;
     expect(events.last, isA<PermissionSettingsOpened>());
   });
+
+  testBothThemes('rechecks the permissions when it is seen again', (
+    tester,
+    dark,
+  ) async {
+    final bloc = _MockPermissions();
+    whenListen(
+      bloc,
+      const Stream<PermissionsState>.empty(),
+      initialState: const PermissionsState(),
+    );
+    Widget tree({required bool seen}) => BlocProvider<PermissionBloc>(
+      create: (_) => bloc,
+      child: TickerMode(
+        enabled: seen,
+        child: const PermissionNoticeListener(child: Text('home')),
+      ),
+    );
+    await pumpApp(tester, tree(seen: false), dark: dark);
+    verifyNever(() => bloc.add(any()));
+    await pumpApp(tester, tree(seen: true), dark: dark);
+    await tester.pumpAndSettle();
+    final events = verify(() => bloc.add(captureAny())).captured;
+    expect(events.single, isA<PermissionsRechecked>());
+  });
 }
