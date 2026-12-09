@@ -30,6 +30,8 @@ import 'package:spectra/features/device/domain/entities/system_info.dart';
 import 'package:spectra/features/device/domain/reading_history.dart';
 import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/features/device/presentation/device_strings_en.dart';
+import 'package:spectra/features/device/presentation/device_strings_es.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/hardware_page.dart';
 import 'package:spectra/features/device/presentation/pages/overview_page.dart';
@@ -452,6 +454,40 @@ void main() {
     );
   });
 
+  testBothThemes('a cpu estimated from the cores is titled its load', (
+    tester,
+    dark,
+  ) async {
+    await _pump(
+      tester,
+      dark: dark,
+      overview: const DeviceOverview(
+        cpu: CpuInfo(usagePercent: 37, usageSource: CpuUsageSource.frequency),
+      ),
+    );
+    expect(_chart(_pt.cpu), findsNothing);
+    final cpu = tester.widget<AppChartCard>(_chart(_pt.cpuLoadChart));
+    expect(find.text('CARGA DA CPU'), findsOneWidget);
+    expect(cpu.value, '37');
+    expect(cpu.semanticLabel, 'Carga da CPU, 37 %, últimos 5 min');
+    expect(tester.takeException(), isNull);
+  });
+
+  testBothThemes('a cpu measured from the kernel keeps the CPU title', (
+    tester,
+    dark,
+  ) async {
+    await _pump(
+      tester,
+      dark: dark,
+      overview: const DeviceOverview(
+        cpu: CpuInfo(usagePercent: 37, usageSource: CpuUsageSource.stat),
+      ),
+    );
+    expect(_chart(_pt.cpu), findsOneWidget);
+    expect(_chart(_pt.cpuLoadChart), findsNothing);
+  });
+
   testBothThemes('collecting shows "Coletando dados…" on each chart '
       '(frame 32)', (tester, dark) async {
     await _pump(
@@ -617,6 +653,7 @@ void main() {
     expect(find.text('ALMACENAMIENTO'), findsOneWidget);
     expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5,2');
     expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'ahora');
+    expect(const DeviceStringsEs().cpuLoadChart, 'Carga de la CPU');
   });
 
   testWidgets('speaks english', (tester) async {
@@ -625,5 +662,6 @@ void main() {
     expect(find.text('STORAGE'), findsOneWidget);
     expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5.2');
     expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'now');
+    expect(const DeviceStringsEn().cpuLoadChart, 'CPU load');
   });
 }

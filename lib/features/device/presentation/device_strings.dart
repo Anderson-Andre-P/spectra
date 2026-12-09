@@ -66,6 +66,9 @@ abstract class DeviceStrings {
   String get frequency;
   String get abis;
   String get cpuUsageChart;
+
+  /// The chart title when the usage is estimated from the cores' speed.
+  String get cpuLoadChart;
   String get perCoreFrequency;
   String seeAllCores(int n);
   String get bit64;

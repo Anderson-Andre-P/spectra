@@ -51,6 +51,7 @@ List<String> _everyMember(DeviceStrings s) => [
   s.frequency,
   s.abis,
   s.cpuUsageChart,
+  s.cpuLoadChart,
   s.perCoreFrequency,
   s.seeAllCores(2),
   s.bit64,
@@ -246,13 +247,13 @@ void main() {
   group('every member has text', () {
     test('spanish', () {
       final all = _everyMember(const DeviceStringsEs());
-      expect(all, hasLength(215));
+      expect(all, hasLength(216));
       expect(all.where((t) => t.trim().isEmpty), isEmpty);
     });
 
     test('english', () {
       final all = _everyMember(const DeviceStringsEn());
-      expect(all, hasLength(215));
+      expect(all, hasLength(216));
       expect(all.where((t) => t.trim().isEmpty), isEmpty);
     });
   });

@@ -61,7 +61,10 @@ class CpuPage extends StatelessWidget {
           ],
         ),
         DetailChartCard(
-          title: s.cpuUsageChart,
+          // Android 8+ gives only an estimate from the cores' speed.
+          title: cpu.usageSource == CpuUsageSource.frequency
+              ? s.cpuLoadChart
+              : s.cpuUsageChart,
           icon: Icons.memory,
           current: cpu.usage,
           unit: '%',

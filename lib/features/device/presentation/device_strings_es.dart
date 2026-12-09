@@ -94,6 +94,8 @@ final class DeviceStringsEs extends DeviceStrings {
   @override
   String get cpuUsageChart => 'Uso de la CPU';
   @override
+  String get cpuLoadChart => 'Carga de la CPU';
+  @override
   String get perCoreFrequency => 'Frecuencia por núcleo';
   @override
   String seeAllCores(int n) => 'Ver los $n núcleos en vivo';

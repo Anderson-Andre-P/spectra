@@ -68,6 +68,37 @@ void main() {
     expect(cores, 1);
   });
 
+  testBothThemes('an estimate from the cores is titled as the load', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      const CpuInfo(usagePercent: 41, usageSource: CpuUsageSource.frequency),
+      CpuPage(onBack: () {}, onOpenCores: () {}),
+      dark: dark,
+      sample: (c) => c.usage,
+    );
+    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    expect(chart.title, const DeviceStringsPt().cpuLoadChart);
+    expect(chart.semanticLabel, startsWith('Carga da CPU'));
+  });
+
+  testBothThemes('a usage measured from the kernel keeps the usage title', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      const CpuInfo(usagePercent: 41, usageSource: CpuUsageSource.stat),
+      CpuPage(onBack: () {}, onOpenCores: () {}),
+      dark: dark,
+      sample: (c) => c.usage,
+    );
+    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    expect(chart.title, const DeviceStringsPt().cpuUsageChart);
+  });
+
   testBothThemes('cores lists every core with its clock', (tester, dark) async {
     await pumpSection<CpuInfo>(
       tester,

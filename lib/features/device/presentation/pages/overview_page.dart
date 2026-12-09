@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_chart_card.dart';
 import '../../../../core/widgets/app_interactive.dart';
 import '../../../../core/widgets/app_segmented_control.dart';
 import '../../application/dashboard_bloc.dart';
+import '../../domain/entities/cpu_info.dart';
 import '../../domain/entities/dashboard_period.dart';
 import '../../domain/entities/device_overview.dart';
 import '../../domain/entities/reading_sample.dart';
@@ -214,7 +215,14 @@ class _Dashboard extends StatelessWidget {
           gap,
           StatRow(
             children: [
-              percent(HardwarePart.cpu, Reading.cpu, s.cpu),
+              percent(
+                HardwarePart.cpu,
+                Reading.cpu,
+                // Android 8+ gives only an estimate from the cores' speed.
+                overview.cpu?.usageSource == CpuUsageSource.frequency
+                    ? s.cpuLoadChart
+                    : s.cpu,
+              ),
               percent(HardwarePart.gpu, Reading.gpu, s.gpu),
             ],
           ),
