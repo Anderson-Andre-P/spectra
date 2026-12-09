@@ -254,6 +254,9 @@ void main() {
     await tester.tap(find.byTooltip(const DeviceStringsPt().settings));
     await tester.pumpAndSettle();
 
+    // The data group pushes "Sobre" below the fold of the test viewport.
+    await tester.ensureVisible(find.text(const SettingsStringsPt().about));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(const SettingsStringsPt().about));
     await tester.pumpAndSettle();
     expect(find.byType(AboutPage), findsOneWidget);
