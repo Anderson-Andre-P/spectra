@@ -79,6 +79,9 @@ class AppChartCard extends StatelessWidget {
   static const plotKey = ValueKey('app-chart-card-plot');
   static const legendKey = ValueKey('app-chart-card-legend');
   static const axisKey = ValueKey('app-chart-card-axis');
+  static const areaKey = ValueKey('app-chart-card-area');
+  static const gridKey = ValueKey('app-chart-card-grid');
+  static const linesKey = ValueKey('app-chart-card-lines');
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +215,7 @@ class _Reading extends StatelessWidget {
 /// Three hairlines across the plot: the top (inset like the frame), the
 /// middle and the bottom. [middle] is off while collecting.
 class _Grid extends StatelessWidget {
-  const _Grid({this.middle = true});
+  const _Grid({super.key, this.middle = true});
 
   final bool middle;
 
@@ -225,7 +228,14 @@ class _Grid extends StatelessWidget {
     return Stack(
       children: [
         Positioned(left: 0, right: 0, top: AppSpacing.xxs, child: line),
-        if (middle) Align(child: line),
+        // At half the plot, as the frame (28 of 56), not centred (27.5).
+        if (middle)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: AppSizes.chartPlot / 2,
+            child: line,
+          ),
         Positioned(left: 0, right: 0, bottom: 0, child: line),
       ],
     );
@@ -272,39 +282,54 @@ class _Plot extends StatelessWidget {
       0,
       (n, s) => s.points.length > n ? s.points.length : n,
     );
+    LineChart chart(Key key, List<LineChartBarData> bars) => LineChart(
+      key: key,
+      duration: Duration.zero,
+      LineChartData(
+        minX: 0,
+        maxX: slots > 1 ? (slots - 1).toDouble() : 1,
+        minY: lo,
+        maxY: hi,
+        clipData: const FlClipData.all(),
+        titlesData: const FlTitlesData(show: false),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: false),
+        lineTouchData: const LineTouchData(enabled: false),
+        lineBarsData: bars,
+      ),
+    );
+    // Painted as the frame stacks it: the first series' area, the grid
+    // over it, the lines on top.
     return Stack(
       fit: StackFit.expand,
       children: [
-        const _Grid(),
-        LineChart(
-          duration: Duration.zero,
-          LineChartData(
-            minX: 0,
-            maxX: slots > 1 ? (slots - 1).toDouble() : 1,
-            minY: lo,
-            maxY: hi,
-            clipData: const FlClipData.all(),
-            titlesData: const FlTitlesData(show: false),
-            borderData: FlBorderData(show: false),
-            gridData: const FlGridData(show: false),
-            lineTouchData: const LineTouchData(enabled: false),
-            lineBarsData: [
-              for (final (i, s) in series.indexed)
-                for (final segment in _segments(s.points))
-                  _bar(c, s.tone, segment, area: i == 0),
-            ],
-          ),
-        ),
+        chart(AppChartCard.areaKey, [
+          if (series.firstOrNull case final first?)
+            for (final segment in _segments(first.points))
+              _area(c, first.tone, segment),
+        ]),
+        const _Grid(key: AppChartCard.gridKey),
+        chart(AppChartCard.linesKey, [
+          for (final s in series)
+            for (final segment in _segments(s.points)) _bar(c, s.tone, segment),
+        ]),
       ],
     );
   }
 
-  LineChartBarData _bar(
-    AppColors c,
-    AppTone tone,
-    List<FlSpot> spots, {
-    required bool area,
-  }) {
+  /// The fill under a run, without a stroke.
+  LineChartBarData _area(AppColors c, AppTone tone, List<FlSpot> spots) =>
+      LineChartBarData(
+        spots: spots,
+        color: Colors.transparent,
+        barWidth: 0,
+        isCurved: true,
+        preventCurveOverShooting: true,
+        dotData: const FlDotData(show: false),
+        belowBarData: BarAreaData(show: true, color: c.toneBackground(tone)),
+      );
+
+  LineChartBarData _bar(AppColors c, AppTone tone, List<FlSpot> spots) {
     final color = c.toneSolid(tone);
     return LineChartBarData(
       spots: spots,
@@ -323,7 +348,6 @@ class _Plot extends StatelessWidget {
           strokeWidth: 0,
         ),
       ),
-      belowBarData: BarAreaData(show: area, color: c.toneBackground(tone)),
     );
   }
 

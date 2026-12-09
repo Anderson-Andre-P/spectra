@@ -50,8 +50,14 @@ Future<void> _pump(
   dark: dark,
 );
 
+LineChartData _lines(WidgetTester tester) =>
+    tester.widget<LineChart>(find.byKey(AppChartCard.linesKey)).data;
+
+LineChartData _area(WidgetTester tester) =>
+    tester.widget<LineChart>(find.byKey(AppChartCard.areaKey)).data;
+
 List<LineChartBarData> _bars(WidgetTester tester) =>
-    tester.widget<LineChart>(find.byType(LineChart)).data.lineBarsData;
+    _lines(tester).lineBarsData;
 
 void main() {
   for (final size in AppChartSize.values) {
@@ -82,8 +88,11 @@ void main() {
       final bar = _bars(tester).single;
       expect(bar.color, c.toneSolid(AppTone.primary));
       expect(bar.barWidth, AppSizes.chartLine);
-      expect(bar.belowBarData.show, isTrue);
-      expect(bar.belowBarData.color, c.toneBackground(AppTone.primary));
+      expect(bar.belowBarData.show, isFalse);
+      final area = _area(tester).lineBarsData.single;
+      expect(area.belowBarData.show, isTrue);
+      expect(area.belowBarData.color, c.toneBackground(AppTone.primary));
+      expect(area.barWidth, 0);
       expect(tester.takeException(), isNull);
     });
   }
@@ -130,7 +139,7 @@ void main() {
         ],
       ),
     );
-    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    final data = _lines(tester);
     expect(data.minX, 0);
     expect(data.maxX, 3);
     expect(data.minY, 0);
@@ -182,7 +191,7 @@ void main() {
         semanticLabel: 'RAM',
       ),
     );
-    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    final data = _lines(tester);
     expect(data.minY, lessThanOrEqualTo(5.1));
     expect(data.maxY, greaterThanOrEqualTo(5.5));
   });
@@ -202,7 +211,7 @@ void main() {
         semanticLabel: 'Bateria',
       ),
     );
-    final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+    final data = _lines(tester);
     expect(data.maxY > data.minY, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -234,9 +243,10 @@ void main() {
     expect(bars, hasLength(2));
     expect(bars[0].color, c.toneSolid(AppTone.alert));
     expect(bars[1].color, c.toneSolid(AppTone.success));
-    expect(bars[0].belowBarData.show, isTrue);
-    expect(bars[0].belowBarData.color, c.toneBackground(AppTone.alert));
-    expect(bars[1].belowBarData.show, isFalse);
+    expect(bars.every((b) => !b.belowBarData.show), isTrue);
+    final area = _area(tester).lineBarsData.single;
+    expect(area.belowBarData.color, c.toneBackground(AppTone.alert));
+    expect(area.spots, bars[0].spots);
     expect(find.byKey(AppChartCard.legendKey), findsOneWidget);
     expect(find.text('Bateria'), findsOneWidget);
     // "CPU" is both the title and a legend entry.
@@ -387,7 +397,7 @@ void main() {
             maxY: hi,
           ),
         );
-        final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+        final data = _lines(tester);
         expect(data.lineBarsData, hasLength(2));
         expect(data.lineBarsData[0].spots, const [FlSpot(0, 1)]);
         expect(data.lineBarsData[1].spots, const [FlSpot(2, 3)]);
@@ -397,5 +407,38 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('layered as the frame', () {
+    testWidgets('area, then grid, then lines', (tester) async {
+      await _pump(tester, _card());
+      final stack = tester.widget<Stack>(
+        find
+            .descendant(
+              of: find.byKey(AppChartCard.plotKey),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      expect(stack.children.map((w) => w.key), [
+        AppChartCard.areaKey,
+        AppChartCard.gridKey,
+        AppChartCard.linesKey,
+      ]);
+    });
+
+    testWidgets('grid lines sit at 2, 28 and 55', (tester) async {
+      await _pump(tester, _card());
+      final top = tester.getTopLeft(find.byKey(AppChartCard.plotKey)).dy;
+      final lines = find.descendant(
+        of: find.byKey(AppChartCard.gridKey),
+        matching: find.byType(ColoredBox),
+      );
+      final ys = [
+        for (var i = 0; i < 3; i++) tester.getTopLeft(lines.at(i)).dy - top,
+      ]..sort();
+      expect(lines, findsNWidgets(3));
+      expect(ys, [2, 28, 55]);
+    });
   });
 }
