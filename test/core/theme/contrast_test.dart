@@ -68,6 +68,7 @@ void main() {
     ('textMuted', 'screen'),
     ('textMuted', 'field'),
     ('textMuted', 'primarySubtle'),
+    ('textMuted', 'sunken'),
     ('onPrimary', 'primary'),
     ('onPrimary', 'primaryHover'),
     ('onPrimary', 'successStrong'),
@@ -104,6 +105,8 @@ void main() {
     ('primary', 'screen'),
     ('primary', 'sunken'),
     ('onPrimary', 'textMuted'),
+    // Focus ring drawn inside the selected (solid) segment.
+    ('onPrimary', 'primary'),
     ('alert', 'card'),
     ('alert', 'alertSubtle'),
     ('borderStrong', 'card'),
@@ -118,6 +121,8 @@ void main() {
       ('textMuted', 'screen'),
       ('textMuted', 'field'),
       ('textMuted', 'primarySubtle'),
+      // Unselected segment label on the track.
+      ('textMuted', 'sunken'),
       ('success', 'successSubtle'),
       ('alert', 'card'),
       ('alert', 'alertSubtle'),
