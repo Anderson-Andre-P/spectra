@@ -75,6 +75,7 @@ class AppPermissionDialog extends StatelessWidget {
                   child: AppIconBox(
                     icon: icon,
                     circle: true,
+                    solid: true,
                     size: AppSizes.avatarXl,
                   ),
                 ),

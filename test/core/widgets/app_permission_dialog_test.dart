@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/widgets/app_icon_box.dart';
 import 'package:spectra/core/widgets/app_permission_dialog.dart';
 
 import '../../helpers/pump_app.dart';
@@ -84,5 +86,18 @@ void main() {
     await _open(t, true, (_) {});
     expect(t.takeException(), isNull);
     expect(find.text('Permitir'), findsOneWidget);
+  });
+
+  testBothThemes('the badge is a solid blue circle with a white icon', (
+    t,
+    dark,
+  ) async {
+    final c = dark ? AppColors.dark : AppColors.light;
+    await _open(t, dark, (_) {});
+    final badge = t.widget<AppIconBox>(find.byType(AppIconBox));
+    expect(badge.solid, isTrue);
+    expect(badge.circle, isTrue);
+    expect(badge.tone, AppTone.primary);
+    expect(t.widget<Icon>(find.byIcon(Icons.location_on)).color, c.onPrimary);
   });
 }
