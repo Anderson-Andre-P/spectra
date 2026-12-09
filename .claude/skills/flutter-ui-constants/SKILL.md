@@ -37,7 +37,7 @@ Every path goes through the asset-constant classes; they are the only place that
 
 ## Tokens and screen scaling
 
-- Sizes follow the screen through `flutter_screenutil_plus`, on the `AppScreen.designSize` frame (360 × 690), **but only inside the tokens**: `.w` widths, `.h` heights, `.r` radii, spacing and square shapes, `.sp` fonts. A widget writes `AppSpacing.lg`, never `16.w` or `16.r`.
+- Sizes follow the screen through `flutter_screenutil_plus`, on the `AppScreen.designSize` frame (390 × 844, the FigCraft frame size), **but only inside the tokens**: `.w` widths; `.r` heights, radii, spacing and square shapes; `.sp` fonts. Never `.h`: a taller screen shows more content, it does not stretch a box. A widget writes `AppSpacing.lg`, never `16.w` or `16.r`.
 - Tokens are **getters**, so they are not `const`: `EdgeInsets.all(AppSpacing.lg)` cannot be `const`, and that is expected.
 - A new size the design needs goes into the right token class with a doc comment saying where it is used, not inline.
 - Colours: widgets read semantic roles from `context.colors` (`textSecondary`, `primarySubtle`, `danger`, …), so light and dark both work. A new role is added to **both** `AppColors.light` and `AppColors.dark`, and a new text/background pair to `test/core/theme/contrast_test.dart`.
