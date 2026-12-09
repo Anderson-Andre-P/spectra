@@ -13,7 +13,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 /// The frame the sizes are designed on.
 abstract final class AppScreen {
-  static const Size designSize = Size(360, 690);
+  static const Size designSize = Size(390, 844);
 }
 
 /// Spacing scale: base 4, named by size (not by number) so a step can be
