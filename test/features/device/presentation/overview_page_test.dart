@@ -445,6 +445,23 @@ void main() {
     expect(opened, 1);
   });
 
+  testWidgets('the gear answers to its whole 44 px target', (tester) async {
+    var opened = 0;
+    await _pump(tester, onOpenSettings: () => opened++);
+    final target = tester.getRect(find.byTooltip(_pt.settings));
+    expect(target.size, const Size(44, 44));
+    // The outer 2 px around the drawn 40 circle, on every side.
+    for (final at in [
+      Offset(target.right - 1, target.center.dy),
+      Offset(target.left + 1, target.center.dy),
+      Offset(target.center.dx, target.top + 1),
+      Offset(target.center.dx, target.bottom - 1),
+    ]) {
+      await tester.tapAt(at);
+    }
+    expect(opened, 4);
+  });
+
   testBothThemes('text scale 2.0 on a 360 × 640 phone: no overflow, equal '
       'heights per row', (tester, dark) async {
     await _pump(tester, dark: dark, size: const Size(360, 640), textScale: 2);

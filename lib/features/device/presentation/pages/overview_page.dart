@@ -179,11 +179,18 @@ class _Dashboard extends StatelessWidget {
       );
     }
 
+    // The gear's touch target reaches [_Header.overhang] past the margin;
+    // the rest of the page keeps the frame's 24.
+    final overhang = _Header.overhang;
+    Widget inMargin(Widget child) => Padding(
+      padding: EdgeInsetsDirectional.only(end: overhang),
+      child: child,
+    );
     return ListView(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.x2l,
         AppSpacing.md,
-        AppSpacing.x2l,
+        AppSpacing.x2l - overhang,
         AppSpacing.lg,
       ),
       children: [
@@ -191,43 +198,45 @@ class _Dashboard extends StatelessWidget {
           subtitle: OverviewPage.subtitle(s, overview),
           onOpenSettings: onOpenSettings,
         ),
-        gap,
-        DeviceHeroCard(
-          name: overview.device?.model ?? DeviceStrings.unavailable,
-          details: OverviewPage.heroDetails(s, overview),
-        ),
-        gap,
-        AppSegmentedControl<DashboardPeriod>(
-          framed: true,
-          options: [
-            for (final p in DashboardPeriod.values)
-              (p, DashboardStrings.period(p)),
-          ],
-          selected: period,
-          onChanged: (p) =>
-              context.read<DashboardBloc>().add(DashboardPeriodChanged(p)),
-        ),
-        gap,
-        StatRow(
-          children: [
-            percent(HardwarePart.cpu, Reading.cpu, s.cpu, AppTone.primary),
-            percent(HardwarePart.gpu, Reading.gpu, s.gpu, AppTone.primary),
-          ],
-        ),
-        gap,
-        StatRow(
-          children: [
-            _ram(s, ds, chart),
-            percent(
-              HardwarePart.battery,
-              Reading.battery,
-              s.battery,
-              AppTone.success,
-            ),
-          ],
-        ),
-        gap,
-        StatRow(children: [_temperature(s, ds, chart), _storage(s, ds)]),
+        ...[
+          gap,
+          DeviceHeroCard(
+            name: overview.device?.model ?? DeviceStrings.unavailable,
+            details: OverviewPage.heroDetails(s, overview),
+          ),
+          gap,
+          AppSegmentedControl<DashboardPeriod>(
+            framed: true,
+            options: [
+              for (final p in DashboardPeriod.values)
+                (p, DashboardStrings.period(p)),
+            ],
+            selected: period,
+            onChanged: (p) =>
+                context.read<DashboardBloc>().add(DashboardPeriodChanged(p)),
+          ),
+          gap,
+          StatRow(
+            children: [
+              percent(HardwarePart.cpu, Reading.cpu, s.cpu, AppTone.primary),
+              percent(HardwarePart.gpu, Reading.gpu, s.gpu, AppTone.primary),
+            ],
+          ),
+          gap,
+          StatRow(
+            children: [
+              _ram(s, ds, chart),
+              percent(
+                HardwarePart.battery,
+                Reading.battery,
+                s.battery,
+                AppTone.success,
+              ),
+            ],
+          ),
+          gap,
+          StatRow(children: [_temperature(s, ds, chart), _storage(s, ds)]),
+        ].map(inMargin),
       ],
     );
   }
@@ -344,18 +353,21 @@ class _Header extends StatelessWidget {
   final String subtitle;
   final VoidCallback onOpenSettings;
 
+  /// How far the gear's 44 × 44 target reaches past its 40 circle on each
+  /// side. The header is that much wider than the page margin allows, so
+  /// the whole target is inside it (a tap outside a parent's bounds is
+  /// never delivered) while the circle stays where the frame draws it.
+  static double get overhang =>
+      (AppSizes.minTouchTarget - AppSizes.iconBox) / 2;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    // The gear answers to 44 × 44 around its 40 circle: shift the target so
-    // the circle sits where the frame draws it.
-    final inset = (AppSizes.minTouchTarget - AppSizes.iconBox) / 2;
     return Stack(
-      clipBehavior: Clip.none,
       children: [
         Padding(
           padding: EdgeInsetsDirectional.only(
-            end: AppSizes.iconBox + AppSpacing.sm,
+            end: AppSizes.iconBox + AppSpacing.sm + overhang,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,8 +385,8 @@ class _Header extends StatelessWidget {
           ),
         ),
         PositionedDirectional(
-          top: AppSpacing.xs - inset,
-          end: -inset,
+          top: AppSpacing.xs - overhang,
+          end: 0,
           child: _Gear(onTap: onOpenSettings),
         ),
       ],

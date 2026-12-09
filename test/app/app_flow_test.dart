@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,6 +193,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(OverviewPage), findsOneWidget);
     expect(find.text(pt.notificationNoticeTitle), findsNothing);
+  });
+
+  testWidgets('on iOS the home offers no notification notice', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await _start(tester);
+      await _leaveSplash(tester, keepNotice: true);
+      expect(find.byType(OverviewPage), findsOneWidget);
+      expect(
+        find.text(const DeviceStringsPt().notificationNoticeTitle),
+        findsNothing,
+      );
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 
   testWidgets('a home card opens its detail', (tester) async {
