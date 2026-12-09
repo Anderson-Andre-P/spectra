@@ -68,6 +68,7 @@ class HardwarePage extends StatelessWidget {
           ),
           Expanded(
             child: SectionView<DeviceOverview>(
+              pausable: false,
               builder: (context, overview, _) => ListView.separated(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.xl,

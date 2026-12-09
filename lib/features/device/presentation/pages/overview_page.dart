@@ -78,6 +78,7 @@ class OverviewPage extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: SectionView<DeviceOverview>(
+          pausable: false,
           builder: (context, o, _) {
             final cpu = o.cpu?.usage;
             final gpu = o.gpu?.usagePercent;
