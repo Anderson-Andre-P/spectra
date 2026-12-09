@@ -9,6 +9,7 @@ import '../../core/constants/contact.dart';
 import '../../core/di/injection_container.dart';
 import '../../core/platform/external_links.dart';
 import '../../core/widgets/app_visibility_listener.dart';
+import '../../features/device/application/dashboard_bloc.dart';
 import '../../features/device/application/permission_bloc.dart';
 import '../../features/device/application/section_bloc.dart';
 import '../../features/device/application/sensors_bloc.dart';
@@ -68,24 +69,61 @@ abstract final class AppRouter {
             SplashPage(onDone: () => context.go(AppRoutes.home)),
       ),
       StatefulShellRoute.indexedStack(
-        // One overview bloc feeds the home and the hardware list; the shell
-        // pauses it with the app, since the tabs share it.
-        builder: (context, state, shell) => BlocProvider(
-          create: (_) =>
-              sl<SectionBloc<DeviceOverview>>()..add(const SectionStarted()),
-          child: Builder(
-            builder: (context) => AppVisibilityListener(
-              onVisibilityChanged: (visible) =>
-                  context.read<SectionBloc<DeviceOverview>>().add(
-                    visible ? const SectionResumed() : const SectionPaused(),
-                  ),
-              child: HomeShell(
-                currentIndex: shell.currentIndex,
-                onTabSelected: (i) =>
-                    shell.goBranch(i, initialLocation: i == shell.currentIndex),
-                child: shell,
-              ),
+        // One overview bloc feeds the home and the hardware list, and each
+        // of its readings feeds the dashboard; the shell pauses it with the
+        // app, since the tabs share it.
+        builder: (context, state, shell) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  sl<SectionBloc<DeviceOverview>>()
+                    ..add(const SectionStarted()),
             ),
+            // Not lazy: the history starts with the app, not with the chart.
+            BlocProvider(
+              lazy: false,
+              create: (_) => sl<DashboardBloc>()..add(const DashboardStarted()),
+            ),
+          ],
+          child: Builder(
+            builder: (context) =>
+                BlocListener<
+                  SectionBloc<DeviceOverview>,
+                  SectionState<DeviceOverview>
+                >(
+                  listenWhen: (before, now) =>
+                      !identical(before.data, now.data),
+                  listener: (context, state) {
+                    if (state.data case final overview?) {
+                      context.read<DashboardBloc>().add(
+                        DashboardReadingAdded(overview),
+                      );
+                    }
+                  },
+                  child: AppVisibilityListener(
+                    onVisibilityChanged: (visible) {
+                      context.read<SectionBloc<DeviceOverview>>().add(
+                        visible
+                            ? const SectionResumed()
+                            : const SectionPaused(),
+                      );
+                      // Back from the background: add what was stored.
+                      if (visible) {
+                        context.read<DashboardBloc>().add(
+                          const DashboardResumed(),
+                        );
+                      }
+                    },
+                    child: HomeShell(
+                      currentIndex: shell.currentIndex,
+                      onTabSelected: (i) => shell.goBranch(
+                        i,
+                        initialLocation: i == shell.currentIndex,
+                      ),
+                      child: shell,
+                    ),
+                  ),
+                ),
           ),
         ),
         branches: [

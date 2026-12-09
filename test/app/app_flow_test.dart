@@ -11,6 +11,9 @@ import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
 import 'package:spectra/core/platform/device_channel.dart';
+import 'package:spectra/features/device/application/dashboard_bloc.dart';
+import 'package:spectra/features/device/domain/entities/reading_sample.dart';
+import 'package:spectra/features/home/presentation/pages/home_shell.dart';
 import 'package:spectra/features/device/domain/entities/app_permission.dart';
 import 'package:spectra/features/device/domain/repositories/permission_repository.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
@@ -144,6 +147,15 @@ void main() {
     expect(find.byType(OverviewPage), findsOneWidget);
     expect(find.text('Pixel 8 Pro'), findsWidgets);
     expect(find.text('82 %', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('every overview reading feeds the dashboard', (tester) async {
+    await _start(tester);
+    await _leaveSplash(tester);
+    final dashboard = tester
+        .element(find.byType(HomeShell))
+        .read<DashboardBloc>();
+    expect(dashboard.state.series[Reading.battery]?.current, 82);
   });
 
   testWidgets('the bottom bar moves between the four tabs', (tester) async {
