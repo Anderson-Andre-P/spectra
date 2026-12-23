@@ -381,4 +381,65 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
 
   @override
   String get shortcutOverline => 'Hardware tests';
+
+  @override
+  String get torchTurnOn => 'Turn on';
+  @override
+  String get torchTurnOff => 'Turn off';
+  @override
+  String get toneIdle => 'Play the test tone';
+  @override
+  String get tonePlay => 'Play tone';
+  @override
+  String get toneStop => 'Stop';
+  @override
+  String get vibrationIdle => 'Feel the vibration';
+  @override
+  String get vibrate => 'Vibrate';
+  @override
+  String get vibrationLength => '1 s';
+  @override
+  String get micIdle => 'Record and play back';
+  @override
+  String get micRecord => 'Start recording';
+  @override
+  String get micDone => 'Recording played';
+  @override
+  String get lightDark => 'Dark';
+  @override
+  String get lightBright => 'Bright';
+  @override
+  String get lightScaleMax => '10,000+';
+  @override
+  String get lightDone => 'Light sensor works';
+  @override
+  String get proximityCover => 'Cover the sensor';
+  @override
+  String get proximityDone => 'Proximity sensor works';
+  @override
+  String get accelTilt => 'Tilt the phone';
+  @override
+  String get accelDone => 'Every axis moved';
+  @override
+  String get axesTitle => 'Axes';
+  @override
+  String get chargerConnected => 'Cable connected';
+  @override
+  String get chargerRemoved => 'Cable removed';
+  @override
+  String get chargingDone => 'Charger detected';
+  @override
+  String get fingerprintIdle => 'Touch the sensor';
+  @override
+  String get fingerprintScanning => 'Waiting for the fingerprint…';
+  @override
+  String get fingerprintRecognized => 'Fingerprint recognized';
+  @override
+  String get fingerprintRejected => 'Fingerprint not recognized';
+  @override
+  String get fingerprintScan => 'Scan fingerprint';
+  @override
+  String get volumePress => 'Press the volume buttons';
+  @override
+  String get volumeWaiting => 'Waiting…';
 }

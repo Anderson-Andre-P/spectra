@@ -389,4 +389,65 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
 
   @override
   String get shortcutOverline => 'Pruebas de hardware';
+
+  @override
+  String get torchTurnOn => 'Encender';
+  @override
+  String get torchTurnOff => 'Apagar';
+  @override
+  String get toneIdle => 'Reproduce el tono de prueba';
+  @override
+  String get tonePlay => 'Reproducir tono';
+  @override
+  String get toneStop => 'Detener';
+  @override
+  String get vibrationIdle => 'Siente la vibración';
+  @override
+  String get vibrate => 'Vibrar';
+  @override
+  String get vibrationLength => '1 s';
+  @override
+  String get micIdle => 'Graba y escucha';
+  @override
+  String get micRecord => 'Grabar';
+  @override
+  String get micDone => 'Grabación reproducida';
+  @override
+  String get lightDark => 'Oscuro';
+  @override
+  String get lightBright => 'Claro';
+  @override
+  String get lightScaleMax => '10.000+';
+  @override
+  String get lightDone => 'Sensor de luz funciona';
+  @override
+  String get proximityCover => 'Cubre el sensor';
+  @override
+  String get proximityDone => 'Sensor de proximidad funciona';
+  @override
+  String get accelTilt => 'Inclina el teléfono';
+  @override
+  String get accelDone => 'Todos los ejes se movieron';
+  @override
+  String get axesTitle => 'Ejes';
+  @override
+  String get chargerConnected => 'Cable conectado';
+  @override
+  String get chargerRemoved => 'Cable retirado';
+  @override
+  String get chargingDone => 'Cargador detectado';
+  @override
+  String get fingerprintIdle => 'Toca el sensor';
+  @override
+  String get fingerprintScanning => 'Esperando la huella…';
+  @override
+  String get fingerprintRecognized => 'Huella reconocida';
+  @override
+  String get fingerprintRejected => 'Huella no reconocida';
+  @override
+  String get fingerprintScan => 'Leer huella';
+  @override
+  String get volumePress => 'Pulsa los botones de volumen';
+  @override
+  String get volumeWaiting => 'Esperando…';
 }

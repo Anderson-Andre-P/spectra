@@ -264,4 +264,96 @@ abstract class DeviceTestsStrings {
 
   /// The overline of the Home shortcut ("Testes de hardware").
   String get shortcutOverline;
+
+  // ---- Test screens (redesign) -----------------------------------------
+
+  /// Button: switch the LED on.
+  String get torchTurnOn;
+
+  /// Button: switch the LED off.
+  String get torchTurnOff;
+
+  /// Title before the tone plays.
+  String get toneIdle;
+
+  /// Button: start the tone.
+  String get tonePlay;
+
+  /// Button: stop the tone.
+  String get toneStop;
+
+  /// Title before the phone vibrates.
+  String get vibrationIdle;
+
+  /// Button: vibrate.
+  String get vibrate;
+
+  /// The length of the pattern, in the pulse.
+  String get vibrationLength;
+
+  /// Title before recording.
+  String get micIdle;
+
+  /// Button: start recording.
+  String get micRecord;
+
+  /// Title after the playback.
+  String get micDone;
+
+  /// Detection card: the sensor was covered.
+  String get lightDark;
+
+  /// Detection card: the sensor saw light.
+  String get lightBright;
+
+  /// The top of the light scale.
+  String get lightScaleMax;
+
+  /// Title once the light sensor passed.
+  String get lightDone;
+
+  /// Title while waiting for the cover.
+  String get proximityCover;
+
+  /// Title once the proximity sensor passed.
+  String get proximityDone;
+
+  /// Title while the phone is tilted.
+  String get accelTilt;
+
+  /// Title once every axis moved.
+  String get accelDone;
+
+  /// Overline of the axes card.
+  String get axesTitle;
+
+  /// Detection card: a charger was plugged in.
+  String get chargerConnected;
+
+  /// Detection card: the charger was taken out.
+  String get chargerRemoved;
+
+  /// Title once the charger test passed.
+  String get chargingDone;
+
+  /// Title before the prompt.
+  String get fingerprintIdle;
+
+  /// Title while the prompt shows.
+  String get fingerprintScanning;
+
+  /// Title once recognized.
+  String get fingerprintRecognized;
+
+  /// Title when not recognized.
+  String get fingerprintRejected;
+
+  /// Button: show the prompt.
+  String get fingerprintScan;
+
+  /// Title of the volume keys test.
+  String get volumePress;
+
+  /// Detection card: key not pressed yet.
+  String get volumeWaiting;
 }
