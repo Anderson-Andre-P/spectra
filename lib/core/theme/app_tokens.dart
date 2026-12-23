@@ -397,6 +397,10 @@ abstract final class AppSizes {
   static double get ringGauge => 84.r;
   static double get ringGaugeStroke => 8.r;
 
+  /// The smaller rings under the Home's phone card.
+  static double get heroGauge => 72.r;
+  static double get heroGaugeStroke => 7.r;
+
   /// A donut chart and its stroke.
   static double get donut => 140.r;
   static double get donutStroke => 18.r;

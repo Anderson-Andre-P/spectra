@@ -1,5 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/widgets/app_ring_gauge.dart';
+import 'package:spectra/core/widgets/app_tone.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/widgets/device_hero_card.dart';
 
@@ -28,33 +31,24 @@ void main() {
     expect(find.byType(Wrap), findsNothing);
   });
 
-  testBothThemes('is the compact card of frame 30', (tester, dark) async {
-    // The test font is wider than Inter: a short line keeps one row.
-    await pumpApp(
-      tester,
-      const SizedBox(
-        width: 342,
-        child: DeviceHeroCard(name: 'Pixel 8 Pro', details: 'Google · husky'),
-      ),
-      dark: dark,
-    );
-    final card = tester.getRect(find.byType(DeviceHeroCard));
-    double top(String text) => tester.getTopLeft(find.text(text)).dy - card.top;
-    expect(card.height, 105);
-    expect(top(const DeviceStringsPt().yourDevice.toUpperCase()), 18);
-    expect(top('Pixel 8 Pro'), 37);
-    expect(top('Google · husky'), 71);
-    expect(tester.getTopLeft(find.text('Pixel 8 Pro')).dx - card.left, 18);
-    final box = tester.widget<Container>(
-      find.descendant(
-        of: find.byType(DeviceHeroCard),
-        matching: find.byType(Container),
-      ),
+  testBothThemes('the top is the blue gradient, rounded', (tester, dark) async {
+    await pumpApp(tester, _hero, dark: dark);
+    final top = tester.widget<DecoratedBox>(
+      find.byKey(DeviceHeroCard.gradientKey),
     );
     expect(
-      (box.decoration! as BoxDecoration).borderRadius,
-      BorderRadius.circular(20),
+      (top.decoration as BoxDecoration).gradient,
+      AppHeroTone.blue.gradient,
     );
+    final box = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(DeviceHeroCard),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect((box.decoration as BoxDecoration).borderRadius, isNotNull);
   });
 
   testBothThemes('the label is solid white, the rest white at 92%', (
@@ -74,5 +68,50 @@ void main() {
       find.ancestor(of: overline, matching: find.byType(Opacity)),
       findsNothing,
     );
+  });
+
+  testBothThemes('shows the status pill and a ring for each gauge', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      const SizedBox(
+        width: 342,
+        child: DeviceHeroCard(
+          name: 'Pixel 8 Pro',
+          details: 'Google',
+          status: 'Normal',
+          statusTone: AppTone.success,
+          gauges: [
+            DeviceHeroGauge(
+              label: 'CPU',
+              reading: '37%',
+              value: .37,
+              accent: AppAccent.blue,
+            ),
+            DeviceHeroGauge(
+              label: 'RAM',
+              reading: '—',
+              value: null,
+              accent: AppAccent.violet,
+            ),
+          ],
+        ),
+      ),
+      dark: dark,
+    );
+    expect(find.byKey(DeviceHeroCard.statusKey), findsOneWidget);
+    expect(find.text('Normal'), findsOneWidget);
+    expect(find.byType(AppRingGauge), findsNWidgets(2));
+    expect(find.text('CPU'), findsOneWidget);
+    expect(find.text('37%'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+  });
+
+  testBothThemes('no status and no gauges draws neither', (tester, dark) async {
+    await pumpApp(tester, _hero, dark: dark);
+    expect(find.byKey(DeviceHeroCard.statusKey), findsNothing);
+    expect(find.byType(AppRingGauge), findsNothing);
   });
 }
