@@ -9,6 +9,7 @@ import 'package:spectra/features/device_tests/presentation/device_tests_strings_
 import 'package:spectra/features/device_tests/presentation/pages/display_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_result_view.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/visuals/device_visuals.dart';
 
 import 'test_page_harness.dart';
 
@@ -56,18 +57,30 @@ void main() {
     });
   }
 
-  testWidgets('the panel fills the live area above the dots and caption, '
-      '20 corners, 24 from the sides', (tester) async {
+  testWidgets('the panel fills the card above the swatches and the caption', (
+    tester,
+  ) async {
     await _pump(tester);
-    final live = tester.getRect(find.byKey(TestScaffold.liveKey));
+    final body = tester.getRect(find.byKey(TestScaffold.bodyKey));
     final panel = tester.getRect(find.byKey(DisplayTestPage.panelKey));
-    expect(panel.left, 24);
-    expect(panel.width, 342);
-    expect(panel.top, live.top + 24);
+    // 20 from the screen, 20 of card padding and the 1 border.
+    expect(panel.left, 20 + 20);
+    expect(panel.top, greaterThan(body.top));
+    final swatches = tester.getRect(find.byType(SwatchRow));
+    expect(swatches.top - panel.bottom, 12);
+    expect(swatches.height, 70);
     final caption = tester.getRect(find.text('Vermelho · 1 de 5'));
-    expect(caption.bottom, closeTo(live.bottom - 24, 1));
-    // Dots 16 tall, 16 above and below them.
-    expect(caption.top - panel.bottom, closeTo(16 + 16 + 16, 1));
+    expect(caption.top, greaterThan(swatches.bottom));
+  });
+
+  testWidgets('the swatch of the shown colour is outlined in primary', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(tester.widget<SwatchRow>(find.byType(SwatchRow)).current, 0);
+    await tester.tap(find.byKey(DisplayTestPage.panelKey));
+    await tester.pump();
+    expect(tester.widget<SwatchRow>(find.byType(SwatchRow)).current, 1);
   });
 
   testWidgets('a tap on the panel shows the next colour and caption', (

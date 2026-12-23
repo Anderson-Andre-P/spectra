@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_test_tokens.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../application/test_session_bloc.dart';
 import '../../application/touch_grid_bloc.dart';
@@ -11,6 +11,7 @@ import '../../domain/entities/test_run.dart';
 import '../device_tests_strings.dart';
 import '../widgets/test_actions.dart';
 import '../widgets/test_scaffold.dart';
+import '../widgets/test_stage_card.dart';
 import '../widgets/touch_capture.dart';
 
 /// The touchscreen test (frame 39): a grid of 6 × 8 cells that turn green
@@ -56,9 +57,8 @@ class TouchscreenTestPage extends StatelessWidget {
       ],
       child: TestScaffold(
         test: test,
-        instruction: s.instruction(test),
-        fillLive: true,
-        live: const _Grid(),
+        fillBody: true,
+        body: const _Grid(),
         actions: TestActions.auto(
           failedLabel: s.failed,
           repeatLabel: s.retry,
@@ -84,65 +84,56 @@ class _Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = DeviceTestsStrings.of(context);
-    final c = context.colors;
     final bloc = context.read<TouchGridBloc>();
     final state = context.watch<TouchGridBloc>().state;
     final progress = s.touchProgress(state.touched.length, state.total);
     final gap = AppSizes.testTouchGap;
-    // The live area's width: the screen less its 24 margins.
+    // The grid's width: the screen less the margins and the card's padding.
     final area = Size(
-      MediaQuery.sizeOf(context).width - 2 * AppSpacing.x2l,
+      MediaQuery.sizeOf(context).width -
+          2 * (AppSpacing.xl + AppTestSizes.stagePadding),
       AppSizes.testTouchCell * bloc.rows + gap * (bloc.rows - 1),
     );
     void touch(PointerEvent e) =>
         bloc.add(TouchGridPointer(e.localPosition, area, pointer: e.pointer));
     void lift(PointerEvent e) =>
         bloc.add(TouchGridPointerUp(pointer: e.pointer));
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Flexible(
-          // Laid out at the frame's size, then scaled down as one piece
-          // when large text leaves less height (a LayoutBuilder cannot sit
-          // in the scaffold's scrolling live area). The finger positions
-          // are read in the unscaled grid, so the cells still match.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Semantics(
-              container: true,
-              label: progress,
-              excludeSemantics: true,
-              child: TouchCapture(
-                child: Listener(
-                  key: TouchscreenTestPage.gridKey,
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: touch,
-                  onPointerMove: touch,
-                  onPointerUp: lift,
-                  onPointerCancel: lift,
-                  child: SizedBox.fromSize(
-                    size: area,
-                    child: _Cells(
-                      columns: bloc.columns,
-                      rows: bloc.rows,
-                      touched: state.touched,
-                    ),
+    return TestStageCard(
+      decorative: false,
+      title: progress,
+      instruction: s.instruction(DeviceTest.touchscreen),
+      visual: Center(
+        // Laid out at the frame's size, then scaled down as one piece when
+        // large text leaves less height (a LayoutBuilder cannot sit in the
+        // scaffold's scrolling area). The finger positions are read in the
+        // unscaled grid, so the cells still match.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Semantics(
+            container: true,
+            label: progress,
+            excludeSemantics: true,
+            child: TouchCapture(
+              child: Listener(
+                key: TouchscreenTestPage.gridKey,
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: touch,
+                onPointerMove: touch,
+                onPointerUp: lift,
+                onPointerCancel: lift,
+                child: SizedBox.fromSize(
+                  size: area,
+                  child: _Cells(
+                    columns: bloc.columns,
+                    rows: bloc.rows,
+                    touched: state.touched,
                   ),
                 ),
               ),
             ),
           ),
         ),
-        SizedBox(height: AppSpacing.lg),
-        ExcludeSemantics(
-          child: Text(
-            progress,
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(color: c.textMuted),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

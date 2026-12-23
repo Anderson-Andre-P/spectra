@@ -75,12 +75,12 @@ void main() {
     });
   }
 
-  testWidgets('lays out like frame 39: 48 tall cells 7 apart, 342 wide, '
-      'the caption 16 below, centred in the live area', (tester) async {
+  testWidgets('lays out in the stage card: 48 tall cells 7 apart, 20 from '
+      'the screen and the card padding', (tester) async {
     await _pump(tester);
     final grid = _grid(tester);
-    expect(grid.left, 24);
-    expect(grid.width, 342);
+    expect(grid.left, 20 + 20);
+    expect(grid.width, 390 - 2 * 40);
     expect(grid.height, 8 * 48 + 7 * 7);
     final cell = tester.getRect(
       find
@@ -92,11 +92,8 @@ void main() {
     );
     expect(cell.topLeft, grid.topLeft);
     expect(cell.height, 48);
-    expect(cell.width, closeTo((342 - 5 * 7) / 6, .01));
     final caption = tester.getRect(find.text('0 de 48 áreas tocadas'));
-    expect(caption.top - grid.bottom, 16);
-    final live = tester.getRect(find.byKey(TestScaffold.liveKey));
-    expect(grid.top - live.top, closeTo(live.bottom - caption.bottom, 1));
+    expect(caption.top, greaterThan(grid.bottom));
   });
 
   testWidgets('a drag across a row turns its 6 cells green', (tester) async {
@@ -171,7 +168,10 @@ void main() {
   testWidgets('the grid reads its progress to a screen reader', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
-    expect(find.bySemanticsLabel('0 de 48 áreas tocadas'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(TouchscreenTestPage.gridKey)).label,
+      '0 de 48 áreas tocadas',
+    );
     semantics.dispose();
   });
 

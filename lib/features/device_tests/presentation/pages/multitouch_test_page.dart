@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_test_tokens.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../application/multitouch_bloc.dart';
 import '../../application/test_session_bloc.dart';
@@ -11,7 +11,9 @@ import '../../domain/entities/test_run.dart';
 import '../device_tests_strings.dart';
 import '../widgets/test_actions.dart';
 import '../widgets/test_scaffold.dart';
+import '../widgets/test_stage_card.dart';
 import '../widgets/touch_capture.dart';
+import '../widgets/visuals/device_visuals.dart';
 
 /// The multitouch test (frame 40): a numbered circle under each finger on
 /// the area, "3 toques" and "Mínimo 2 · este aparelho aceita até 10" under
@@ -55,9 +57,8 @@ class MultitouchTestPage extends StatelessWidget {
       ],
       child: TestScaffold(
         test: test,
-        instruction: s.instruction(test),
-        fillLive: true,
-        live: const _Area(),
+        fillBody: true,
+        body: const _Area(),
         actions: TestActions.auto(
           failedLabel: s.failed,
           repeatLabel: s.retry,
@@ -75,8 +76,8 @@ class MultitouchTestPage extends StatelessWidget {
   }
 }
 
-/// The touch area (at most 400 tall), the count and the limits, 16 apart
-/// and centred together.
+/// The stage card of the test: the touch area with a numbered ring under
+/// each finger, the count as the state and the limits as the instruction.
 class _Area extends StatelessWidget {
   const _Area();
 
@@ -87,93 +88,48 @@ class _Area extends StatelessWidget {
     final bloc = context.read<MultitouchBloc>();
     final state = context.watch<MultitouchBloc>().state;
     final count = s.touches(state.pointers.length);
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Flexible(
-          child: SizedBox(
-            height: AppSizes.testTouchArea,
-            child: Semantics(
-              container: true,
-              label: count,
-              excludeSemantics: true,
-              child: TouchCapture(
-                child: Listener(
-                  key: MultitouchTestPage.areaKey,
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: (e) =>
-                      bloc.add(PointerDown(e.pointer, e.localPosition)),
-                  onPointerMove: (e) =>
-                      bloc.add(PointerMoved(e.pointer, e.localPosition)),
-                  onPointerUp: (e) => bloc.add(PointerUp(e.pointer)),
-                  onPointerCancel: (e) => bloc.add(PointerUp(e.pointer)),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.card,
-                      borderRadius: AppRadius.brLgPlus,
-                      border: Border.all(color: c.border),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: AppRadius.brLgPlus,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          for (final (i, p) in state.pointers.values.indexed)
-                            Positioned(
-                              left: p.dx - AppSizes.testFinger / 2,
-                              top: p.dy - AppSizes.testFinger / 2,
-                              child: _Finger(number: i + 1),
-                            ),
-                        ],
+    return TestStageCard(
+      title: count,
+      instruction:
+          '${s.instruction(DeviceTest.multitouch)} '
+          '${s.multitouchLimits(MultitouchBloc.minPointers, state.maxTouchPoints)}',
+      decorative: false,
+      visual: Semantics(
+        container: true,
+        label: count,
+        excludeSemantics: true,
+        child: TouchCapture(
+          child: Listener(
+            key: MultitouchTestPage.areaKey,
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (e) =>
+                bloc.add(PointerDown(e.pointer, e.localPosition)),
+            onPointerMove: (e) =>
+                bloc.add(PointerMoved(e.pointer, e.localPosition)),
+            onPointerUp: (e) => bloc.add(PointerUp(e.pointer)),
+            onPointerCancel: (e) => bloc.add(PointerUp(e.pointer)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.track,
+                borderRadius: AppRadius.brLgPlus,
+              ),
+              child: ClipRRect(
+                borderRadius: AppRadius.brLgPlus,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    for (final p in state.pointers.values)
+                      Positioned(
+                        left: p.dx - AppTestSizes.touchOuter / 2,
+                        top: p.dy - AppTestSizes.touchOuter / 2,
+                        child: const TouchDot(),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-        SizedBox(height: AppSpacing.lg),
-        ExcludeSemantics(
-          child: Text(
-            count,
-            textAlign: TextAlign.center,
-            style: AppTypography.title.copyWith(color: c.textPrimary),
-          ),
-        ),
-        SizedBox(height: AppSpacing.lg),
-        Text(
-          s.multitouchLimits(MultitouchBloc.minPointers, state.maxTouchPoints),
-          textAlign: TextAlign.center,
-          style: AppTypography.caption.copyWith(color: c.textMuted),
-        ),
-      ],
-    );
-  }
-}
-
-/// The circle under a finger, numbered in the order the fingers landed.
-class _Finger extends StatelessWidget {
-  const _Finger({required this.number});
-
-  final int number;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: AppSizes.testFinger,
-      height: AppSizes.testFinger,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: c.primary.withValues(alpha: AppOpacity.testFinger),
-        border: Border.all(color: c.primary, width: AppSizes.testFingerRing),
-      ),
-      child: Text(
-        '$number',
-        style: AppTypography.rowTitle.copyWith(color: c.primaryForeground),
       ),
     );
   }

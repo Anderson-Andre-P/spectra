@@ -1,41 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_test_tokens.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_interactive.dart';
 
-/// Look of a button at the bottom of a test screen (frames 38–54).
+/// Look of a button of a test screen (the redesign's "btn").
 enum TestActionStyle {
-  /// Solid blue with white text: "Passou", "Próximo teste".
+  /// Solid blue with white text: the main action ("Tocar tom"),
+  /// "Próximo teste".
   primary,
 
-  /// Blue outline: "Repetir".
-  outline,
+  /// The tinted blue of the positive answer ("Passou") and of "Repetir".
+  tint,
 
-  /// Danger outline: "Falhou".
+  /// The tinted red of the negative answer ("Falhou").
   danger,
+
+  /// The white card with a border: "Pular".
+  secondary,
 }
 
-/// One button of the bottom bar of a test screen: 52 tall, a 24 glyph
-/// before a 15 bold label, 14 corners.
+/// One button of a test screen: 52 tall, 14 corners, a 14 bold label.
 class TestActionButton extends StatelessWidget {
   const TestActionButton({
     super.key,
     required this.label,
-    required this.icon,
     required this.style,
     required this.onPressed,
   });
 
   final String label;
-  final IconData icon;
   final TestActionStyle style;
-  final VoidCallback onPressed;
+
+  /// `null` disables the button.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final enabled = onPressed != null;
     final (
       Color fill,
       Color pressedFill,
@@ -43,60 +47,56 @@ class TestActionButton extends StatelessWidget {
       Color? border,
     ) = switch (style) {
       TestActionStyle.primary => (c.primary, c.primaryHover, c.onPrimary, null),
-      TestActionStyle.outline => (
-        Colors.transparent,
+      TestActionStyle.tint => (
         c.primarySubtle,
+        Color.alphaBlend(
+          c.primary.withValues(alpha: AppOpacity.pressedTint),
+          c.primarySubtle,
+        ),
         c.primaryForeground,
-        c.primary,
+        null,
       ),
       TestActionStyle.danger => (
-        Colors.transparent,
         c.dangerSubtle,
+        Color.alphaBlend(
+          c.danger.withValues(alpha: AppOpacity.pressedTint),
+          c.dangerSubtle,
+        ),
         c.danger,
-        c.danger,
+        null,
       ),
+      TestActionStyle.secondary => (c.card, c.sunken, c.textPrimary, c.border),
     };
+    final radius = BorderRadius.circular(AppTestSizes.buttonRadius);
     return MergeSemantics(
       child: Semantics(
         button: true,
+        enabled: enabled,
         child: AppInteractive(
           onTap: onPressed,
-          borderRadius: AppRadius.brMdPlus,
+          borderRadius: radius,
           surface: (state) => (
-            color: state.pressed ? pressedFill : fill,
-            border: null,
+            color: !enabled
+                ? c.sunken
+                : state.pressed
+                ? pressedFill
+                : fill,
+            border: border,
             shadows: const <BoxShadow>[],
           ),
-          builder: (context, _) => DecoratedBox(
-            // The 1.5 outline is drawn inside the button, as in the frame.
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMdPlus,
-              border: border == null
-                  ? null
-                  : Border.all(color: border, width: AppSizes.testActionBorder),
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: AppSizes.buttonLg),
-              child: Padding(
-                // The frame pads 18 but centres its content, so a long label
-                // ("Próximo teste") eats into the padding instead of
-                // wrapping; 12 keeps it on one line at the frame's width.
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: AppSizes.testActionIcon, color: fg),
-                    SizedBox(width: AppSpacing.sm),
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.testAction.copyWith(color: fg),
-                      ),
-                    ),
-                  ],
+          builder: (context, _) => ConstrainedBox(
+            constraints: BoxConstraints(minHeight: AppTestSizes.button),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Center(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: AppTestText.button.copyWith(
+                    color: enabled ? fg : c.textDisabled,
+                  ),
                 ),
               ),
             ),
@@ -107,45 +107,34 @@ class TestActionButton extends StatelessWidget {
   }
 }
 
-/// The bar the buttons sit on: the screen colour, 12 above and below, the
-/// 24 margin at the sides and 12 between the buttons, each taking an equal
-/// share of the width.
-class TestActionBar extends StatelessWidget {
-  const TestActionBar({super.key, required this.buttons});
+/// A row of buttons sharing the width, [AppTestSizes.buttonGap] apart and of
+/// equal height (large text wraps one label, its neighbour grows with it).
+class TestActionRow extends StatelessWidget {
+  const TestActionRow({super.key, required this.buttons});
 
-  static const barKey = ValueKey('test-action-bar');
+  static const rowKey = ValueKey('test-action-row');
 
   final List<Widget> buttons;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    key: barKey,
-    color: context.colors.screen,
-    child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.x2l,
-        vertical: AppSpacing.md,
-      ),
-      // Equal heights: when large text wraps one label, its neighbour grows
-      // with it instead of leaving the bottoms uneven.
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, button) in buttons.indexed) ...[
-              if (i > 0) SizedBox(width: AppSpacing.md),
-              Expanded(child: button),
-            ],
-          ],
-        ),
-      ),
+  Widget build(BuildContext context) => IntrinsicHeight(
+    key: rowKey,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, button) in buttons.indexed) ...[
+          if (i > 0) SizedBox(width: AppTestSizes.buttonGap),
+          Expanded(child: button),
+        ],
+      ],
     ),
   );
 }
 
-/// The bottom of a running test (component "Ações de teste"). A confirm
-/// test asks its [question] above "Falhou" and "Passou"; an auto test
-/// offers "Falhou" and "Repetir". "Falhou" is always first, in danger.
+/// The bottom of a running test, under its stage card. A confirm test asks
+/// its [question] above "Passou" and "Falhou"; an auto test offers
+/// "Repetir" and "Falhou". The positive answer comes first, as in the
+/// design; [lead] (the test's own main button, "Tocar tom") sits above.
 class TestActions extends StatelessWidget {
   const TestActions.confirm({
     super.key,
@@ -154,9 +143,9 @@ class TestActions extends StatelessWidget {
     required String passedLabel,
     required this.onFailed,
     required VoidCallback onPassed,
+    this.lead,
   }) : _label = passedLabel,
-       _onAction = onPassed,
-       _auto = false;
+       _onAction = onPassed;
 
   const TestActions.auto({
     super.key,
@@ -164,59 +153,54 @@ class TestActions extends StatelessWidget {
     required String repeatLabel,
     required this.onFailed,
     required VoidCallback onRepeat,
+    this.lead,
   }) : question = null,
        _label = repeatLabel,
-       _onAction = onRepeat,
-       _auto = true;
+       _onAction = onRepeat;
 
   /// Asked above the buttons of a confirm test.
   final String? question;
   final String failedLabel;
   final VoidCallback onFailed;
 
+  /// A button above the question (the test's own action).
+  final Widget? lead;
+
   /// "Passou" (confirm) or "Repetir" (auto) and what it does.
   final String _label;
   final VoidCallback _onAction;
-  final bool _auto;
 
   @override
   Widget build(BuildContext context) {
     final question = this.question;
-    final c = context.colors;
+    final lead = this.lead;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (question != null)
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.x2l),
-            child: Text(
-              question,
-              textAlign: TextAlign.center,
-              style: AppTypography.rowTitle.copyWith(color: c.textPrimary),
+        if (lead != null) ...[lead, SizedBox(height: AppSpacing.md)],
+        if (question != null) ...[
+          Text(
+            question,
+            textAlign: TextAlign.start,
+            style: AppTestText.question.copyWith(
+              color: context.colors.textMuted,
             ),
           ),
-        TestActionBar(
+          SizedBox(height: AppSpacing.md),
+        ],
+        TestActionRow(
           buttons: [
             TestActionButton(
+              label: _label,
+              style: TestActionStyle.tint,
+              onPressed: _onAction,
+            ),
+            TestActionButton(
               label: failedLabel,
-              icon: Icons.close,
               style: TestActionStyle.danger,
               onPressed: onFailed,
             ),
-            _auto
-                ? TestActionButton(
-                    label: _label,
-                    icon: Icons.sync,
-                    style: TestActionStyle.outline,
-                    onPressed: _onAction,
-                  )
-                : TestActionButton(
-                    label: _label,
-                    icon: Icons.check,
-                    style: TestActionStyle.primary,
-                    onPressed: _onAction,
-                  ),
           ],
         ),
       ],

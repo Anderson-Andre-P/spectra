@@ -5,8 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_interactive.dart';
 
-/// Top of a test screen (component "Cabeçalho de teste"): a round close
-/// button, the test's name and the "Pular" pill. A `null` [onSkip] hides
+/// Top of a test screen (component "Cabeçalho de teste"): a round back
+/// button (an arrow), the test's name and the "Pular" pill. A `null` [onSkip] hides
 /// the pill, as the result frames (53, 54) do.
 class TestHeader extends StatelessWidget {
   const TestHeader({
@@ -37,7 +37,7 @@ class TestHeader extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppSizes.testHeader),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.x2l),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           child: Row(
             children: [
               Tooltip(
@@ -59,7 +59,7 @@ class TestHeader extends StatelessWidget {
                       builder: (context, _) => SizedBox.square(
                         dimension: AppSizes.testHeaderButton,
                         child: Icon(
-                          Icons.close,
+                          Icons.arrow_back,
                           size: AppSizes.iconTopBar,
                           color: c.textPrimary,
                         ),

@@ -17,10 +17,9 @@ import 'package:spectra/features/device_tests/domain/usecases/save_test_result.d
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_actions.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_header.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_hero.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_result_view.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
-import 'package:spectra/core/widgets/app_icon_box.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_stage_card.dart';
 
 const _s = DeviceTestsStringsPt();
 final _at = DateTime(2026, 12, 9, 14, 32);
@@ -63,7 +62,7 @@ Future<(_Results, _Calls)> _pump(
   bool dark = false,
   Size size = AppScreen.designSize,
   double textScale = 1,
-  bool fillLive = false,
+  bool fillBody = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -102,15 +101,15 @@ Future<(_Results, _Calls)> _pump(
                   final session = context.read<TestSessionBloc>();
                   return TestScaffold(
                     test: test,
-                    instruction: _s.instruction(test),
-                    fillLive: fillLive,
-                    live: fillLive
+                    fillBody: fillBody,
+                    body: fillBody
                         ? const SizedBox.expand(key: _liveKey)
-                        : const TestHero(
+                        : TestStageCard(
                             key: _liveKey,
-                            icon: Icons.touch_app,
-                            tone: AppTone.primary,
+                            visual: const SizedBox.shrink(),
+                            visualHeight: 40,
                             title: 'live',
+                            instruction: _s.instruction(test),
                           ),
                     actions: test.kind == TestKind.auto
                         ? TestActions.auto(
@@ -168,23 +167,19 @@ void main() {
       });
     }
 
-    testWidgets('lays out like frame 39: header 60, instruction, then the '
-        'live area padded 24 above the 76 bar', (tester) async {
+    testWidgets('lays out like the design: header 60, the stage card 20 '
+        'from the sides, the buttons 12 under it', (tester) async {
       await _pump(tester);
       expect(tester.getSize(find.byType(TestHeader)).height, 60);
-      final instruction = tester.getRect(
-        find.text(_s.instruction(DeviceTest.touchscreen)),
-      );
-      expect(instruction.left, 24);
-      expect(instruction.top, 60 + 4);
-      final bar = tester.getRect(find.byKey(TestActionBar.barKey));
-      expect(bar.height, 76);
-      expect(bar.bottom, AppScreen.designSize.height);
-      final live = tester.getRect(find.byKey(TestScaffold.liveKey));
-      expect(live.left, 0);
-      expect(live.width, AppScreen.designSize.width);
-      expect(live.bottom, bar.top);
-      expect(live.top, instruction.bottom + 8);
+      final card = tester.getRect(find.byKey(_liveKey));
+      expect(card.left, 20);
+      expect(card.width, 350);
+      expect(card.top, 60 + 8);
+      final row = tester.getRect(find.byKey(TestActionRow.rowKey));
+      expect(row.height, 52);
+      expect(row.top, card.bottom + 12);
+      expect(row.left, 20);
+      expect(row.width, 350);
     });
 
     testWidgets('Pular saves skipped and leaves for the next test', (
@@ -197,7 +192,7 @@ void main() {
       expect(calls.left, [DeviceTest.multitouch]);
     });
 
-    testWidgets('X closes without saving', (tester) async {
+    testWidgets('the back button closes without saving', (tester) async {
       final (results, calls) = await _pump(tester);
       await tester.tap(find.byKey(TestHeader.closeKey));
       await tester.pump();
@@ -215,13 +210,17 @@ void main() {
       expect(find.byType(TestScaffold), findsOneWidget);
     });
 
-    testWidgets('a filling live area takes the whole padded area', (
-      tester,
-    ) async {
-      await _pump(tester, fillLive: true);
-      final area = tester.getRect(find.byKey(TestScaffold.liveKey));
-      final live = tester.getRect(find.byKey(_liveKey));
-      expect(live, area.deflate(24));
+    testWidgets('a filling body takes the whole padded area, the buttons '
+        'stay pinned below', (tester) async {
+      await _pump(tester, fillBody: true);
+      final area = tester.getRect(find.byKey(TestScaffold.bodyKey));
+      final body = tester.getRect(find.byKey(_liveKey));
+      expect(body.left, 20);
+      expect(body.width, 350);
+      expect(body.top, area.top + 8);
+      final row = tester.getRect(find.byKey(TestActionRow.rowKey));
+      expect(row.bottom, AppScreen.designSize.height - 24);
+      expect(body.bottom, row.top - 16);
     });
 
     testWidgets('the close button and Pular are buttons in semantics', (
@@ -229,15 +228,11 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await _pump(tester);
-      for (final label in [_s.close, _s.skip]) {
+      for (final label in ['Voltar', _s.skip]) {
         final node = tester.getSemantics(find.bySemanticsLabel(label));
         expect(node.flagsCollection.isButton, isTrue, reason: label);
         expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       }
-      expect(
-        find.bySemanticsLabel(_s.instruction(DeviceTest.touchscreen)),
-        findsOneWidget,
-      );
       handle.dispose();
     });
   });
@@ -349,6 +344,7 @@ void main() {
         textScale: 2,
       );
       expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text(_s.passed));
       await tester.tap(find.text(_s.passed));
       await tester.pump();
       expect(find.byType(TestResultView), findsOneWidget);
@@ -356,24 +352,23 @@ void main() {
     });
   }
 
-  testWidgets('at text scale 2 a filling live area keeps half the space '
-      'and scrolls with the instruction', (tester) async {
+  testWidgets('at text scale 2 a filling body keeps half the space '
+      'and scrolls', (tester) async {
     await _pump(
       tester,
       test: DeviceTest.display,
       size: const Size(360, 640),
       textScale: 2,
-      fillLive: true,
+      fillBody: true,
     );
     expect(tester.takeException(), isNull);
     final header = tester.getRect(find.byType(TestHeader));
-    final bar = tester.getRect(find.byKey(TestActionBar.barKey));
-    final question = tester.getRect(find.text(_s.question(DeviceTest.display)));
-    final space = question.top - header.bottom;
+    final row = tester.getRect(find.byKey(TestActionRow.rowKey));
+    final space = row.top - header.bottom;
     expect(
       tester.getSize(find.byKey(_liveKey, skipOffstage: false)).height,
       greaterThanOrEqualTo(space / 2),
     );
-    expect(bar.bottom, moreOrLessEquals(640));
+    expect(row.bottom, lessThanOrEqualTo(640));
   });
 }

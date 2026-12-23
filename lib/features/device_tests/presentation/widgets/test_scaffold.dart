@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/strings/common_strings.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -11,36 +12,38 @@ import '../device_tests_strings.dart';
 import 'test_header.dart';
 import 'test_result_view.dart';
 
-/// The frame every test screen shares (frames 38–54): the header with
-/// close and "Pular", the [instruction], the [live] area padded 24 and
-/// centred, and the [actions] bar. When the [TestSessionBloc] above it
-/// shows a result, the result state replaces the live area and the bar,
-/// and the line under the header reads "Resultado do teste".
+/// The frame every test screen shares: the header with the back button and
+/// "Pular", then the [body] (the stage card, or a filling panel) with the
+/// [actions] under it. When the [TestSessionBloc] above it shows a result,
+/// the result state replaces both and the line under the header reads
+/// "Resultado do teste".
+///
+/// By default [body] and [actions] scroll together, [AppSpacing.xl] from the
+/// sides. With [fillBody] the body takes the height the pinned [actions]
+/// leave (the touch grid, the colour panel).
 ///
 /// It calls [onLeave] with the next available test (null: back to the
-/// list) after "Pular", "Próximo teste" or "Concluir". The close button
-/// and Android back call [onClose] and save nothing.
+/// list) after "Pular", "Próximo teste" or "Concluir". The back button and
+/// Android back call [onClose] and save nothing.
 class TestScaffold extends StatelessWidget {
   const TestScaffold({
     super.key,
     required this.test,
-    required this.instruction,
-    required this.live,
+    required this.body,
     required this.actions,
     required this.onLeave,
     required this.onClose,
     required this.resultBody,
-    this.fillLive = false,
+    this.fillBody = false,
   });
 
-  /// The padded area [live] sits in.
-  static const liveKey = ValueKey('test-scaffold-live');
+  /// The padded area [body] sits in.
+  static const bodyKey = ValueKey('test-scaffold-body');
 
   final DeviceTest test;
-  final String instruction;
-  final Widget live;
+  final Widget body;
 
-  /// The bottom of the running test, usually a `TestActions`.
+  /// The buttons under the running test, usually a `TestActions`.
   final Widget actions;
   final void Function(DeviceTest? next) onLeave;
   final VoidCallback onClose;
@@ -48,10 +51,9 @@ class TestScaffold extends StatelessWidget {
   /// The body of the result state for [TestRun].
   final String Function(TestRun run) resultBody;
 
-  /// True when [live] fills the whole padded area (the touch grid, the
-  /// colour panel). Otherwise it is centred and scrolls when large text
-  /// makes it taller than the area.
-  final bool fillLive;
+  /// True when [body] fills the whole area (the touch grid, the colour
+  /// panel) and [actions] stay pinned under it.
+  final bool fillBody;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +79,7 @@ class TestScaffold extends StatelessWidget {
                   children: [
                     TestHeader(
                       title: s.name(test),
-                      closeLabel: s.close,
+                      closeLabel: CommonStrings.of(context).back,
                       onClose: onClose,
                       skipLabel: s.skip,
                       onSkip: state.phase == TestPhase.running
@@ -86,16 +88,13 @@ class TestScaffold extends StatelessWidget {
                             )
                           : null,
                     ),
-                    if (run == null) ...[
+                    if (run == null)
                       Expanded(
-                        child: _Running(
-                          instruction: instruction,
-                          live: live,
-                          fillLive: fillLive,
-                        ),
-                      ),
-                      actions,
-                    ] else ...[
+                        child: fillBody
+                            ? _Filling(body: body, actions: actions)
+                            : _Scrolling(body: body, actions: actions),
+                      )
+                    else ...[
                       _Instruction(s.resultHeading),
                       Expanded(
                         child: _Result(
@@ -126,9 +125,9 @@ class _Instruction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      AppSpacing.x2l,
+      AppSpacing.xl,
       AppSpacing.xs,
-      AppSpacing.x2l,
+      AppSpacing.xl,
       AppSpacing.sm,
     ),
     child: Text(
@@ -138,43 +137,82 @@ class _Instruction extends StatelessWidget {
   );
 }
 
-/// The instruction above the live area, padded 24. The live area takes the
-/// rest of the height. When large text leaves too little room, both scroll:
-/// a centred [live] gets its natural height, a filling one at least
-/// [_fillMinShare] of the space.
-class _Running extends StatelessWidget {
-  const _Running({
-    required this.instruction,
-    required this.live,
-    required this.fillLive,
-  });
+/// The body then the actions, [AppSpacing.lg] apart, scrolling together.
+class _Scrolling extends StatelessWidget {
+  const _Scrolling({required this.body, required this.actions});
 
-  /// The smallest part of the space between header and actions a filling
-  /// live area keeps (the touch grid stays usable at large text).
-  static const _fillMinShare = 0.5;
+  final Widget body;
+  final Widget actions;
 
-  final String instruction;
-  final Widget live;
-  final bool fillLive;
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    key: TestScaffold.bodyKey,
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.xl,
+      AppSpacing.sm,
+      AppSpacing.xl,
+      AppSpacing.x2l,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        body,
+        SizedBox(height: AppSpacing.md),
+        actions,
+      ],
+    ),
+  );
+}
+
+/// A body that takes the rest of the height, with the actions pinned below.
+/// When large text leaves too little room, all of it scrolls and the body
+/// keeps at least [_minShare] of the space.
+class _Filling extends StatelessWidget {
+  const _Filling({required this.body, required this.actions});
+
+  /// The smallest part of the space a filling body keeps (the touch grid
+  /// stays usable at large text).
+  static const _minShare = 0.5;
+
+  final Widget body;
+  final Widget actions;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) => CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(child: _Instruction(instruction)),
         SliverFillRemaining(
           hasScrollBody: false,
-          child: Padding(
-            key: TestScaffold.liveKey,
-            padding: EdgeInsets.all(AppSpacing.x2l),
-            child: fillLive
-                ? ConstrainedBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  key: TestScaffold.bodyKey,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.sm,
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                  ),
+                  child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight * _fillMinShare,
+                      minHeight: constraints.maxHeight * _minShare,
                     ),
-                    child: live,
-                  )
-                : Center(child: live),
+                    child: body,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  AppSpacing.x2l,
+                ),
+                child: actions,
+              ),
+            ],
           ),
         ),
       ],

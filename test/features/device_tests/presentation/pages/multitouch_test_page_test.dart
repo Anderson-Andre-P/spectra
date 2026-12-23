@@ -9,7 +9,7 @@ import 'package:spectra/features/device_tests/domain/usecases/read_tests_overvie
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/pages/multitouch_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_result_view.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/visuals/device_visuals.dart';
 
 import 'test_page_harness.dart';
 
@@ -53,10 +53,13 @@ void main() {
     ) async {
       await _pump(tester, dark: dark);
       expect(find.text(_s.name(DeviceTest.multitouch)), findsOneWidget);
-      expect(find.text(_s.instruction(DeviceTest.multitouch)), findsOneWidget);
+      expect(
+        find.textContaining(_s.instruction(DeviceTest.multitouch)),
+        findsOneWidget,
+      );
       expect(find.text('0 toques'), findsOneWidget);
       expect(
-        find.text('Mínimo 2 · este aparelho aceita até 10'),
+        find.textContaining('Mínimo 2 · este aparelho aceita até 10'),
         findsOneWidget,
       );
       expect(find.text(_s.failed), findsOneWidget);
@@ -69,23 +72,17 @@ void main() {
     tester,
   ) async {
     await _pump(tester, maxTouchPoints: null);
-    expect(find.text('Mínimo 2'), findsOneWidget);
+    expect(find.textContaining('Mínimo 2'), findsOneWidget);
+    expect(find.textContaining('aceita até'), findsNothing);
   });
 
-  testWidgets('lays out like frame 40: a 342 × 400 area, the count and '
-      'limits 16 apart, centred in the live area', (tester) async {
+  testWidgets('the touch area is the visual of the stage card, 20 from '
+      'the screen and the card padding', (tester) async {
     await _pump(tester);
     final area = _area(tester);
-    expect(area.left, 24);
-    expect(area.size, const Size(342, 400));
+    expect(area.left, 20 + 20);
     final count = tester.getRect(find.text('0 toques'));
-    expect(count.top - area.bottom, 16);
-    final limits = tester.getRect(
-      find.text('Mínimo 2 · este aparelho aceita até 10'),
-    );
-    expect(limits.top - count.bottom, 16);
-    final live = tester.getRect(find.byKey(TestScaffold.liveKey));
-    expect(area.top - live.top, closeTo(live.bottom - limits.bottom, 1));
+    expect(count.top, greaterThan(area.bottom));
   });
 
   testWidgets('one finger shows a numbered circle under it', (tester) async {
@@ -94,7 +91,7 @@ void main() {
     final finger = await tester.startGesture(at);
     await tester.pump();
     expect(find.text('1 toque'), findsOneWidget);
-    expect(tester.getCenter(find.text('1')), at);
+    expect(tester.getCenter(find.byType(TouchDot)), at);
     expect(find.byType(TestResultView), findsNothing);
     await finger.up();
   });
@@ -149,7 +146,10 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
-    expect(find.bySemanticsLabel('0 toques'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(MultitouchTestPage.areaKey)).label,
+      '0 toques',
+    );
     semantics.dispose();
   });
 

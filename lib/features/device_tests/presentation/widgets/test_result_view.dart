@@ -107,21 +107,27 @@ class TestResultView extends StatelessWidget {
             ),
           ),
         ),
-        TestActionBar(
-          buttons: [
-            TestActionButton(
-              label: repeatLabel,
-              icon: Icons.sync,
-              style: TestActionStyle.outline,
-              onPressed: onRepeat,
-            ),
-            TestActionButton(
-              label: nextLabel,
-              icon: Icons.chevron_right,
-              style: TestActionStyle.primary,
-              onPressed: onNext,
-            ),
-          ],
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.x2l,
+          ),
+          child: TestActionRow(
+            buttons: [
+              TestActionButton(
+                label: repeatLabel,
+                style: TestActionStyle.tint,
+                onPressed: onRepeat,
+              ),
+              TestActionButton(
+                label: nextLabel,
+                style: TestActionStyle.primary,
+                onPressed: onNext,
+              ),
+            ],
+          ),
         ),
       ],
     );
