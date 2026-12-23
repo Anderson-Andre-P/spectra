@@ -2,31 +2,63 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/strings/common_strings.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_info_rows.dart';
+import '../../../../core/widgets/app_hero_card.dart';
+import '../../../../core/widgets/app_section_card.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/app_visibility_listener.dart';
 import '../../application/section_state.dart';
 import '../../application/sensors_bloc.dart';
 import '../../domain/entities/sensors_info.dart';
 import '../device_strings.dart';
+import '../widgets/sensor_row.dart';
 
-/// A sensor's label, its unit and the digits its readings need.
-typedef _Sensor = (String key, String label, String unit, int digits);
+/// What the page knows about a sensor: its key, label, unit, the digits its
+/// readings need, its icon and its accent.
+typedef _Sensor = (
+  String key,
+  String label,
+  String unit,
+  int digits,
+  IconData icon,
+  AppAccent accent,
+);
 
 List<_Sensor> _sensors(DeviceStrings s) => [
-  ('accelerometer', s.accelerometer, 'm/s²', 2),
-  ('gyroscope', s.gyroscope, 'rad/s', 2),
-  ('magnetometer', s.magnetometer, 'µT', 0),
-  ('light', s.light, 'lx', 0),
-  ('proximity', s.proximity, 'cm', 1),
-  ('barometer', s.barometer, 'hPa', 1),
-  ('ambientTemperature', s.ambientTemperature, '°C', 1),
-  ('gravity', s.gravity, 'm/s²', 1),
-  ('stepCounter', s.steps, '', 0),
+  (
+    'accelerometer',
+    s.accelerometer,
+    'm/s²',
+    2,
+    Icons.vibration,
+    AppAccent.blue,
+  ),
+  (
+    'gyroscope',
+    s.gyroscope,
+    'rad/s',
+    2,
+    Icons.screen_rotation,
+    AppAccent.violet,
+  ),
+  ('magnetometer', s.magnetometer, 'µT', 0, Icons.explore, AppAccent.indigo),
+  ('light', s.light, 'lx', 0, Icons.light_mode, AppAccent.amber),
+  ('proximity', s.proximity, 'cm', 1, Icons.sensors, AppAccent.emerald),
+  ('barometer', s.barometer, 'hPa', 1, Icons.compress, AppAccent.sky),
+  (
+    'ambientTemperature',
+    s.ambientTemperature,
+    '°C',
+    1,
+    Icons.thermostat,
+    AppAccent.orange,
+  ),
+  ('gravity', s.gravity, 'm/s²', 1, Icons.arrow_downward, AppAccent.gray),
+  ('stepCounter', s.steps, '', 0, Icons.directions_walk, AppAccent.slate),
 ];
 
 /// Sensors tab: the live reading of each sensor the phone has.
@@ -42,19 +74,13 @@ class SensorsPage extends StatelessWidget {
     return unit.isEmpty ? text : '$text $unit';
   }
 
-  /// A row per sensor the phone has, then the total.
-  static List<AppInfoRow> rows(
+  /// The sensors the phone has, in the order the page lists them.
+  static List<({String key, String label})> available(
     DeviceStrings s,
     SensorsInfo info,
-    SensorReadings readings,
   ) => [
-    for (final (key, label, unit, digits) in _sensors(s))
-      if (info.available.contains(key))
-        AppInfoRow(label, reading(readings[key], unit, digits)),
-    AppInfoRow(
-      s.totalSensors,
-      info.total?.toString() ?? DeviceStrings.unavailable,
-    ),
+    for (final (key, label, _, _, _, _) in _sensors(s))
+      if (info.available.contains(key)) (key: key, label: label),
   ];
 
   @override
@@ -113,7 +139,28 @@ class SensorsPage extends StatelessWidget {
                         AppSpacing.x2l,
                       ),
                       children: [
-                        AppInfoRows(rows: rows(s, info, state.readings)),
+                        _SensorsHero(info: info),
+                        SizedBox(height: AppSpacing.md),
+                        AppSectionCard(
+                          title: s.liveReadings,
+                          children: [
+                            for (final (key, label, unit, digits, icon, accent)
+                                in _sensors(s))
+                              if (info.available.contains(key))
+                                SensorRow(
+                                  name: label,
+                                  detail: unit.isEmpty ? null : unit,
+                                  reading: reading(
+                                    state.readings[key],
+                                    unit,
+                                    digits,
+                                  ),
+                                  icon: icon,
+                                  accent: accent,
+                                  history: state.history[key] ?? const [],
+                                ),
+                          ],
+                        ),
                       ],
                     );
                   },
@@ -123,6 +170,31 @@ class SensorsPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The count of sensors the phone has and a few of their names.
+class _SensorsHero extends StatelessWidget {
+  const _SensorsHero({required this.info});
+
+  final SensorsInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    final names = SensorsPage.available(s, info);
+    final total = info.total;
+    return AppHeroCard(
+      overline: s.sensors,
+      value: '${names.length}',
+      unit: s.sensorsAvailable,
+      liveLabel: s.live,
+      tone: AppHeroTone.teal,
+      detail: [
+        names.take(3).map((n) => n.label).join(' · '),
+        if (total != null) '${s.totalSensors}: $total',
+      ].where((line) => line.isNotEmpty).join('\n'),
     );
   }
 }

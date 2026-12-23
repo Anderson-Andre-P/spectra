@@ -8,6 +8,8 @@ import 'package:spectra/core/error/failure.dart';
 import 'package:spectra/core/error/result.dart';
 import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/widgets/app_hero_card.dart';
+import 'package:spectra/core/widgets/app_sparkline.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/features/device/application/sensors_bloc.dart';
 import 'package:spectra/features/device/domain/entities/sensors_info.dart';
@@ -16,6 +18,7 @@ import 'package:spectra/features/device/domain/usecases/watch_sensors.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/sensors_page.dart';
+import 'package:spectra/features/device/presentation/widgets/sensor_row.dart';
 
 import '../../../helpers/pump_app.dart';
 
@@ -52,22 +55,16 @@ void main() {
     expect(SensorsPage.reading([], 'lx', 0), DeviceStrings.unavailable);
   });
 
-  test('lists only the sensors the phone has, then the total', () {
-    final rows = SensorsPage.rows(
+  test('lists only the sensors the phone has, in the page order', () {
+    final found = SensorsPage.available(
       const DeviceStringsPt(),
       const SensorsInfo(total: 58, available: ['light', 'gyroscope']),
-      const SensorReadings({
-        'light': [320],
-      }),
     );
-    expect(rows.map((r) => r.label), [
+    expect(found.map((n) => n.key), ['gyroscope', 'light']);
+    expect(found.map((n) => n.label), [
       const DeviceStringsPt().gyroscope,
       const DeviceStringsPt().light,
-      const DeviceStringsPt().totalSensors,
     ]);
-    expect(rows[0].value, DeviceStrings.unavailable);
-    expect(rows[1].value, '320 lx');
-    expect(rows[2].value, '58');
   });
 
   for (final dark in [false, true]) {
@@ -100,7 +97,55 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.text('320 lx'), findsOneWidget);
+      expect(find.byType(AppSparkline), findsNothing);
+
+      // A second reading is enough to draw a line.
+      repo.controller.add(
+        const SensorReadings({
+          'light': [340],
+        }),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('340 lx'), findsOneWidget);
+      expect(find.byType(AppSparkline), findsOneWidget);
     });
+
+    testWidgets(
+      'sensors count what the phone has (${dark ? 'dark' : 'light'})',
+      (tester) async {
+        final repo = _Repo();
+        addTearDown(repo.controller.close);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: dark ? AppTheme.dark() : AppTheme.light(),
+            locale: const Locale('pt', 'BR'),
+            supportedLocales: AppLanguage.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: BlocProvider(
+              create: (_) => SensorsBloc(
+                _Info(
+                  const Success(
+                    SensorsInfo(total: 58, available: ['light', 'gyroscope']),
+                  ),
+                ),
+                WatchSensors(repo),
+              )..add(const SensorsStarted()),
+              child: const SensorsPage(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        const s = DeviceStringsPt();
+        expect(find.byType(AppHeroCard), findsOneWidget);
+        expect(find.text('2'), findsOneWidget);
+        expect(find.textContaining('${s.totalSensors}: 58'), findsOneWidget);
+        expect(find.byType(SensorRow), findsNWidgets(2));
+        expect(find.text('m/s²'), findsNothing);
+        expect(find.text('rad/s'), findsOneWidget);
+      },
+    );
   }
 
   testBothThemes('shows the retry state when the sensors cannot be listed', (
