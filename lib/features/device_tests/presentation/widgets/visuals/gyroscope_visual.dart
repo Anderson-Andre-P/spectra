@@ -125,11 +125,11 @@ class GyroscopePainter extends CustomPainter {
     canvas.scale(size.width / AppStageSizes.designGyro);
     const centre = Offset(85, 85);
     final colors = [outer, middle, inner];
-    // Ring diameters 140, 100, 60 with a 6 stroke inside the circle.
+    // Ring diameters 140, 100, 60; the 6 stroke is centred on the circle.
     const diameters = [140.0, 100.0, 60.0];
     const alphas = [.333, .467, .6];
     for (var i = 0; i < 3; i++) {
-      final r = diameters[i] / 2 - 3;
+      final r = diameters[i] / 2;
       canvas.drawCircle(
         centre,
         r,
