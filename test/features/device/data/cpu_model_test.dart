@@ -25,12 +25,25 @@ void main() {
       'give', () {
     final cpu = cpuFromMap({
       'cores': [
-        {'index': 0, 'maxKhz': 2000, 'curKhz': 1000},
-        {'index': 1, 'maxKhz': 2000, 'curKhz': 2000},
+        {'index': 0, 'maxKhz': 2000000, 'curKhz': 1000000},
+        {'index': 1, 'maxKhz': 2000000, 'curKhz': 2000000},
       ],
     });
     expect(cpu.usagePercent, isNull);
     expect(cpu.cores.map((c) => c.load), [.5, 1]);
+  });
+
+  test('the clocks of a core with an implausible limit (an emulator) are '
+      'dropped, not shown as 0 MHz and a made-up load', () {
+    final cpu = cpuFromMap({
+      'cores': [
+        {'index': 0, 'minKhz': 1, 'maxKhz': 2, 'curKhz': 1},
+      ],
+    });
+    final core = cpu.cores.single;
+    expect([core.minKhz, core.maxKhz, core.curKhz], [null, null, null]);
+    expect(core.load, isNull);
+    expect(cpu.maxFrequencyKhz, isNull);
   });
 
   test('reads the usage the platform gives', () {

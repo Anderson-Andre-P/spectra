@@ -16,17 +16,25 @@ CpuInfo cpuFromMap(Map<String, Object?> raw) {
       'frequency' => CpuUsageSource.frequency,
       _ => null,
     },
-    cores: [
-      for (final c in m.maps('cores'))
-        CpuCore(
-          index: c.integer('index') ?? 0,
-          online: c.boolean('online'),
-          minKhz: c.integer('minKhz'),
-          maxKhz: c.integer('maxKhz'),
-          curKhz: c.integer('curKhz'),
-          governor: c.str('governor'),
-          part: c.str('part'),
-        ),
-    ],
+    cores: [for (final c in m.maps('cores')) _core(c)],
+  );
+}
+
+/// A top clock below this is not a real CPU limit: emulators report 1-2 kHz.
+const _minPlausibleMaxKhz = 100000;
+
+CpuCore _core(MapReader c) {
+  final max = c.integer('maxKhz');
+  // The clocks of a core with a bogus limit mean nothing: leave them out
+  // instead of showing "0 MHz" and a made-up load.
+  final bogus = max != null && max < _minPlausibleMaxKhz;
+  return CpuCore(
+    index: c.integer('index') ?? 0,
+    online: c.boolean('online'),
+    minKhz: bogus ? null : c.integer('minKhz'),
+    maxKhz: bogus ? null : max,
+    curKhz: bogus ? null : c.integer('curKhz'),
+    governor: c.str('governor'),
+    part: c.str('part'),
   );
 }

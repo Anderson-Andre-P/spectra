@@ -32,8 +32,10 @@ formats units (GB, MHz, °C) and copy.
 `cores`: list of `{index, online (bool), minKhz, maxKhz, curKhz, governor,
 part}` read from `/sys/devices/system/cpu/cpuN/cpufreq/*` and `part` as the
 `CPU part` hex from `/proc/cpuinfo` (Dart maps it to a name such as
-Cortex-X3). `coreCount`. `usagePercent` (0–100) and `usageSource`, which
-says where it came from:
+Cortex-X3). Dart drops the three clocks of a core whose `maxKhz` is below
+100 000 (emulators report 1–2 kHz), so no "0 MHz" or made-up load shows.
+`coreCount`. `usagePercent` (0–100) and `usageSource`, which says where it
+came from:
 - `"stat"` — CPU use from `/proc/stat` deltas since the previous read (old
   Android; Android 8+ denies the file to apps). The first read only primes
   the delta and gives `null`.
