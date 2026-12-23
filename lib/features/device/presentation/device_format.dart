@@ -5,6 +5,15 @@ import 'device_strings.dart';
 /// reading and returns the text to show, [DeviceStrings.unavailable] when the
 /// reading is missing.
 abstract final class DeviceFormat {
+  /// `Mali-G715 (rev 1)` as `Mali-G715`: the renderer without the
+  /// parenthesised detail some drivers append (it may nest).
+  static String? gpuName(String? renderer) {
+    final name = renderer?.replaceFirst(_trailingParens, '').trim();
+    return name == null || name.isEmpty ? renderer : name;
+  }
+
+  static final _trailingParens = RegExp(r'\s*\(.*$');
+
   static String text(String? v) =>
       v == null || v.isEmpty ? DeviceStrings.unavailable : v;
 

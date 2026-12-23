@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_plot_card.dart';
 import '../../../../core/widgets/app_section_card.dart';
 import '../../application/section_bloc.dart';
 import '../../domain/entities/gpu_info.dart';
+import '../dashboard_strings.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
 import '../widgets/detail_chart_card.dart';
@@ -50,12 +51,18 @@ class GpuPage extends StatelessWidget {
         ];
         return [
           AppHeroCard(
-            overline: gpu.renderer ?? s.gpu,
+            overline: DeviceFormat.gpuName(gpu.renderer) ?? s.gpu,
             value: usage == null
                 ? DeviceStrings.unavailable
                 : formatDecimal(usage, digits: 0),
             unit: usage == null ? null : '%',
-            detail: mhz == null ? null : DeviceFormat.frequencyMhz(mhz),
+            detail: switch ([
+              if (usage == null) DashboardStrings.of(context).unavailableHere,
+              if (mhz != null) DeviceFormat.frequencyMhz(mhz),
+            ]) {
+              [] => null,
+              final parts => parts.join(' · '),
+            },
             liveLabel: s.live,
             tone: AppHeroTone.sky,
           ),

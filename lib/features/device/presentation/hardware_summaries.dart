@@ -28,7 +28,10 @@ abstract final class HardwareSummaries {
     final gpu = o.gpu;
     if (gpu == null) return null;
     final vk = gpu.vulkanVersion;
-    return _join([gpu.renderer, vk == null ? null : '${s.vulkan} $vk']);
+    return _join([
+      DeviceFormat.gpuName(gpu.renderer),
+      vk == null ? null : '${s.vulkan} $vk',
+    ]);
   }
 
   static String? memory(DeviceStrings s, DeviceOverview o) {
