@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 /// Which sensors the phone has.
@@ -22,6 +24,15 @@ final class SensorReadings extends Equatable {
   final Map<String, List<double>> values;
 
   List<double>? operator [](String key) => values[key];
+
+  /// One number for the reading of [key], to plot: the value itself, or the
+  /// length of the vector for a sensor with axes; `null` without a reading.
+  double? magnitude(String key) {
+    final v = values[key];
+    if (v == null || v.isEmpty) return null;
+    if (v.length == 1) return v.first;
+    return math.sqrt(v.fold(0.0, (sum, x) => sum + x * x));
+  }
 
   @override
   List<Object?> get props => [values];

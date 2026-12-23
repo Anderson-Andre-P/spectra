@@ -57,6 +57,39 @@ void main() {
     await bloc.close();
   });
 
+  test('keeps the recent readings of each sensor for a sparkline', () async {
+    final bloc = build(const Success(info))..add(const SensorsStarted());
+    await settle();
+    for (var i = 0; i < SensorsBloc.historyLimit + 3; i++) {
+      repo.controller.add(
+        SensorReadings({
+          'light': [i.toDouble()],
+          'gyroscope': [3, 4, 0],
+        }),
+      );
+      await settle();
+    }
+    final light = bloc.state.history['light']!;
+    expect(light, hasLength(SensorsBloc.historyLimit));
+    expect(light.first, 3);
+    expect(light.last, SensorsBloc.historyLimit + 2);
+    // An axis sensor is plotted by the length of its vector.
+    expect(bloc.state.history['gyroscope']!.first, 5);
+    await bloc.close();
+  });
+
+  test('a reading is one number: the value or the length of the vector', () {
+    const readings = SensorReadings({
+      'light': [320],
+      'gravity': [0, 3, 4],
+      'empty': [],
+    });
+    expect(readings.magnitude('light'), 320);
+    expect(readings.magnitude('gravity'), 5);
+    expect(readings.magnitude('empty'), isNull);
+    expect(readings.magnitude('missing'), isNull);
+  });
+
   test('stops following while paused and follows again on resume', () async {
     final bloc = build(const Success(info))..add(const SensorsStarted());
     await settle();

@@ -47,33 +47,33 @@ final class SensorsState extends Equatable {
     this.status = SectionStatus.loading,
     this.info,
     this.readings = const SensorReadings(),
+    this.history = const {},
     this.failure,
   });
 
   final SectionStatus status;
   final SensorsInfo? info;
   final SensorReadings readings;
+
+  /// The last [historyLimit] readings of each sensor (see
+  /// [SensorReadings.magnitude]), oldest first, for a sparkline.
+  final Map<String, List<double>> history;
   final Failure? failure;
 
   @override
-  List<Object?> get props => [status, info, readings, failure];
+  List<Object?> get props => [status, info, readings, history, failure];
 }
 
 /// Which sensors exist, plus their live values while the screen is seen.
 class SensorsBloc extends Bloc<SensorsEvent, SensorsState> {
+  /// Readings of each sensor kept for its sparkline.
+  static const historyLimit = 24;
+
   SensorsBloc(this._readInfo, this._watch) : super(const SensorsState()) {
     on<SensorsStarted>(_onStarted);
     on<SensorsPaused>((_, _) => _unsubscribe());
     on<SensorsResumed>((_, _) => _subscribe());
-    on<_SensorsUpdated>(
-      (e, emit) => emit(
-        SensorsState(
-          status: SectionStatus.ready,
-          info: state.info,
-          readings: e.readings,
-        ),
-      ),
-    );
+    on<_SensorsUpdated>(_onUpdated);
     on<_SensorsFailed>(_onFailed);
   }
 
@@ -93,6 +93,26 @@ class SensorsBloc extends Bloc<SensorsEvent, SensorsState> {
       case ResultFailure<SensorsInfo>(:final failure):
         emit(SensorsState(status: SectionStatus.failure, failure: failure));
     }
+  }
+
+  void _onUpdated(_SensorsUpdated event, Emitter<SensorsState> emit) {
+    final history = {...state.history};
+    for (final key in event.readings.values.keys) {
+      final v = event.readings.magnitude(key);
+      if (v == null || !v.isFinite) continue;
+      final points = [...?history[key], v];
+      history[key] = points.length <= historyLimit
+          ? points
+          : points.sublist(points.length - historyLimit);
+    }
+    emit(
+      SensorsState(
+        status: SectionStatus.ready,
+        info: state.info,
+        readings: event.readings,
+        history: history,
+      ),
+    );
   }
 
   void _onFailed(_SensorsFailed event, Emitter<SensorsState> emit) {
