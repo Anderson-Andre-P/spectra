@@ -194,8 +194,13 @@ Capability checks, not interactive tests (the interactive ones are in
 `volumeButtons` (always null: not detectable), `earpiece`
 (`AudioManager.getDevices(GET_DEVICES_OUTPUTS)` lists a
 `TYPE_BUILTIN_EARPIECE`), `accelerometer`, `bluetooth` (`FEATURE_BLUETOOTH`),
-`battery` (`EXTRA_PRESENT` of the sticky `ACTION_BATTERY_CHANGED`). A key that
-is `null` means "unknown".
+`battery` (`EXTRA_PRESENT` of the sticky `ACTION_BATTERY_CHANGED`), `compass`
+(magnetometer and accelerometer both present), `gyroscope`, `wifi`
+(`FEATURE_WIFI`), `gps` (`FEATURE_LOCATION_GPS`), `sim` (`FEATURE_TELEPHONY`),
+`powerButton` (always null), `rearCamera` (`FEATURE_CAMERA`), `frontCamera`
+(`FEATURE_CAMERA_FRONT`), `haptics` (`Vibrator.hasAmplitudeControl`); the
+screen rotation test follows `accelerometer`. A key that is `null` means
+"unknown".
 
 ### `app`
 This app's own version from `PackageManager.getPackageInfo(packageName, 0)`:

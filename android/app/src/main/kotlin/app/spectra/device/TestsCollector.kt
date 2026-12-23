@@ -41,6 +41,20 @@ class TestsCollector(private val context: Context) {
             "earpiece" to earpiece(),
             "accelerometer" to safe { sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null },
             "bluetooth" to has(PackageManager.FEATURE_BLUETOOTH),
+            "compass" to safe {
+                sm?.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) != null &&
+                    sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
+            },
+            "gyroscope" to safe { sm?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null },
+            "wifi" to has(PackageManager.FEATURE_WIFI),
+            "gps" to has(PackageManager.FEATURE_LOCATION_GPS),
+            "sim" to has(PackageManager.FEATURE_TELEPHONY),
+            "powerButton" to null,
+            "rearCamera" to has(PackageManager.FEATURE_CAMERA),
+            "frontCamera" to has(PackageManager.FEATURE_CAMERA_FRONT),
+            "haptics" to safe {
+                (context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator)?.hasAmplitudeControl()
+            },
             "battery" to battery(),
         )
     }
