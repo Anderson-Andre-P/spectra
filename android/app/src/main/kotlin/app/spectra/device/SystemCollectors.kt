@@ -1,5 +1,7 @@
 package app.spectra.device
 
+import android.app.ActivityManager
+import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -24,6 +26,17 @@ class DeviceInfoCollector(private val context: Context) {
         "language" to safe { Locale.getDefault().toLanguageTag() },
         "timeZone" to safe { TimeZone.getDefault().id },
         "product" to Build.PRODUCT,
+        "fingerprint" to Build.FINGERPRINT,
+        "socModel" to safe {
+            if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL.takeIf { it.isNotBlank() && it != Build.UNKNOWN } else null
+        },
+        "ramBytes" to safe {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }.totalMem.takeIf { it > 0 }
+        },
+        "screenWidthPx" to safe { context.resources.displayMetrics.widthPixels },
+        "screenHeightPx" to safe { context.resources.displayMetrics.heightPixels },
+        "densityDpi" to safe { context.resources.displayMetrics.densityDpi },
     )
 }
 
@@ -37,6 +50,8 @@ class SystemCollector(private val context: Context) {
         "bootloader" to bootloader(),
         "isRooted" to isRooted(),
         "selinux" to selinux(),
+        "verifiedBoot" to verifiedBoot(),
+        "encryption" to encryption(),
         "playServicesVersion" to safe {
             @Suppress("DEPRECATION")
             context.packageManager.getPackageInfo("com.google.android.gms", 0).versionName
@@ -56,6 +71,29 @@ class SystemCollector(private val context: Context) {
             "1" -> "locked"
             "0" -> "unlocked"
             else -> null
+        }
+    }
+
+    private fun verifiedBoot(): String? = when (systemProperty("ro.boot.verifiedbootstate")) {
+        "green", "yellow", "orange", "red" -> systemProperty("ro.boot.verifiedbootstate")
+        else -> null
+    }
+
+    /** `file`, `block`, `none` or null: `ro.crypto.type`, else the policy manager's status. */
+    private fun encryption(): String? {
+        when (systemProperty("ro.crypto.type")) {
+            "file" -> return "file"
+            "block" -> return "block"
+        }
+        return safe {
+            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            when (dpm?.storageEncryptionStatus) {
+                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER -> "file"
+                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE,
+                DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY -> "block"
+                DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE -> "none"
+                else -> null
+            }
         }
     }
 

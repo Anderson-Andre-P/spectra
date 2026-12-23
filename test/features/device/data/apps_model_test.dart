@@ -25,6 +25,19 @@ void main() {
     expect(apps.single.iconPng, [1, 2, 3]);
   });
 
+  test('reads the system and Flutter flags, null when absent', () {
+    final apps = appsFromMap({
+      'apps': [
+        {'name': 'A', 'packageName': 'a', 'isSystem': true, 'isFlutter': false},
+        {'name': 'B', 'packageName': 'b'},
+      ],
+    });
+    expect(apps[0].isSystem, isTrue);
+    expect(apps[0].isFlutter, isFalse);
+    expect(apps[1].isSystem, isNull);
+    expect(apps[1].isFlutter, isNull);
+  });
+
   test('no apps key gives an empty list', () {
     expect(appsFromMap({}), isEmpty);
   });

@@ -11,6 +11,8 @@ final class SystemInfo extends Equatable {
     this.bootloader,
     this.isRooted,
     this.selinux,
+    this.verifiedBoot,
+    this.encryption,
     this.playServicesVersion,
     this.webViewVersion,
     this.uptimeMs,
@@ -28,6 +30,12 @@ final class SystemInfo extends Equatable {
 
   /// `enforcing` or `permissive`.
   final String? selinux;
+
+  /// Verified boot state: `green`, `yellow`, `orange` or `red`.
+  final String? verifiedBoot;
+
+  /// Storage encryption: `file`, `block` or `none`.
+  final String? encryption;
   final String? playServicesVersion;
   final String? webViewVersion;
   final int? uptimeMs;
@@ -47,6 +55,8 @@ final class SystemInfo extends Equatable {
     bootloader,
     isRooted,
     selinux,
+    verifiedBoot,
+    encryption,
     playServicesVersion,
     webViewVersion,
     uptimeMs,

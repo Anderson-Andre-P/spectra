@@ -117,13 +117,20 @@ at least one event. Register listeners on `onListen`, unregister on
 ### `device`
 `model`, `manufacturer`, `brand`, `codename` (`Build.DEVICE`), `board`,
 `hardware`, `buildType`, `abis`, `androidId` (`Settings.Secure.ANDROID_ID`),
-`language` (`en-US` tag), `timeZone` (id), `product`.
+`language` (`en-US` tag), `timeZone` (id), `product`, `fingerprint`
+(`Build.FINGERPRINT`), `socModel` (`Build.SOC_MODEL`, API 31+), `ramBytes`
+(`ActivityManager.MemoryInfo.totalMem`), `screenWidthPx`, `screenHeightPx`,
+`densityDpi` (`DisplayMetrics`). The serial and IMEI are not readable by an
+app (privileged permissions), so they are not part of the contract.
 
 ### `system`
 `androidVersion` (release), `apiLevel`, `securityPatch`, `kernel`
 (`os.version`), `buildId`, `bootloader` (`locked|unlocked|null`, from
 `ro.boot.verifiedbootstate`/`ro.boot.flash.locked`), `isRooted` (bool, simple
-`su` binaries / test-keys check), `selinux` (`enforcing|permissive|null`),
+`su` binaries / test-keys check), `selinux` (`enforcing|permissive|null`), `verifiedBoot`
+(`green|yellow|orange|red|null`, `ro.boot.verifiedbootstate`), `encryption`
+(`file|block|none|null`, `ro.crypto.type`, else
+`DevicePolicyManager.storageEncryptionStatus`),
 `playServicesVersion` (PackageInfo of `com.google.android.gms`),
 `webViewVersion` (`WebView.getCurrentWebViewPackage`), `uptimeMs`
 (`SystemClock.elapsedRealtime`).
@@ -148,7 +155,9 @@ leave null).
 ### `apps`
 User-launchable apps via a launcher-intent `<queries>` entry (no
 `QUERY_ALL_PACKAGES`): list of `{name, packageName, versionName,
-targetSdk, sizeBytes (base APK file length), iconPng (Uint8List, 96×96)}`,
+targetSdk, sizeBytes (base APK file length), isSystem (`FLAG_SYSTEM`),
+isFlutter (`libflutter.so` in the lib folder or in any APK of the app),
+iconPng (Uint8List, 96×96)}`,
 sorted by name.
 
 ### `tests`

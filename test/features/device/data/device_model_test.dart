@@ -33,4 +33,29 @@ void main() {
     expect(s.uptime, const Duration(seconds: 90));
     expect(systemFromMap({}).uptime, isNull);
   });
+
+  test('parses the fingerprint, chip, memory and screen of the device', () {
+    final d = deviceFromMap({
+      'fingerprint': 'google/husky/husky:15/AP3A:user/release-keys',
+      'socModel': 'Tensor G3',
+      'ramBytes': 12884901888,
+      'screenWidthPx': 1344,
+      'screenHeightPx': 2992,
+      'densityDpi': 489,
+    });
+    expect(d.fingerprint, startsWith('google/husky'));
+    expect(d.socModel, 'Tensor G3');
+    expect(d.ramBytes, 12884901888);
+    expect(
+      (d.screenWidthPx, d.screenHeightPx, d.densityDpi),
+      (1344, 2992, 489),
+    );
+    expect(deviceFromMap({}).socModel, isNull);
+  });
+
+  test('parses verified boot and encryption', () {
+    final s = systemFromMap({'verifiedBoot': 'green', 'encryption': 'file'});
+    expect((s.verifiedBoot, s.encryption), ('green', 'file'));
+    expect(systemFromMap({}).encryption, isNull);
+  });
 }

@@ -10,6 +10,8 @@ final class InstalledApp extends Equatable {
     this.versionName,
     this.targetSdk,
     this.sizeBytes,
+    this.isSystem,
+    this.isFlutter,
     this.iconPng,
   });
 
@@ -20,6 +22,12 @@ final class InstalledApp extends Equatable {
 
   /// Size of the base APK.
   final int? sizeBytes;
+
+  /// Shipped with the phone (`FLAG_SYSTEM`); `null` when unknown.
+  final bool? isSystem;
+
+  /// Carries the Flutter engine; `null` when it cannot be told.
+  final bool? isFlutter;
   final Uint8List? iconPng;
 
   @override
@@ -29,6 +37,8 @@ final class InstalledApp extends Equatable {
     versionName,
     targetSdk,
     sizeBytes,
+    isSystem,
+    isFlutter,
     iconPng,
   ];
 }

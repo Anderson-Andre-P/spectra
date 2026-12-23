@@ -2,12 +2,14 @@ package app.spectra.device
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipFile
 
 class AppsCollector(private val context: Context) {
     private val pm = context.packageManager
@@ -39,8 +41,19 @@ class AppsCollector(private val context: Context) {
             "versionName" to info.versionName,
             "targetSdk" to app?.targetSdkVersion,
             "sizeBytes" to safe { app?.sourceDir?.let { File(it).length() } },
+            "isSystem" to app?.let { (it.flags and ApplicationInfo.FLAG_SYSTEM) != 0 },
+            "isFlutter" to safe { app?.let { usesFlutter(it) } },
             "iconPng" to safe { app?.loadIcon(pm)?.let { png(it) } },
         )
+    }
+
+    /** Whether the app ships the Flutter engine (`libflutter.so`) in its APKs or lib folder. */
+    private fun usesFlutter(app: ApplicationInfo): Boolean {
+        if (File(app.nativeLibraryDir ?: "", "libflutter.so").exists()) return true
+        val apks = listOfNotNull(app.sourceDir) + (app.splitSourceDirs?.toList() ?: emptyList())
+        return apks.any { path ->
+            ZipFile(path).use { zip -> zip.entries().asSequence().any { it.name.endsWith("/libflutter.so") } }
+        }
     }
 
     private fun png(d: Drawable, size: Int = 96): ByteArray {

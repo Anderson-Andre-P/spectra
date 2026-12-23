@@ -18,6 +18,12 @@ DeviceInfo deviceFromMap(Map<String, Object?> raw) {
     language: m.str('language'),
     timeZone: m.str('timeZone'),
     product: m.str('product'),
+    fingerprint: m.str('fingerprint'),
+    socModel: m.str('socModel'),
+    ramBytes: m.integer('ramBytes'),
+    screenWidthPx: m.integer('screenWidthPx'),
+    screenHeightPx: m.integer('screenHeightPx'),
+    densityDpi: m.integer('densityDpi'),
   );
 }
 
@@ -33,6 +39,8 @@ SystemInfo systemFromMap(Map<String, Object?> raw) {
     bootloader: m.str('bootloader'),
     isRooted: m.boolean('isRooted'),
     selinux: m.str('selinux'),
+    verifiedBoot: m.str('verifiedBoot'),
+    encryption: m.str('encryption'),
     playServicesVersion: m.str('playServicesVersion'),
     webViewVersion: m.str('webViewVersion'),
     uptimeMs: m.integer('uptimeMs'),

@@ -13,6 +13,8 @@ List<InstalledApp> appsFromMap(Map<String, Object?> raw) => [
           versionName: a.str('versionName'),
           targetSdk: a.integer('targetSdk'),
           sizeBytes: a.integer('sizeBytes'),
+          isSystem: a.boolean('isSystem'),
+          isFlutter: a.boolean('isFlutter'),
           iconPng: a.bytes('iconPng'),
         ),
 ];
