@@ -31,8 +31,9 @@ class WirelessCollector(private val context: Context) {
             },
             "uwb" to has("android.hardware.uwb"),
             "wifiDirect" to has(PackageManager.FEATURE_WIFI_DIRECT),
+            // The IR service only exists on a phone with the emitter, so no service is a "no".
             "infrared" to safe {
-                (context.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager)?.hasIrEmitter()
+                (context.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager)?.hasIrEmitter() ?: false
             },
             "usb" to mapOf(
                 "host" to has(PackageManager.FEATURE_USB_HOST),

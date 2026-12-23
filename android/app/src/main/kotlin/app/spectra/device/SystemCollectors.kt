@@ -106,9 +106,23 @@ class SystemCollector(private val context: Context) {
         paths.any { File(it).exists() } || (Build.TAGS?.contains("test-keys") == true)
     }
 
-    private fun selinux(): String? = when (readText("/sys/fs/selinux/enforce")) {
-        "1" -> "enforcing"
-        "0" -> "permissive"
-        else -> null
+    /**
+     * The kernel file is hidden from apps on Android 10+, so the answer comes from
+     * `android.os.SELinux.isSELinuxEnforced`, reached by reflection because the
+     * class is not in the public SDK; a blocked call leaves it null.
+     */
+    private fun selinux(): String? {
+        when (readText("/sys/fs/selinux/enforce")) {
+            "1" -> return "enforcing"
+            "0" -> return "permissive"
+        }
+        val enforced = safe {
+            Class.forName("android.os.SELinux").getMethod("isSELinuxEnforced").invoke(null) as? Boolean
+        }
+        return when (enforced) {
+            true -> "enforcing"
+            false -> "permissive"
+            null -> null
+        }
     }
 }
