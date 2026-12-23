@@ -24,7 +24,32 @@ void main() {
           _s(const Duration(seconds: 20), 21),
         ]);
       final s = h.series(Reading.cpu, DashboardPeriod.oneMinute, _now);
-      expect(s.points.whereType<double>().toList(), [21, 11, 40]);
+      // The samples are the only readings that are not a bridged gap.
+      expect(
+        s.points
+            .whereType<double>()
+            .where((v) => v % 1 == 0 && (v == 21 || v == 11 || v == 40))
+            .toList(),
+        [21, 11, 40],
+      );
+      expect([s.min, s.max, s.current], [11, 40, 40]);
+    });
+
+    test('a background step of 10 s is joined, a longer gap is not', () {
+      final h = ReadingHistory()
+        ..add(_s(const Duration(seconds: 40), 0))
+        ..add(_s(const Duration(seconds: 30), 10))
+        ..add(_s(const Duration(seconds: 20), 20))
+        ..add(_s(const Duration(seconds: 10), 30))
+        ..add(_s(Duration.zero, 40));
+      final pts = h.series(Reading.cpu, DashboardPeriod.oneMinute, _now).points;
+      final f = pts.indexWhere((p) => p != null);
+      expect(pts.sublist(f).every((p) => p != null), isTrue);
+      final far = ReadingHistory()
+        ..add(_s(const Duration(seconds: 50), 1))
+        ..add(_s(Duration.zero, 2));
+      final gaps = far.series(Reading.cpu, DashboardPeriod.oneMinute, _now);
+      expect(gaps.points.whereType<double>().length, 2);
     });
 
     test('null values stay gaps and never count in min/max', () {

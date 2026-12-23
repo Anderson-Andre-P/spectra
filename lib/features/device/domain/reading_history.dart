@@ -97,16 +97,35 @@ class ReadingHistory {
       for (var i = 0; i < count; i++)
         counts[i] == 0 ? null : sums[i] / counts[i],
     ];
-    if (p.bucket == null) {
-      // Timing jitter can skip one slot; that is not a real gap.
-      for (var i = 1; i < count - 1; i++) {
-        final before = points[i - 1];
-        final after = points[i + 1];
-        if (points[i] == null && before != null && after != null) {
-          points[i] = (before + after) / 2;
+    if (p.bucket == null) _bridgeShortGaps(points);
+    return ReadingSeries(points: points, current: current, min: min, max: max);
+  }
+
+  /// The most slots a gap can span and still be joined: timing jitter and the
+  /// background recorder's 10 s step are not real gaps.
+  static const int _maxBridge = 5;
+
+  /// Joins the gaps of at most [_maxBridge] slots between two readings with a
+  /// straight line.
+  static void _bridgeShortGaps(List<double?> points) {
+    var i = 1;
+    while (i < points.length - 1) {
+      final before = points[i - 1];
+      if (points[i] != null || before == null) {
+        i++;
+        continue;
+      }
+      var end = i;
+      while (end < points.length && points[end] == null) {
+        end++;
+      }
+      final after = end < points.length ? points[end] : null;
+      if (after != null && end - i <= _maxBridge) {
+        for (var k = i; k < end; k++) {
+          points[k] = before + (after - before) * (k - i + 1) / (end - i + 1);
         }
       }
+      i = end;
     }
-    return ReadingSeries(points: points, current: current, min: min, max: max);
   }
 }
