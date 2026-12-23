@@ -267,14 +267,46 @@ void main() {
       CpuCoresPage(onBack: () {}),
       dark: dark,
     );
-    expect(find.text('Núcleo 0 · Cortex-X3'), findsOneWidget);
-    expect(find.text('Núcleo 1'), findsOneWidget);
+    for (final core in ['C0', 'C1', 'C2']) {
+      expect(find.text(core), findsOneWidget, reason: core);
+    }
+    // The core's make is the cluster's, said once in its header.
+    expect(find.text('Cortex-X3'), findsOneWidget);
     expect(find.text('1,19 GHz'), findsOneWidget);
-    // Two tiers, each a card of its own, with the speed against the top.
-    expect(find.text('DESEMPENHO'), findsOneWidget);
-    expect(find.text('EFICIÊNCIA'), findsOneWidget);
+    // Two tiers, each a card of its own, with its top speed and the speed
+    // of each core against it.
+    expect(find.text('Desempenho'), findsOneWidget);
+    expect(find.text('Eficiência'), findsOneWidget);
+    expect(find.text('máx. 2,91 GHz'), findsOneWidget);
+    expect(find.text('máx. 2,37 GHz'), findsOneWidget);
     expect(find.text('50%'), findsOneWidget);
-    expect(find.byKey(AppRangeBar.fillKey), findsNWidgets(3));
+    final bars = tester
+        .widgetList<AppRangeBar>(find.byType(AppRangeBar))
+        .toList();
+    expect(bars, hasLength(3));
+    expect(bars.every((b) => b.thick && b.gradient), isTrue);
+  });
+
+  testBothThemes('cores sums the clusters up in the hero and the specs', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      _cpu,
+      CpuCoresPage(onBack: () {}),
+      dark: dark,
+    );
+    final hero = tester.widget<AppHeroCard>(find.byType(AppHeroCard));
+    expect(hero.value, '2');
+    expect(hero.unit, 'clusters');
+    expect(hero.detail, '1 + 2');
+    // The average of the three speeds against their tops: 83%.
+    final box = tester.widget<AppHeroStatBox>(find.byType(AppHeroStatBox));
+    expect(box.label, 'Média');
+    expect(box.value, '83%');
+    expect(find.text('3 de 3'), findsOneWidget);
+    expect(find.text('400–2.910 MHz'), findsOneWidget);
   });
 
   testBothThemes('cores shows an offline core as such', (tester, dark) async {
@@ -287,6 +319,7 @@ void main() {
       dark: dark,
     );
     expect(find.text(const DeviceStringsPt().coreOffline), findsOneWidget);
-    expect(find.text(DeviceStrings.unavailable), findsOneWidget);
+    expect(tester.widget<AppRangeBar>(find.byType(AppRangeBar)).value, isNull);
+    expect(find.text('0 de 1'), findsOneWidget);
   });
 }

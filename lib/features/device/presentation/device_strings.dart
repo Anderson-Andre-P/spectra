@@ -316,6 +316,14 @@ abstract class DeviceStrings {
   /// `3 clusters`.
   String clusters(int n);
 
+  /// `cluster` / `clusters`: the word beside the cluster count.
+  String clusterUnit(int n);
+
+  /// Label of the cores that are on (`4 of 4`) and of the clock range.
+  String get onlineCores;
+  String onlineOf(int online, int total);
+  String get scaling;
+
   /// Label of an average (the cores page hero).
   String get average;
 

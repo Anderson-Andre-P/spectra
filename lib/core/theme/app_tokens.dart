@@ -327,6 +327,10 @@ abstract final class AppSizes {
   /// The bar of a core on the cores page.
   static double get coreBar => 10.r;
 
+  /// The dot of a cluster's name and the width of a core's name column.
+  static double get clusterDot => 10.r;
+  static double get coreName => 70.w;
+
   /// Width of the load figure at the end of a core's row.
   static double get coreLoadText => 40.w;
 

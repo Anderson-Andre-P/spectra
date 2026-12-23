@@ -72,7 +72,7 @@ final class DeviceStringsPt extends DeviceStrings {
 
   // Detail titles
   @override
-  String get cpuCores => 'Núcleos da CPU';
+  String get cpuCores => 'Núcleos';
   @override
   String get sensors => 'Sensores';
   @override
@@ -561,6 +561,14 @@ final class DeviceStringsPt extends DeviceStrings {
   String get clusterEfficiency => 'Eficiência';
   @override
   String clusters(int n) => n == 1 ? '1 cluster' : '$n clusters';
+  @override
+  String clusterUnit(int n) => n == 1 ? 'cluster' : 'clusters';
+  @override
+  String get onlineCores => 'Ligados';
+  @override
+  String onlineOf(int online, int total) => '$online de $total';
+  @override
+  String get scaling => 'Escala';
   @override
   String get average => 'Média';
   @override
