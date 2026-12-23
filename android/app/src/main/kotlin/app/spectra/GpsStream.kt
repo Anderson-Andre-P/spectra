@@ -14,7 +14,7 @@ import io.flutter.plugin.common.EventChannel
 
 /**
  * The `app.spectra/gps` stream: `{latitude, longitude, accuracyM,
- * satellitesVisible, satellitesUsed}` on each location and each satellite
+ * satellitesVisible, satellitesUsed, satellites}` on each location and each satellite
  * report while listened. Needs `ACCESS_FINE_LOCATION` (granted by Dart);
  * without it, or with location services off, the stream errors. See
  * `docs/native-contract.md`. Main thread only.
@@ -31,6 +31,7 @@ class GpsStream(context: Context) : EventChannel.StreamHandler {
     private var accuracy: Double? = null
     private var visible: Int? = null
     private var used: Int? = null
+    private var satellites: List<Map<String, Any>> = emptyList()
 
     private val listener = object : LocationListener {
         override fun onLocationChanged(location: Location) {
@@ -52,6 +53,13 @@ class GpsStream(context: Context) : EventChannel.StreamHandler {
         override fun onSatelliteStatusChanged(status: GnssStatus) {
             visible = status.satelliteCount
             used = (0 until status.satelliteCount).count { status.usedInFix(it) }
+            satellites = (0 until status.satelliteCount).map {
+                mapOf(
+                    "azimuth" to status.getAzimuthDegrees(it).toDouble(),
+                    "elevation" to status.getElevationDegrees(it).toDouble(),
+                    "used" to status.usedInFix(it),
+                )
+            }
             emit()
         }
     }
@@ -97,6 +105,7 @@ class GpsStream(context: Context) : EventChannel.StreamHandler {
         accuracy = null
         visible = null
         used = null
+        satellites = emptyList()
         safe { manager?.removeUpdates(listener) }
         @Suppress("DEPRECATION")
         safe { manager?.unregisterGnssStatusCallback(status) }
@@ -111,6 +120,7 @@ class GpsStream(context: Context) : EventChannel.StreamHandler {
                 "accuracyM" to accuracy,
                 "satellitesVisible" to visible,
                 "satellitesUsed" to used,
+                "satellites" to satellites,
             ),
         )
     }
