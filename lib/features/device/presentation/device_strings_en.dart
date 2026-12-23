@@ -533,4 +533,34 @@ final class DeviceStringsEn extends DeviceStrings {
   String get axisNow => 'now';
   @override
   String get collectingData => 'Collecting data…';
+
+  // Redesigned detail pages
+  @override
+  String get live => 'LIVE';
+  @override
+  String get coresLive => 'Cores · live';
+  @override
+  String get loadByCluster => 'Load by cluster';
+  @override
+  String get clusterPrime => 'Prime';
+  @override
+  String get clusterPerformance => 'Performance';
+  @override
+  String get clusterEfficiency => 'Efficiency';
+  @override
+  String clusters(int n) => n == 1 ? '1 cluster' : '$n clusters';
+  @override
+  String get average => 'Average';
+  @override
+  String get composition => 'Composition';
+  @override
+  String get zramSwap => 'zRAM swap';
+  @override
+  String get graphicsStack => 'Graphics stack';
+  @override
+  String get gpuClock => 'Clock';
+  @override
+  String minMax(String min, String max) => 'min. $min · max. $max';
+  @override
+  String coresOnline(int online, int total) => '$online of $total online';
 }

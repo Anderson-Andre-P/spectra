@@ -290,4 +290,35 @@ abstract class DeviceStrings {
   String get axisTenMinutes;
   String get axisNow;
   String get collectingData;
+
+  // Redesigned detail pages
+  /// The LIVE pill of a hero card.
+  String get live;
+
+  /// Title of the per-core live bars card.
+  String get coresLive;
+
+  /// Title of the load-by-cluster chart.
+  String get loadByCluster;
+  String get clusterPrime;
+  String get clusterPerformance;
+  String get clusterEfficiency;
+
+  /// `3 clusters`.
+  String clusters(int n);
+
+  /// Label of an average (the cores page hero).
+  String get average;
+
+  /// Title of the memory composition card.
+  String get composition;
+  String get zramSwap;
+  String get graphicsStack;
+  String get gpuClock;
+
+  /// `mín. 500 MHz · máx. 2.910 MHz`.
+  String minMax(String min, String max);
+
+  /// `8 de 9 online`.
+  String coresOnline(int online, int total);
 }

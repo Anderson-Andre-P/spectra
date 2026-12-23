@@ -539,4 +539,34 @@ final class DeviceStringsPt extends DeviceStrings {
   String get axisNow => 'agora';
   @override
   String get collectingData => 'Coletando dados…';
+
+  // Redesigned detail pages
+  @override
+  String get live => 'AO VIVO';
+  @override
+  String get coresLive => 'Núcleos · ao vivo';
+  @override
+  String get loadByCluster => 'Carga por cluster';
+  @override
+  String get clusterPrime => 'Prime';
+  @override
+  String get clusterPerformance => 'Desempenho';
+  @override
+  String get clusterEfficiency => 'Eficiência';
+  @override
+  String clusters(int n) => n == 1 ? '1 cluster' : '$n clusters';
+  @override
+  String get average => 'Média';
+  @override
+  String get composition => 'Composição';
+  @override
+  String get zramSwap => 'Swap zRAM';
+  @override
+  String get graphicsStack => 'Pilha gráfica';
+  @override
+  String get gpuClock => 'Clock';
+  @override
+  String minMax(String min, String max) => 'mín. $min · máx. $max';
+  @override
+  String coresOnline(int online, int total) => '$online de $total online';
 }
