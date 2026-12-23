@@ -320,13 +320,13 @@ class _Dashboard extends StatelessWidget {
           label: s.ramLabel,
           reading: reading(ram == null ? null : ram * 100),
           value: ram,
-          accent: AppAccent.violet,
+          accent: AppAccent.emerald,
         ),
         DeviceHeroGauge(
           label: s.battery,
           reading: reading(level),
           value: level == null ? null : level / 100,
-          accent: AppAccent.emerald,
+          accent: AppAccent.amber,
         ),
       ],
     );

@@ -14,7 +14,6 @@ import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
-import 'package:spectra/core/widgets/app_status_pill.dart';
 import 'package:spectra/core/widgets/app_ring_gauge.dart';
 import 'package:spectra/core/widgets/app_metric_tile.dart';
 import 'package:spectra/core/widgets/app_gradient_scale.dart';
@@ -967,10 +966,10 @@ void main() {
           .toList();
       expect(rings.map((r) => r.value), [.37, .4, .82]);
       expect(rings.map((r) => r.label), ['37%', '40%', '82%']);
-      expect(rings.map((r) => r.accent), [
-        AppAccent.blue,
-        AppAccent.violet,
-        AppAccent.emerald,
+      expect(rings.map((r) => r.color), [
+        AppHeroInk.ringBlue,
+        AppHeroInk.ringMint,
+        AppHeroInk.ringAmber,
       ]);
       expect(find.text(_pt.ramLabel.toUpperCase()), findsWidgets);
     });
@@ -996,7 +995,7 @@ void main() {
       dark,
     ) async {
       await _pump(tester, dark: dark, overview: rich);
-      final pill = tester.widget<AppStatusPill>(
+      final pill = tester.widget<DeviceHeroPill>(
         find.byKey(DeviceHeroCard.statusKey),
       );
       expect(pill.label, _pt.thermalModerate);

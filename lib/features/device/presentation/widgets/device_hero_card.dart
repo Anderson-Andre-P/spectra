@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_ring_gauge.dart';
-import '../../../../core/widgets/app_status_pill.dart';
 import '../../../../core/widgets/app_tone.dart';
 import '../device_strings.dart';
 
@@ -27,8 +25,8 @@ class DeviceHeroGauge {
 }
 
 /// The phone at a glance: "SEU APARELHO", its name and the line that
-/// identifies it on the blue gradient, a status pill, and under them a row
-/// of progress rings (CPU, RAM, battery).
+/// identifies it, a status pill, and under them a row of progress rings
+/// (CPU, RAM, battery), all on the blue gradient.
 class DeviceHeroCard extends StatelessWidget {
   const DeviceHeroCard({
     super.key,
@@ -47,87 +45,66 @@ class DeviceHeroCard extends StatelessWidget {
   final AppTone statusTone;
   final List<DeviceHeroGauge> gauges;
 
-  /// The name and the details are white at 92%; the label stays solid.
-  static const _textAlpha = .92;
-
   static const gradientKey = ValueKey('device-hero-gradient');
   static const statusKey = ValueKey('device-hero-status');
 
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
-    final c = context.colors;
-    final soft = c.onPrimary.withValues(alpha: _textAlpha);
-    final gap = SizedBox(height: AppSpacing.xsPlus);
     final status = this.status;
     return MergeSemantics(
       child: DecoratedBox(
+        key: gradientKey,
         decoration: BoxDecoration(
+          gradient: AppHeroTone.blue.gradient,
           borderRadius: AppRadius.brX3l,
-          border: Border.all(color: c.border),
         ),
-        child: ClipRRect(
-          borderRadius: AppRadius.brX3l,
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.xl),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              DecoratedBox(
-                key: gradientKey,
-                decoration: BoxDecoration(gradient: AppHeroTone.blue.gradient),
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.lgPlus),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              s.yourDevice.toUpperCase(),
-                              style: AppTypography.heroLabel.copyWith(
-                                color: c.onPrimary,
-                              ),
-                            ),
-                          ),
-                          if (status != null)
-                            AppStatusPill(
-                              key: statusKey,
-                              label: status,
-                              tone: statusTone,
-                            ),
-                        ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.yourDevice.toUpperCase(),
+                      style: AppTypography.heroLabel.copyWith(
+                        color: AppHeroInk.muted,
                       ),
-                      gap,
-                      Text(
-                        name,
-                        style: AppTypography.heroModel.copyWith(color: soft),
-                      ),
-                      gap,
-                      Text(
-                        details,
-                        style: AppTypography.homeLine.copyWith(color: soft),
-                      ),
-                    ],
+                    ),
                   ),
+                  if (status != null)
+                    DeviceHeroPill(
+                      key: statusKey,
+                      label: status,
+                      tone: statusTone,
+                    ),
+                ],
+              ),
+              Text(
+                name,
+                style: AppTypography.heroModel.copyWith(
+                  color: AppHeroInk.strong,
                 ),
               ),
-              if (gauges.isNotEmpty)
-                ColoredBox(
-                  color: c.card,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
-                    ),
-                    child: Row(
-                      children: [
-                        for (final g in gauges) Expanded(child: _Gauge(g)),
-                      ],
-                    ),
-                  ),
+              SizedBox(height: AppSpacing.xs),
+              Text(
+                details,
+                style: AppTypography.homeLine.copyWith(
+                  color: AppHeroInk.detail,
                 ),
+              ),
+              if (gauges.isNotEmpty) ...[
+                SizedBox(height: AppSpacing.x2l),
+                Row(
+                  children: [
+                    for (final g in gauges) Expanded(child: _Gauge(g)),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -136,10 +113,66 @@ class DeviceHeroCard extends StatelessWidget {
   }
 }
 
+/// The state pill: white at 20% with a dot in the state's colour.
+class DeviceHeroPill extends StatelessWidget {
+  const DeviceHeroPill({super.key, required this.label, required this.tone});
+
+  final String label;
+  final AppTone tone;
+
+  Color get _dot => switch (tone) {
+    AppTone.success => AppHeroInk.live,
+    AppTone.alert => AppHeroInk.ringAmber,
+    AppTone.danger => AppHeroInk.ringRed,
+    _ => AppHeroInk.strong,
+  };
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppHeroInk.ringTrack,
+      borderRadius: AppRadius.brFull,
+    ),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: AppSizes.chipHeight),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(color: _dot, shape: BoxShape.circle),
+              child: SizedBox.square(dimension: AppSizes.liveDot),
+            ),
+            SizedBox(width: AppSpacing.xsPlus),
+            Text(
+              label,
+              maxLines: 1,
+              style: AppTypography.pill.copyWith(color: AppHeroInk.strong),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _Gauge extends StatelessWidget {
   const _Gauge(this.gauge);
 
   final DeviceHeroGauge gauge;
+
+  /// The light arc of the ring on the gradient.
+  Color get _arc => switch (gauge.accent) {
+    AppAccent.violet ||
+    AppAccent.indigo ||
+    AppAccent.blue => AppHeroInk.ringBlue,
+    AppAccent.green ||
+    AppAccent.emerald ||
+    AppAccent.sky => AppHeroInk.ringMint,
+    AppAccent.red => AppHeroInk.ringRed,
+    _ => AppHeroInk.ringAmber,
+  };
 
   @override
   Widget build(BuildContext context) => Column(
@@ -148,20 +181,20 @@ class _Gauge extends StatelessWidget {
       AppRingGauge(
         value: gauge.value,
         label: gauge.reading,
-        accent: gauge.accent,
+        color: _arc,
+        trackColor: AppHeroInk.ringTrack,
+        labelColor: AppHeroInk.strong,
         size: AppSizes.heroGauge,
         strokeWidth: AppSizes.heroGaugeStroke,
       ),
-      SizedBox(height: AppSpacing.xs),
+      SizedBox(height: AppSpacing.smPlus),
       // A label wider than its third of the card shrinks to fit.
       FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
           gauge.label.toUpperCase(),
           maxLines: 1,
-          style: AppTypography.tileLabel.copyWith(
-            color: context.colors.textMuted,
-          ),
+          style: AppTypography.ringLabel.copyWith(color: AppHeroInk.detail),
         ),
       ),
     ],

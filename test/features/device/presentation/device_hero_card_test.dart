@@ -31,27 +31,20 @@ void main() {
     expect(find.byType(Wrap), findsNothing);
   });
 
-  testBothThemes('the top is the blue gradient, rounded', (tester, dark) async {
+  testBothThemes('the whole card is the blue gradient, rounded', (
+    tester,
+    dark,
+  ) async {
     await pumpApp(tester, _hero, dark: dark);
-    final top = tester.widget<DecoratedBox>(
+    final box = tester.widget<DecoratedBox>(
       find.byKey(DeviceHeroCard.gradientKey),
     );
-    expect(
-      (top.decoration as BoxDecoration).gradient,
-      AppHeroTone.blue.gradient,
-    );
-    final box = tester.widget<DecoratedBox>(
-      find
-          .descendant(
-            of: find.byType(DeviceHeroCard),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
-    );
-    expect((box.decoration as BoxDecoration).borderRadius, isNotNull);
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.gradient, AppHeroTone.blue.gradient);
+    expect(decoration.borderRadius, isNotNull);
   });
 
-  testBothThemes('the label is solid white, the rest white at 92%', (
+  testBothThemes('the name is solid white, the label and details softer', (
     tester,
     dark,
   ) async {
@@ -59,14 +52,70 @@ void main() {
     final overline = find.text(
       const DeviceStringsPt().yourDevice.toUpperCase(),
     );
-    expect(tester.widget<Text>(overline).style!.color, const Color(0xFFFFFFFF));
+    expect(tester.widget<Text>(overline).style!.color, AppHeroInk.muted);
     expect(
       tester.widget<Text>(find.text('Pixel 8 Pro')).style!.color,
-      const Color(0xFFFFFFFF).withValues(alpha: .92),
+      AppHeroInk.strong,
+    );
+    expect(
+      tester
+          .widget<Text>(find.text('Google · husky · Tensor G3 · 9 núcleos'))
+          .style!
+          .color,
+      AppHeroInk.detail,
     );
     expect(
       find.ancestor(of: overline, matching: find.byType(Opacity)),
       findsNothing,
+    );
+  });
+
+  testBothThemes('the rings are light arcs on a translucent track, white '
+      'readings', (tester, dark) async {
+    await pumpApp(
+      tester,
+      const SizedBox(
+        width: 342,
+        child: DeviceHeroCard(
+          name: 'Pixel 8 Pro',
+          details: 'Google',
+          gauges: [
+            DeviceHeroGauge(
+              label: 'CPU',
+              reading: '37%',
+              value: .37,
+              accent: AppAccent.blue,
+            ),
+            DeviceHeroGauge(
+              label: 'RAM',
+              reading: '43%',
+              value: .43,
+              accent: AppAccent.emerald,
+            ),
+            DeviceHeroGauge(
+              label: 'BAT',
+              reading: '82%',
+              value: .82,
+              accent: AppAccent.amber,
+            ),
+          ],
+        ),
+      ),
+      dark: dark,
+    );
+    final rings = tester.widgetList<AppRingGauge>(find.byType(AppRingGauge));
+    expect(rings.map((r) => r.color), [
+      AppHeroInk.ringBlue,
+      AppHeroInk.ringMint,
+      AppHeroInk.ringAmber,
+    ]);
+    expect(
+      rings.every(
+        (r) =>
+            r.trackColor == AppHeroInk.ringTrack &&
+            r.labelColor == AppHeroInk.strong,
+      ),
+      isTrue,
     );
   });
 

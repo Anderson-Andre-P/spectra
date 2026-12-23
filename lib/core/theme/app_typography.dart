@@ -160,7 +160,18 @@ abstract final class AppTypography {
   static TextStyle get homeLine => body.copyWith(height: 16 / 13.5);
 
   /// "SEU APARELHO" on the hero card — render in CAPS.
-  static TextStyle get heroLabel => chartTitle;
+  static TextStyle get heroLabel => _base.copyWith(
+    fontSize: 10.5.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.8,
+  );
+
+  /// CPU / RAM / BATTERY under a ring of the hero card — render in CAPS.
+  static TextStyle get ringLabel => _base.copyWith(
+    fontSize: 10.5.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.6,
+  );
 
   /// The phone's name on the hero card ([title] on a 28 line).
   static TextStyle get heroModel => title.copyWith(height: 28 / 23);
