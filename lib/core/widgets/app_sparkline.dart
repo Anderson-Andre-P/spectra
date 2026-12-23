@@ -17,6 +17,7 @@ class AppSparkline extends StatelessWidget {
     this.maxY,
     this.width,
     this.height,
+    this.curved = false,
     this.semanticLabel,
   });
 
@@ -26,6 +27,9 @@ class AppSparkline extends StatelessWidget {
   final double? maxY;
   final double? width;
   final double? height;
+
+  /// Joins the points with a smooth curve instead of straight segments.
+  final bool curved;
   final String? semanticLabel;
 
   static const paintKey = ValueKey('app-sparkline-paint');
@@ -48,6 +52,7 @@ class AppSparkline extends StatelessWidget {
             minY: minY,
             maxY: maxY,
             strokeWidth: AppSizes.chartLine,
+            curved: curved,
           ),
         ),
       ),
@@ -63,11 +68,13 @@ class SparklinePainter extends CustomPainter {
     required this.strokeWidth,
     this.minY,
     this.maxY,
+    this.curved = false,
   });
 
   final List<double?> points;
   final Color color;
   final double strokeWidth;
+  final bool curved;
   final double? minY;
   final double? maxY;
 
@@ -98,6 +105,7 @@ class SparklinePainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     final path = Path();
     var pen = false;
+    var last = Offset.zero;
     for (final (i, p) in points.indexed) {
       if (p == null || !p.isFinite) {
         pen = false;
@@ -105,12 +113,19 @@ class SparklinePainter extends CustomPainter {
       }
       final o = at(i, p);
       if (pen) {
-        path.lineTo(o.dx, o.dy);
+        if (curved) {
+          final mid = (last.dx + o.dx) / 2;
+          path.cubicTo(mid, last.dy, mid, o.dy, o.dx, o.dy);
+        } else {
+          path.lineTo(o.dx, o.dy);
+        }
+        last = o;
       } else {
         // Each run starts with a dot, so a lone reading is still seen.
         path.moveTo(o.dx, o.dy);
         canvas.drawCircle(o, strokeWidth / 2, Paint()..color = color);
         pen = true;
+        last = o;
       }
     }
     canvas.drawPath(path, paint);
@@ -122,5 +137,6 @@ class SparklinePainter extends CustomPainter {
       old.color != color ||
       old.minY != minY ||
       old.maxY != maxY ||
+      old.curved != curved ||
       old.strokeWidth != strokeWidth;
 }

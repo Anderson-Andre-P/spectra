@@ -51,6 +51,10 @@ abstract final class AppSpacing {
   static double get x4l => 40.r;
 
   /// Horizontal margin of every screen.
+  /// Padding of the taller hero of the battery (frame 08: 22 24 22 24).
+  static EdgeInsets get heroRoomy =>
+      EdgeInsets.symmetric(horizontal: x2l, vertical: 22.r);
+
   /// Padding of a hero card (frame: 20 20 20 24).
   static EdgeInsets get hero => EdgeInsets.fromLTRB(x2l, xl, xl, xl);
 
@@ -83,6 +87,11 @@ abstract final class AppRadius {
   static double get x3l => 28.r;
   static const double full = 999;
 
+  /// 26, the frame of the phone drawn on the Display page.
+  static BorderRadius get brPhone => BorderRadius.all(Radius.circular(26.r));
+
+  /// 3, a bar of a bar chart.
+  static BorderRadius get brBar => BorderRadius.all(Radius.circular(3.r));
   static BorderRadius get brXs => BorderRadius.all(Radius.circular(xs));
   static BorderRadius get brBadge => BorderRadius.all(Radius.circular(badge));
 
@@ -406,6 +415,10 @@ abstract final class AppSizes {
 
   // Redesign: hero card, rings, bars and charts.
 
+  /// The big ring of the battery health card (frame 08) and its stroke.
+  static double get ringGaugeLarge => 88.r;
+  static double get ringGaugeLargeStroke => 10.r;
+
   /// A ring gauge (Home rings, CPU load) and its stroke.
   static double get ringGauge => 84.r;
   static double get ringGaugeStroke => 8.r;
@@ -427,15 +440,31 @@ abstract final class AppSizes {
   static const double donutGapDegrees = 3;
   static double get segmentGap => 2.r;
 
+  /// The level slider of the display brightness: the track, the knob and
+  /// its ring, and the box that holds them.
+  static double get sliderThick => 10.r;
+  static double get sliderKnob => 20.r;
+  static const double sliderKnobRing = 4;
+  static double get sliderBox => 24.r;
+
   /// Height of a segment bar and of a gradient scale.
   static double get segmentBar => 10.r;
   static double get gradientScale => 8.r;
   static double get gradientMarker => 14.r;
   static const double gradientMarkerBorder = 2;
 
+  /// The ring of the marker on a temperature scale (frame 11).
+  static const double scaleMarkerBorder = 3;
+
+  /// The widest a bar of the battery current chart gets.
+  static double get deltaBar => 8.r;
+
   /// A sparkline.
   static double get sparkline => 28.r;
   static double get sparklineWidth => 64.w;
+
+  /// The wider line of a sensor row (frame 12).
+  static double get sensorSparklineWidth => 72.w;
 
   /// Line charts of the redesign: the tall plot, the dashed threshold.
   static double get chartTall => 96.r;
@@ -487,16 +516,17 @@ abstract final class AppSizes {
   static double get tileDot => 8.r;
 
   /// The battery drawing of the Battery hero: body, terminal and wall.
-  static double get batteryWidth => 56.r;
-  static double get batteryHeight => 104.r;
-  static double get batteryTerminalWidth => 22.r;
-  static double get batteryTerminalHeight => 6.r;
-  static double get batteryWall => 3.r;
+  static double get batteryWidth => 70.r;
+  static double get batteryHeight => 126.r;
+  static double get batteryTerminalWidth => 26.r;
+  static double get batteryTerminalHeight => 7.r;
+  static const double batteryWall = 2;
+  static double get batteryInset => 7.r;
 
   /// The phone drawn on the Display page: its width and tallest height.
-  static double get phoneWidth => 96.r;
-  static double get phoneMaxHeight => 200.r;
-  static double get phoneBezel => 6.r;
+  static double get phoneWidth => 124.r;
+  static double get phoneMaxHeight => 242.r;
+  static double get phoneBezel => 8.r;
 
   /// The screen of the phone drawn on the device tab.
   static double get phoneIllustrationWidth => 64.r;
@@ -518,11 +548,12 @@ abstract final class AppSizes {
   static double get donutAppsStroke => 20.r;
 
   /// The megapixel badge of a camera lens and the tint square of a sensor.
-  static double get lensBadge => 56.r;
+  static double get lensBadge => 64.r;
   static double get sensorIcon => 40.r;
+  static double get sensorDot => 12.r;
 
   /// The widest a sensor's current reading gets before it wraps.
-  static double get sensorReading => 96.w;
+  static double get sensorReading => 84.w;
 
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;

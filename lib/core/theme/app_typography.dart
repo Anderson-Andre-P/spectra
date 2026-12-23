@@ -198,6 +198,10 @@ abstract final class AppTypography {
     height: 58 / 48,
   );
 
+  /// The bigger number of the battery hero.
+  static TextStyle get heroValueLarge =>
+      heroValue.copyWith(fontSize: 52.sp, height: 62 / 52);
+
   /// The unit beside the big number of a hero card.
   static TextStyle get heroUnit =>
       _base.copyWith(fontSize: 20.sp, fontWeight: FontWeight.w700);
@@ -254,6 +258,49 @@ abstract final class AppTypography {
   /// The unit at the end of a plot card's title row.
   static TextStyle get tileUnitSmall =>
       _base.copyWith(fontSize: 10.5.sp, fontWeight: FontWeight.w400);
+
+  /// The caps label of a small figure ("CAPACITY").
+  static TextStyle get miniLabel => _base.copyWith(
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1,
+  );
+
+  /// The pixel counts around the phone of the Display page.
+  static TextStyle get phoneLabel =>
+      _base.copyWith(fontSize: 11.sp, fontWeight: FontWeight.w700);
+
+  /// The name and temperature of a zone on the thermal page.
+  static TextStyle get zoneLabel =>
+      _base.copyWith(fontSize: 12.5.sp, fontWeight: FontWeight.w700);
+
+  /// The megapixels on a camera lens badge, the lens name and what it
+  /// shoots with.
+  static TextStyle get lensValue => _base.copyWith(
+    fontSize: 22.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
+  );
+  static TextStyle get lensName =>
+      _base.copyWith(fontSize: 15.sp, fontWeight: FontWeight.w700);
+  static TextStyle get lensDetail =>
+      _base.copyWith(fontSize: 12.sp, fontWeight: FontWeight.w400);
+
+  /// The name of a sensor in its row.
+  static TextStyle get sensorName =>
+      _base.copyWith(fontSize: 14.sp, fontWeight: FontWeight.w700);
+
+  /// A legend entry under a chart.
+  static TextStyle get legendText =>
+      _base.copyWith(fontSize: 11.sp, fontWeight: FontWeight.w400);
+
+  /// The amount in the middle of the storage donut.
+  static TextStyle get donutValue => _base.copyWith(
+    fontSize: 34.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -1,
+    height: 1.1,
+  );
 
   /// The value of a spec tile.
   static TextStyle get specValue =>

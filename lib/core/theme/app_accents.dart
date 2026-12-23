@@ -154,6 +154,13 @@ abstract final class AppHeroInk {
   static const Color pill = Color(0x26FFFFFF);
   static const Color box = Color(0x1FFFFFFF);
 
+  /// The outline and the terminal of the battery drawing, and the mint it
+  /// fills with, from top to bottom.
+  static const Color outline = Color(0x80FFFFFF);
+  static const Color terminal = Color(0x66FFFFFF);
+  static const Color batteryTop = Color(0xFFA7F3D0);
+  static const Color batteryBottom = Color(0xFF34D399);
+
   /// The dot of the LIVE pill.
   static const Color live = Color(0xFF34D399);
 
@@ -166,6 +173,21 @@ abstract final class AppHeroInk {
   static const Color ringMint = Color(0xFF6EE7B7);
   static const Color ringAmber = Color(0xFFFCD34D);
   static const Color ringRed = Color(0xFFFCA5A5);
+}
+
+/// The fill of a level slider (the display brightness) and its knob, the
+/// same in both themes.
+abstract final class AppSliderInk {
+  static const Color amberFrom = Color(0xFFFBBF24);
+  static const Color amberTo = Color(0xFFF59E0B);
+  static const Color knob = Color(0xFFFFFFFF);
+}
+
+/// The screen of the phone drawn on the Display page: indigo to pink, the
+/// same in both themes.
+abstract final class AppPhoneInk {
+  static const Color top = Color(0xFF4F46E5);
+  static const Color bottom = Color(0xFFEC4899);
 }
 
 /// The cool-to-hot stops of a temperature scale: the same bright colours in
