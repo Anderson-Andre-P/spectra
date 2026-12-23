@@ -50,7 +50,10 @@ class DevicePhoneCard extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [AppIllustration.phoneTop, AppIllustration.phoneBottom],
+                    colors: [
+                      AppIllustration.phoneTop,
+                      AppIllustration.phoneBottom,
+                    ],
                   ),
                   borderRadius: AppRadius.brMd,
                 ),

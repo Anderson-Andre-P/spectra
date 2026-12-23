@@ -101,7 +101,9 @@ class WirelessTab extends StatelessWidget {
             name: s.nfc,
             state: nfc.$1,
             tone: nfc.$2,
-            detail: w.nfcSupported == true ? t.nfcDetail(w.nfcHce ?? false) : null,
+            detail: w.nfcSupported == true
+                ? t.nfcDetail(w.nfcHce ?? false)
+                : null,
             accent: AppAccent.violet,
           ),
           RadioTile(
