@@ -35,8 +35,7 @@ enum SystemTab {
 
   /// The page heading: the tab's name, except [tests], which keeps "System"
   /// (the design shows the Tests pill under the System heading).
-  String title(DeviceStrings s) =>
-      this == tests ? s.tabSystemInfo : label(s);
+  String title(DeviceStrings s) => this == tests ? s.tabSystemInfo : label(s);
 
   /// What the tab shows; null for [tests], whose content the caller gives
   /// ([SystemPage.testsTab]).
