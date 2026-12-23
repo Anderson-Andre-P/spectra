@@ -27,15 +27,20 @@ class ViewfinderVisual extends StatelessWidget {
     return Semantics(
       label: semanticsLabel,
       excludeSemantics: true,
-      child: SizedBox(
-        width: AppStageSizes.viewfinderWidth,
-        height: AppStageSizes.viewfinderHeight,
-        child: CustomPaint(
-          painter: ViewfinderPainter(
-            gradient: dark ? AppStageInk.frameDark : AppStageInk.frameLight,
-            zoomLabel: zoomLabel,
-            face: face,
-            focus: focus,
+      // 300 wide at most, and narrower (keeping the proportions) when the
+      // card leaves less room.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: AppStageSizes.viewfinderWidth),
+        child: AspectRatio(
+          aspectRatio:
+              AppStageSizes.designFrameWidth / AppStageSizes.designFrameHeight,
+          child: CustomPaint(
+            painter: ViewfinderPainter(
+              gradient: dark ? AppStageInk.frameDark : AppStageInk.frameLight,
+              zoomLabel: zoomLabel,
+              face: face,
+              focus: focus,
+            ),
           ),
         ),
       ),
@@ -98,7 +103,7 @@ class ViewfinderPainter extends CustomPainter {
     if (face) {
       canvas.drawCircle(
         const Offset(150, 80),
-        53.5,
+        54.5,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3
