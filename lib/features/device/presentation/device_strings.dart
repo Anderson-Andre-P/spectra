@@ -321,4 +321,21 @@ abstract class DeviceStrings {
 
   /// `8 de 9 online`.
   String coresOnline(int online, int total);
+
+  // Redesigned hardware pages
+  String get internal;
+  String timeRemaining(String time);
+  String timeToFull(String time);
+  String get charger;
+  String get pluggedAc;
+  String get pluggedUsb;
+  String get pluggedWireless;
+  String get notPlugged;
+  String pixels(int n);
+  String get rearCameras;
+  String frontCameras(int n);
+  String hardwareLevel(String level);
+  String millimeters(String value);
+  String get sensorsAvailable;
+  String get liveReadings;
 }

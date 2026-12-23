@@ -563,4 +563,36 @@ final class DeviceStringsEn extends DeviceStrings {
   String minMax(String min, String max) => 'min. $min · max. $max';
   @override
   String coresOnline(int online, int total) => '$online of $total online';
+
+  // Redesigned hardware pages
+  @override
+  String get internal => 'Internal';
+  @override
+  String timeRemaining(String time) => '≈ $time left';
+  @override
+  String timeToFull(String time) => '≈ $time to full';
+  @override
+  String get charger => 'Charger';
+  @override
+  String get pluggedAc => 'Wall outlet';
+  @override
+  String get pluggedUsb => 'USB';
+  @override
+  String get pluggedWireless => 'Wireless';
+  @override
+  String get notPlugged => 'Not plugged';
+  @override
+  String pixels(int n) => '$n px';
+  @override
+  String get rearCameras => 'rear';
+  @override
+  String frontCameras(int n) => '+ $n front';
+  @override
+  String hardwareLevel(String level) => 'Hardware level: $level';
+  @override
+  String millimeters(String value) => '$value mm';
+  @override
+  String get sensorsAvailable => 'available';
+  @override
+  String get liveReadings => 'Live readings';
 }
