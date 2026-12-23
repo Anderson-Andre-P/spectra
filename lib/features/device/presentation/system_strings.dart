@@ -52,6 +52,7 @@ abstract class SystemStrings {
 
   /// Abbreviated month names, January first.
   List<String> get monthsShort;
+  String mbps(int speed);
   String apiLine(int api, String? name);
   String simCount(int n);
   String signalDbm(int dbm);

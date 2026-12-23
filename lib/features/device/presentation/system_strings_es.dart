@@ -81,6 +81,8 @@ class SystemStringsEs extends SystemStrings {
     'dic',
   ];
   @override
+  String mbps(int speed) => '$speed Mbps';
+  @override
   String apiLine(int api, String? name) =>
       name == null ? 'API $api' : 'API $api · $name';
   @override

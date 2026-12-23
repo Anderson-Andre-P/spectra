@@ -132,7 +132,7 @@ class NetworkTab extends StatelessWidget {
               chips: [
                 if (_band(s, wifi) case final band?) AppChip(label: band),
                 if (wifi.linkSpeedMbps != null)
-                  AppChip(label: '${wifi.linkSpeedMbps} Mbps'),
+                  AppChip(label: t.mbps(wifi.linkSpeedMbps!)),
                 if (wifi.rssiDbm != null)
                   AppChip(
                     label:
