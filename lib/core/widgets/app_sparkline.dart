@@ -91,11 +91,16 @@ class SparklinePainter extends CustomPainter {
       lo -= 1;
       hi += 1;
     }
+    // A span of nothing or past the double range (a sensor's sentinel value
+    // such as `3.4e38`) has no scale: the line runs through the middle.
+    final span = hi - lo;
+    final scaled = span > 0 && span.isFinite;
     final inset = strokeWidth;
     final step = points.length > 1 ? size.width / (points.length - 1) : 0.0;
     Offset at(int i, double y) => Offset(
       i * step,
-      inset + (size.height - 2 * inset) * (1 - ((y - lo) / (hi - lo))),
+      inset +
+          (size.height - 2 * inset) * (1 - (scaled ? (y - lo) / span : 0.5)),
     );
     final paint = Paint()
       ..color = color
