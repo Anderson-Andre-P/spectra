@@ -242,4 +242,26 @@ abstract class DeviceTestsStrings {
   String get volumeDetected;
   String get volumePressNow;
   String get volumeNote;
+
+  // ---- Tests list (redesign) -------------------------------------------
+
+  /// The overline of the list's hero ("Testes interativos").
+  String get testsOverline;
+
+  /// The status pill of a test that was not tested yet ("Testar").
+  String get testPill;
+
+  /// "6 de 23 passaram".
+  String summaryHeadline(int passed, int available);
+
+  /// "2 falharam · último teste hoje, 14:35"; `null` when there is neither a
+  /// failure nor a last run to tell.
+  String? summaryDetail({
+    required int failed,
+    DateTime? last,
+    required DateTime now,
+  });
+
+  /// The overline of the Home shortcut ("Testes de hardware").
+  String get shortcutOverline;
 }

@@ -366,4 +366,27 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
   String get volumePressNow => 'Pulsa ahora';
   @override
   String get volumeNote => 'El volumen no cambia durante la prueba';
+
+  @override
+  String get testsOverline => 'Pruebas interactivas';
+  @override
+  String get testPill => 'Probar';
+  @override
+  String summaryHeadline(int passed, int available) =>
+      '$passed de $available superadas';
+  @override
+  String? summaryDetail({
+    required int failed,
+    DateTime? last,
+    required DateTime now,
+  }) {
+    final parts = [
+      if (failed > 0) '$failed ${failed == 1 ? 'falló' : 'fallaron'}',
+      if (last != null) 'última prueba ${lastDate(last, now)}',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  @override
+  String get shortcutOverline => 'Pruebas de hardware';
 }

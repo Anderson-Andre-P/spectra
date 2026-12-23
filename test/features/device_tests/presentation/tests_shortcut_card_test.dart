@@ -109,40 +109,35 @@ final _ready = TestsListState(
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('shows the counts in a primary outline '
+    testWidgets('shows the counts, a progress bar and the run button '
         '(${dark ? 'dark' : 'light'})', (tester) async {
       await _pump(tester, dark: dark, state: _ready);
-      expect(find.text(_s.shortcutTitle), findsOneWidget);
-      expect(
-        find.text('Tela, som, sensores, botões e mais · 7 de 16 passaram'),
-        findsOneWidget,
+      expect(find.text(_s.shortcutOverline.toUpperCase()), findsOneWidget);
+      expect(find.text('7 de 16 passaram'), findsOneWidget);
+      expect(find.text(_s.testAll), findsOneWidget);
+      final bar = tester.widget<FractionallySizedBox>(
+        find.byKey(TestsShortcutCard.progressKey),
       );
-      final outline = tester.widget<Container>(
-        find.byKey(TestsShortcutCard.outlineKey),
-      );
-      final border = (outline.decoration! as BoxDecoration).border! as Border;
-      final primary = (dark ? AppColors.dark : AppColors.light).primary;
-      expect(border.top.color, primary);
-      expect(border.top.width, AppSizes.testShortcutBorder);
+      expect(bar.widthFactor, closeTo(7 / 16, .001));
+      expect(find.byKey(TestsShortcutCard.outlineKey), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('before the counts are read shows the description', (
+  testWidgets('before the counts are read shows the title and description', (
     tester,
   ) async {
     await _pump(tester);
+    expect(find.text(_s.shortcutTitle), findsOneWidget);
     expect(find.text(_s.shortcutDescription), findsOneWidget);
+    expect(find.byKey(TestsShortcutCard.progressKey), findsNothing);
   });
 
   testWidgets('follows the bloc when the counts change', (tester) async {
     final bloc = await _pump(tester);
     bloc.emit(_ready);
     await tester.pump();
-    expect(
-      find.text('Tela, som, sensores, botões e mais · 7 de 16 passaram'),
-      findsOneWidget,
-    );
+    expect(find.text('7 de 16 passaram'), findsOneWidget);
   });
 
   testWidgets('tapping it calls onTap', (tester) async {
@@ -159,8 +154,8 @@ void main() {
       tester.getSemantics(find.byType(TestsShortcutCard)),
       isSemantics(
         label:
-            '${_s.shortcutTitle}\n'
-            'Tela, som, sensores, botões e mais · 7 de 16 passaram',
+            '${_s.shortcutOverline.toUpperCase()}\n'
+            '7 de 16 passaram',
         isButton: true,
         hasTapAction: true,
         isFocusable: true,

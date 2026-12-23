@@ -17,7 +17,8 @@ import 'package:spectra/features/device_tests/domain/usecases/read_tests_overvie
 import 'package:spectra/features/device_tests/domain/usecases/watch_test_results.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/pages/tests_list_page.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_row.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/tests_summary_hero.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_tile.dart';
 
 const _s = DeviceTestsStringsPt();
 final _now = DateTime(2026, 12, 9, 15);
@@ -140,61 +141,69 @@ Future<_Results> _pump(
 
 Finder _row(DeviceTest t) => find.byKey(TestsListPage.rowKey(t));
 
-TestRow _rowOf(WidgetTester tester, DeviceTest t) =>
-    tester.widget<TestRow>(_row(t));
+TestTile _rowOf(WidgetTester tester, DeviceTest t) =>
+    tester.widget<TestTile>(_row(t));
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('renders the frame-36 structure (${dark ? 'dark' : 'light'})', (
-      tester,
-    ) async {
-      // Tall enough for every row to be built.
-      await _pump(tester, dark: dark, size: const Size(390, 1600));
+    testWidgets(
+      'renders the hero, the groups and a tile per test (${dark ? 'dark' : 'light'})',
+      (tester) async {
+        // Tall enough for every row to be built.
+        await _pump(tester, dark: dark, size: const Size(390, 1600));
 
-      expect(find.text(_s.testAll), findsOneWidget);
-      final overlines = [
-        for (final g in TestGroup.values) _s.group(g).toUpperCase(),
-      ];
-      final tops = [
-        for (final o in overlines) tester.getTopLeft(find.text(o)).dy,
-      ];
-      expect(tops, orderedEquals([...tops]..sort()));
-      expect(find.byType(TestRow), findsNWidgets(16));
-      for (final t in DeviceTest.values) {
-        expect(_row(t), findsOneWidget, reason: '$t');
-      }
-      // Rows follow the enum order.
-      final rowTops = [
-        for (final t in DeviceTest.values) tester.getTopLeft(_row(t)).dy,
-      ];
-      expect(rowTops, orderedEquals([...rowTops]..sort()));
+        expect(find.text(_s.testAll), findsOneWidget);
+        expect(find.text(_s.testsOverline.toUpperCase()), findsOneWidget);
+        final overlines = [
+          for (final g in TestGroup.values) _s.group(g).toUpperCase(),
+        ];
+        final tops = [
+          for (final o in overlines) tester.getTopLeft(find.text(o)).dy,
+        ];
+        expect(tops, orderedEquals([...tops]..sort()));
+        expect(find.byType(TestTile), findsNWidgets(16));
+        for (final t in DeviceTest.values) {
+          expect(_row(t), findsOneWidget, reason: '$t');
+        }
+        // Tiles follow the enum order, two to a row.
+        final rowTops = [
+          for (final t in DeviceTest.values) tester.getTopLeft(_row(t)).dy,
+        ];
+        expect(rowTops, orderedEquals([...rowTops]..sort()));
+        expect(
+          tester.getTopLeft(_row(DeviceTest.display)).dy,
+          tester.getTopLeft(_row(DeviceTest.touchscreen)).dy,
+        );
 
-      final digital = _rowOf(tester, DeviceTest.fingerprint);
-      expect(digital.onTap, isNull);
-      expect(digital.badge, TestBadge.unavailable);
-      expect(digital.badgeLabel, _s.unavailable);
-      expect(digital.subtitle, _s.unavailableDetail);
+        final digital = _rowOf(tester, DeviceTest.fingerprint);
+        expect(digital.onTap, isNull);
+        expect(digital.badge, TestBadge.unavailable);
+        expect(digital.badgeLabel, _s.unavailable);
+        expect(digital.semanticsHint, _s.unavailableDetail);
 
-      final tela = _rowOf(tester, DeviceTest.display);
-      expect(tela.badge, TestBadge.passed);
-      expect(tela.subtitle, 'Hoje, 14:32');
-      final earpiece = _rowOf(tester, DeviceTest.earpiece);
-      expect(earpiece.badge, TestBadge.failed);
-      expect(earpiece.title, 'Alto-falante de ligação');
-      final mic = _rowOf(tester, DeviceTest.microphone);
-      expect(mic.badge, TestBadge.notTested);
-      expect(mic.badgeLabel, _s.notTested);
-      expect(mic.subtitle, _s.neverTested);
-      expect(tester.takeException(), isNull);
-    });
+        final tela = _rowOf(tester, DeviceTest.display);
+        expect(tela.badge, TestBadge.passed);
+        expect(tela.semanticsHint, 'Hoje, 14:32');
+        final earpiece = _rowOf(tester, DeviceTest.earpiece);
+        expect(earpiece.badge, TestBadge.failed);
+        expect(earpiece.title, 'Alto-falante de ligação');
+        final mic = _rowOf(tester, DeviceTest.microphone);
+        expect(mic.badge, TestBadge.notTested);
+        expect(mic.badgeLabel, _s.testPill);
+        expect(mic.semanticsHint, _s.neverTested);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   testWidgets('the summary counts the available tests', (tester) async {
     await _pump(tester);
-    expect(
-      find.text('10 de 15 passaram · 2 falharam · último teste hoje, 14:35'),
-      findsOneWidget,
+    expect(find.text('10 de 15 passaram'), findsOneWidget);
+    expect(find.text('2 falharam · último teste hoje, 14:35'), findsOneWidget);
+    final bar = tester.widget<FractionallySizedBox>(
+      find.byKey(TestsSummaryHero.progressKey),
     );
+    expect(bar.widthFactor, closeTo(10 / 15, .001));
   });
 
   testWidgets('without a run the summary reads 0 passed', (tester) async {
@@ -241,11 +250,8 @@ void main() {
 
     final row = _rowOf(tester, DeviceTest.display);
     expect(row.badge, TestBadge.failed);
-    expect(row.subtitle, 'Hoje, 14:32');
-    expect(
-      find.text('0 de 15 passaram · 1 falhou · último teste hoje, 14:32'),
-      findsOneWidget,
-    );
+    expect(row.semanticsHint, 'Hoje, 14:32');
+    expect(find.text('1 falhou · último teste hoje, 14:32'), findsOneWidget);
   });
 
   testWidgets('under the iOS capabilities only 3 rows are enabled', (
@@ -270,7 +276,7 @@ void main() {
     expect(find.text('0 de 3 passaram'), findsOneWidget);
   });
 
-  testWidgets('rows are buttons and groups are headers to a screen reader', (
+  testWidgets('tiles are buttons and groups are headers to a screen reader', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();

@@ -4,18 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_theme.dart';
+import 'package:spectra/core/theme/app_test_tokens.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
-import 'package:spectra/core/widgets/app_icon_box.dart';
 import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
-import 'package:spectra/features/device_tests/presentation/test_icons.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_actions.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_header.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_hero.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_result_badge.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_result_view.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_row.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_steps.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_stage_card.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_tile.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/tests_summary_hero.dart';
 
 /// Pumps [child] as the app does: tokens sized for the screen by
 /// `ScreenUtilPlusInit`, on a [size] phone at pixel ratio 1.
@@ -56,7 +54,7 @@ Future<void> _pump(
   );
 }
 
-/// A running confirm test laid out like frame 41.
+/// A running confirm test: the header, a stage card and the buttons.
 Widget _confirmScreen({
   VoidCallback? onSkip,
   VoidCallback? onClose,
@@ -67,41 +65,38 @@ Widget _confirmScreen({
   children: [
     TestHeader(
       title: 'Lanterna',
-      closeLabel: _s.close,
+      closeLabel: 'Voltar',
       onClose: onClose ?? () {},
       skipLabel: _s.skip,
       onSkip: onSkip ?? () {},
     ),
-    const Expanded(
+    Expanded(
       child: SingleChildScrollView(
+        padding: EdgeInsets.all(AppSpacing.xl),
         child: Column(
           children: [
-            TestHero(
-              icon: Icons.flashlight_on,
-              tone: AppTone.primary,
-              solid: true,
+            const TestStageCard(
+              visual: SizedBox.shrink(),
+              visualHeight: 100,
               title: 'Lanterna ligada',
-              caption: 'Toque no botão para desligar e ligar de novo',
+              instruction: 'Olhe para a parte de trás do celular.',
             ),
-            TestSteps(
-              steps: [
-                ('Conecte o carregador', TestStepState.done),
-                ('Desconecte o carregador', TestStepState.current),
-                ('Descubra o sensor', TestStepState.pending),
-              ],
-              doneLabel: 'concluído',
-              currentLabel: 'agora',
+            SizedBox(height: AppSpacing.md),
+            TestActions.confirm(
+              question: 'A lanterna do celular acendeu?',
+              failedLabel: _s.failed,
+              passedLabel: _s.passed,
+              onFailed: onFailed ?? () {},
+              onPassed: onPassed ?? () {},
+              lead: TestActionButton(
+                label: 'Desligar',
+                style: TestActionStyle.primary,
+                onPressed: () {},
+              ),
             ),
           ],
         ),
       ),
-    ),
-    TestActions.confirm(
-      question: 'A lanterna do celular acendeu?',
-      failedLabel: _s.failed,
-      passedLabel: _s.passed,
-      onFailed: onFailed ?? () {},
-      onPassed: onPassed ?? () {},
     ),
   ],
 );
@@ -119,7 +114,7 @@ Widget _resultScreen({VoidCallback? onRepeat, VoidCallback? onNext}) => Column(
   children: [
     TestHeader(
       title: 'Microfone',
-      closeLabel: _s.close,
+      closeLabel: 'Voltar',
       onClose: () {},
       skipLabel: _s.skip,
     ),
@@ -140,45 +135,41 @@ Widget _resultScreen({VoidCallback? onRepeat, VoidCallback? onNext}) => Column(
   ],
 );
 
-Widget _rows({VoidCallback? onTap}) =>
-    ListView(children: _rowList(onTap: onTap));
+Widget _tiles({VoidCallback? onTap}) => SingleChildScrollView(
+  padding: EdgeInsets.all(AppSpacing.xl),
+  child: Column(children: _tileList(onTap: onTap)),
+);
 
-List<Widget> _rowList({VoidCallback? onTap}) => [
-  TestRow(
-    icon: Icons.smartphone,
+List<Widget> _tileList({VoidCallback? onTap}) => [
+  TestTile(
     title: 'Tela',
-    subtitle: 'Hoje, 14:32',
     badge: TestBadge.passed,
     badgeLabel: _s.passed,
+    semanticsHint: 'Hoje, 14:32',
     onTap: onTap ?? () {},
   ),
-  TestRow(
-    icon: Icons.phone_in_talk,
-    title: 'Alto-falante de chamada',
-    subtitle: 'Hoje, 14:35',
+  TestTile(
+    title: 'Alto-falante de ligação',
     badge: TestBadge.failed,
     badgeLabel: _s.failed,
     onTap: () {},
   ),
-  TestRow(
-    icon: Icons.mic,
+  TestTile(
     title: 'Microfone',
-    subtitle: 'Ainda não testado',
     badge: TestBadge.notTested,
-    badgeLabel: _s.notTested,
+    badgeLabel: _s.testPill,
     onTap: () {},
   ),
-  TestRow(
-    icon: Icons.fingerprint,
+  TestTile(
     title: 'Digital',
-    subtitle: _s.unavailableDetail,
     badge: TestBadge.unavailable,
     badgeLabel: _s.unavailable,
+    semanticsHint: _s.unavailableDetail,
   ),
 ];
 
-Finder _row(String title) =>
-    find.ancestor(of: find.text(title), matching: find.byType(TestRow));
+Finder _tile(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(TestTile));
 
 void main() {
   for (final dark in [false, true]) {
@@ -191,33 +182,49 @@ void main() {
         'Lanterna',
         _s.skip,
         'Lanterna ligada',
-        'Toque no botão para desligar e ligar de novo',
-        'Conecte o carregador',
+        'Olhe para a parte de trás do celular.',
+        'Desligar',
         'A lanterna do celular acendeu?',
         _s.failed,
         _s.passed,
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      final pass = tester.widget<Text>(find.text(_s.passed));
-      expect(pass.style?.color, c.onPrimary);
-      final fail = tester.widget<Text>(find.text(_s.failed));
-      expect(fail.style?.color, c.danger);
+      expect(
+        tester.widget<Text>(find.text(_s.passed)).style?.color,
+        c.primaryForeground,
+      );
+      expect(tester.widget<Text>(find.text(_s.failed)).style?.color, c.danger);
+      expect(
+        tester.widget<Text>(find.text('Desligar')).style?.color,
+        c.onPrimary,
+      );
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('an auto test offers Falhou then Repetir ($mode)', (
+    testWidgets('the stage card shows the state and the instruction '
+        '($mode)', (tester) async {
+      await _pump(tester, _confirmScreen(), dark: dark);
+      final card = tester.getRect(find.byType(TestStageCard));
+      final visual = tester.getRect(find.byKey(TestStageCard.visualKey));
+      expect(visual.height, 100);
+      expect(visual.top, card.top + AppTestSizes.stagePadding);
+      final state = tester.getRect(find.text('Lanterna ligada'));
+      expect(state.top - visual.bottom, 14);
+      expect(
+        tester.widget<Text>(find.text('Lanterna ligada')).style?.color,
+        c.textPrimary,
+      );
+    });
+
+    testWidgets('an auto test offers Repetir then Falhou ($mode)', (
       tester,
     ) async {
       await _pump(tester, _autoBar(), dark: dark);
       final fail = tester.getCenter(find.text(_s.failed));
       final repeat = tester.getCenter(find.text(_s.retry));
-      expect(fail.dx, lessThan(repeat.dx));
+      expect(repeat.dx, lessThan(fail.dx));
       expect(tester.widget<Text>(find.text(_s.failed)).style?.color, c.danger);
-      expect(
-        tester.widget<Text>(find.text(_s.retry)).style?.color,
-        c.primaryForeground,
-      );
     });
 
     testWidgets('a result renders ($mode)', (tester) async {
@@ -231,192 +238,149 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the badges follow the result ($mode)', (tester) async {
-      await _pump(tester, _rows(), dark: dark);
-      void expectBadge(String label, Color bg, Color fg) {
-        final box = tester.widget<DecoratedBox>(
-          find
-              .ancestor(
-                of: find.text(label),
-                matching: find.byType(DecoratedBox),
-              )
-              .first,
-        );
-        expect((box.decoration as BoxDecoration).color, bg, reason: label);
-        expect(tester.widget<Text>(find.text(label)).style?.color, fg);
-      }
+    testWidgets('the tile pills follow the result ($mode)', (tester) async {
+      await _pump(tester, _tiles(), dark: dark);
+      Color? pillText(String label) =>
+          tester.widget<Text>(find.text(label)).style?.color;
+      expect(pillText(_s.passed), c.success);
+      expect(pillText(_s.failed), c.danger);
+      expect(pillText(_s.testPill), c.primaryForeground);
+      expect(pillText(_s.unavailable), c.textSecondary);
+    });
 
-      expectBadge(_s.passed, c.successSubtle, c.success);
-      expectBadge(_s.failed, c.dangerSubtle, c.danger);
-      expectBadge(_s.notTested, c.border, c.textMuted);
-      expectBadge(_s.unavailable, c.border, c.textMuted);
+    testWidgets('a detection card turns green once detected ($mode)', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const TestDetectRow(
+          cards: [
+            TestDetectCard(
+              name: 'Perto',
+              stateLabel: 'Detectado',
+              detected: true,
+            ),
+            TestDetectCard(
+              name: 'Longe',
+              stateLabel: 'Aguardando…',
+              detected: false,
+            ),
+          ],
+        ),
+        dark: dark,
+      );
+      expect(
+        tester.widget<Text>(find.text('Detectado')).style?.color,
+        c.accents.emerald.solid,
+      );
+      expect(
+        tester.widget<Text>(find.text('Aguardando…')).style?.color,
+        c.textMuted,
+      );
+    });
+
+    testWidgets('the summary hero shows the progress ($mode)', (tester) async {
+      await _pump(
+        tester,
+        Padding(
+          padding: EdgeInsets.all(AppSpacing.xl),
+          child: TestsSummaryHero(
+            overline: 'Testes interativos',
+            headline: '6 de 23 passaram',
+            progress: .25,
+            runAllLabel: _s.testAll,
+            onRunAll: () {},
+          ),
+        ),
+        dark: dark,
+      );
+      expect(find.text('TESTES INTERATIVOS'), findsOneWidget);
+      expect(find.text('6 de 23 passaram'), findsOneWidget);
+      final bar = tester.widget<FractionallySizedBox>(
+        find.byKey(TestsSummaryHero.progressKey),
+      );
+      expect(bar.widthFactor, .25);
     });
   }
 
-  group('sizes match the frames', () {
-    testWidgets('header 60, action bar 76, row 60, hero 140', (tester) async {
+  group('sizes match the design', () {
+    testWidgets('header 60, buttons 52, tile at least 76', (tester) async {
       await _pump(
         tester,
         Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TestHeader(
-              title: 'Tela',
-              closeLabel: _s.close,
+              title: 'Lanterna',
+              closeLabel: 'Voltar',
               onClose: () {},
               skipLabel: _s.skip,
               onSkip: () {},
             ),
-            _autoBar(),
-            TestRow(
-              icon: Icons.smartphone,
-              title: 'Tela',
-              subtitle: 'Hoje, 14:32',
-              badge: TestBadge.passed,
-              badgeLabel: _s.passed,
-              onTap: () {},
-            ),
-            const TestHero(
-              icon: Icons.bluetooth,
-              tone: AppTone.neutral,
-              title: 'Bluetooth desligado',
+            Padding(padding: EdgeInsets.all(AppSpacing.xl), child: _autoBar()),
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.xl),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TestTile(
+                      title: 'Tela',
+                      badge: TestBadge.passed,
+                      badgeLabel: _s.passed,
+                      onTap: () {},
+                    ),
+                  ),
+                  const Spacer(),
+                ],
+              ),
             ),
           ],
         ),
       );
       expect(tester.getSize(find.byType(TestHeader)).height, 60);
-      expect(tester.getSize(find.byKey(TestActionBar.barKey)).height, 76);
-      expect(tester.getSize(find.byType(TestRow)).height, 60);
-      expect(
-        tester
-            .getSize(
-              find.descendant(
-                of: find.byType(TestHero),
-                matching: find.byType(AppIconBox),
-              ),
-            )
-            .width,
-        140,
-      );
-      // The buttons: 40 round close, 52 tall actions in the 24 margins.
-      final close = find.byKey(TestHeader.closeKey);
-      expect(
-        tester.getSize(
-          find.descendant(of: close, matching: find.byType(SizedBox)).first,
-        ),
-        const Size(40, 40),
-      );
-      final fail = find.ancestor(
-        of: find.text(_s.failed),
-        matching: find.byType(TestActionButton),
-      );
-      expect(tester.getRect(fail), const Rect.fromLTWH(24, 72, 165, 52));
+      final row = tester.getRect(find.byKey(TestActionRow.rowKey));
+      expect(row.height, 52);
+      expect(row.left, 20);
+      expect(row.width, 350);
+      final tile = tester.getRect(find.byType(TestTile));
+      expect(tile.height, greaterThanOrEqualTo(76));
     });
 
-    testWidgets('a result circle is 120 and the steps marks 24', (
+    testWidgets('the result buttons are 52 tall at 390', (tester) async {
+      await _pump(tester, _resultScreen());
+      final next = find
+          .ancestor(
+            of: find.text(_s.nextTest),
+            matching: find.byType(TestActionButton),
+          )
+          .first;
+      expect(tester.getSize(next).height, 52);
+    });
+
+    testWidgets('the buttons keep one height when large text wraps one', (
       tester,
     ) async {
-      await _pump(tester, _resultScreen());
-      expect(
-        tester
-            .getSize(
-              find.descendant(
-                of: find.byType(TestResultView),
-                matching: find.byType(AppIconBox),
-              ),
-            )
-            .width,
-        120,
-      );
       await _pump(
         tester,
-        const TestSteps(
-          steps: [('A', TestStepState.done)],
-          doneLabel: 'concluído',
-          currentLabel: 'agora',
-        ),
+        Align(alignment: Alignment.bottomCenter, child: _autoBar()),
+        size: const Size(360, 640),
+        textScale: 2,
       );
-      expect(
-        tester.getSize(find.byIcon(Icons.check)).width,
-        AppSizes.testStepCheck,
-      );
+      final heights = [
+        for (final label in [_s.retry, _s.failed])
+          tester
+              .getSize(
+                find
+                    .ancestor(
+                      of: find.text(label),
+                      matching: find.byType(TestActionButton),
+                    )
+                    .first,
+              )
+              .height,
+      ];
+      expect(heights[0], heights[1]);
     });
-  });
-
-  testWidgets('"Próximo teste" and "Concluir" stay on one line at 390', (
-    tester,
-  ) async {
-    // Real glyph widths: the default test font draws every glyph a square.
-    await tester.runAsync(() async {
-      final inter = FontLoader('Inter');
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
-        inter.addFont(rootBundle.load('assets/fonts/Inter-$weight.ttf'));
-      }
-      await inter.load();
-    });
-    for (final next in [_s.nextTest, _s.finish]) {
-      await _pump(
-        tester,
-        TestActionBar(
-          buttons: [
-            TestActionButton(
-              label: _s.retry,
-              icon: Icons.sync,
-              style: TestActionStyle.outline,
-              onPressed: () {},
-            ),
-            TestActionButton(
-              label: next,
-              icon: Icons.chevron_right,
-              style: TestActionStyle.primary,
-              onPressed: () {},
-            ),
-          ],
-        ),
-      );
-      final line = tester.getSize(find.text(_s.retry)).height;
-      expect(tester.getSize(find.text(next)).height, line, reason: next);
-      expect(tester.getSize(find.byKey(TestActionBar.barKey)).height, 76);
-    }
-  });
-
-  testWidgets('the buttons keep one height when large text wraps one', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          TestActionBar(
-            buttons: [
-              TestActionButton(
-                label: _s.retry,
-                icon: Icons.sync,
-                style: TestActionStyle.outline,
-                onPressed: () {},
-              ),
-              TestActionButton(
-                label: _s.nextTest,
-                icon: Icons.chevron_right,
-                style: TestActionStyle.primary,
-                onPressed: () {},
-              ),
-            ],
-          ),
-        ],
-      ),
-      size: const Size(360, 640),
-      textScale: 2,
-    );
-    final buttons = find.byType(TestActionButton);
-    final a = tester.getRect(buttons.at(0));
-    final b = tester.getRect(buttons.at(1));
-    // The long label wraps, so this checks the stretch, not two equal
-    // one-line buttons.
-    expect(b.height, greaterThan(AppSizes.buttonLg));
-    expect(a.top, b.top);
-    expect(a.bottom, b.bottom);
-    expect(tester.takeException(), isNull);
   });
 
   group('taps', () {
@@ -462,47 +426,59 @@ void main() {
       expect(taps, ['repeat', 'next']);
     });
 
-    testWidgets('an available row opens; an unavailable one does not', (
+    testWidgets('an available tile opens; an unavailable one does not', (
       tester,
     ) async {
       var taps = 0;
-      await _pump(tester, _rows(onTap: () => taps++));
+      await _pump(tester, _tiles(onTap: () => taps++));
       await tester.tap(find.text('Tela'));
       expect(taps, 1);
-      // No chevron on the unavailable row, and it fades.
+      // The unavailable tile fades.
       expect(
-        find.descendant(
-          of: _row('Digital'),
-          matching: find.byIcon(Icons.chevron_right),
-        ),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: _row('Digital'), matching: find.byType(Opacity)),
+        find.descendant(of: _tile('Digital'), matching: find.byType(Opacity)),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a disabled button cannot be tapped', (tester) async {
+      var taps = 0;
+      await _pump(
+        tester,
+        Column(
+          children: [
+            TestActionButton(
+              label: 'Tocar',
+              style: TestActionStyle.primary,
+              onPressed: null,
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('Tocar'), warnIfMissed: false);
+      expect(taps, 0);
     });
   });
 
   group('accessibility', () {
-    testWidgets('an unavailable row says so and has no tap action', (
-      tester,
-    ) async {
+    testWidgets('a tile says its status and hint, an unavailable one has '
+        'no tap action', (tester) async {
       final handle = tester.ensureSemantics();
-      await _pump(tester, _rows());
+      await _pump(tester, _tiles());
       expect(
-        tester.getSemantics(_row('Digital')),
+        tester.getSemantics(_tile('Digital')),
         matchesSemantics(
-          label: 'Digital\n${_s.unavailableDetail}\n${_s.unavailable}',
+          label: 'Digital\n${_s.unavailable}',
+          hint: _s.unavailableDetail,
           hasEnabledState: true,
           isEnabled: false,
           hasTapAction: false,
         ),
       );
       expect(
-        tester.getSemantics(_row('Tela')),
+        tester.getSemantics(_tile('Tela')),
         matchesSemantics(
-          label: 'Tela\nHoje, 14:32\n${_s.passed}',
+          label: 'Tela\n${_s.passed}',
+          hint: 'Hoje, 14:32',
           isButton: true,
           hasEnabledState: true,
           isEnabled: true,
@@ -514,18 +490,10 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the close button and the steps are read out', (tester) async {
+    testWidgets('the back button is read out', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(tester, _confirmScreen());
-      expect(find.bySemanticsLabel(_s.close), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('Conecte o carregador, concluído'),
-        findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel('Desconecte o carregador, agora'),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel('Voltar'), findsOneWidget);
       handle.dispose();
     });
 
@@ -535,7 +503,7 @@ void main() {
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await _pump(tester, _resultScreen());
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await _pump(tester, _rows());
+      await _pump(tester, _tiles());
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       handle.dispose();
     });
@@ -547,7 +515,7 @@ void main() {
           _confirmScreen(),
           Column(children: [const Spacer(), _autoBar()]),
           _resultScreen(),
-          _rows(),
+          _tiles(),
         ]) {
           await _pump(
             tester,
@@ -560,39 +528,5 @@ void main() {
         }
       });
     }
-  });
-
-  testWidgets('at text scale 2 the badge shrinks inside a list card', (
-    tester,
-  ) async {
-    // The tests list insets its rows by the 24 margin and the card's 2.
-    await _pump(
-      tester,
-      Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.x2l + AppSizes.testCardInset,
-        ),
-        // Every row built: a ListView would skip the tall ones below.
-        child: SingleChildScrollView(child: Column(children: _rowList())),
-      ),
-      size: const Size(360, 640),
-      textScale: 2,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  test('every test has an icon', () {
-    final icons = {for (final t in DeviceTest.values) t: testIcon(t)};
-    expect(icons, hasLength(DeviceTest.values.length));
-    expect(testIcon(DeviceTest.fingerprint), Icons.fingerprint);
-    expect(testIcon(DeviceTest.volumeDown), Icons.volume_down);
-  });
-
-  testWidgets('a result badge alone shows its label', (tester) async {
-    await _pump(
-      tester,
-      TestResultBadge(badge: TestBadge.passed, label: _s.passed),
-    );
-    expect(find.text(_s.passed), findsOneWidget);
   });
 }

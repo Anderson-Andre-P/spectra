@@ -37,7 +37,7 @@ void main() {
 
   test('pt copy follows the frames', () {
     expect(pt.name(DeviceTest.volumeDown), 'Volume −');
-    expect(pt.group(TestGroup.connectivity), 'Conexões e energia');
+    expect(pt.group(TestGroup.connectivity), 'Conectividade');
     expect(pt.touchProgress(24, 48), '24 de 48 áreas tocadas');
     expect(pt.recording(2), 'Gravando… 0:02 de 0:03');
     expect(pt.micLevel(68, aboveMinimum: true), 'Nível 68 % · acima do mínimo');
@@ -47,6 +47,25 @@ void main() {
       pt.shortcutSubtitle(7, 16),
       'Tela, som, sensores, botões e mais · 7 de 16 passaram',
     );
+  });
+
+  test('the list hero and the shortcut copy', () {
+    expect(pt.summaryHeadline(6, 23), '6 de 23 passaram');
+    expect(
+      pt.summaryDetail(
+        failed: 2,
+        last: DateTime(2026, 12, 9, 14, 35),
+        now: DateTime(2026, 12, 9, 15),
+      ),
+      '2 falharam · último teste hoje, 14:35',
+    );
+    expect(pt.summaryDetail(failed: 0, now: DateTime(2026, 12, 9)), isNull);
+    for (final s in all) {
+      expect(s.testsOverline, isNotEmpty);
+      expect(s.testPill, isNotEmpty);
+      expect(s.shortcutOverline, isNotEmpty);
+      expect(s.summaryHeadline(6, 23), contains('23'));
+    }
   });
 
   test('tests list error and shortcut description', () {

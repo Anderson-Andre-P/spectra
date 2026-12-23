@@ -5,19 +5,17 @@ import '../../../../core/constants/strings/common_strings.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../application/tests_list_bloc.dart';
 import '../../domain/entities/device_test.dart';
 import '../../domain/entities/test_run.dart';
 import '../../domain/entities/tests_overview.dart';
 import '../device_tests_strings.dart';
-import '../test_icons.dart';
-import '../widgets/test_actions.dart';
-import '../widgets/test_row.dart';
+import '../widgets/test_tile.dart';
+import '../widgets/tests_summary_hero.dart';
 
-/// The body of Sistema › Testes (frame 36): "Testar tudo", the summary
-/// line, then every test under its group. Reads [TestsListBloc], which
+/// The body of Sistema › Testes: the summary hero with "Testar tudo", then
+/// every test as a tile under its group. Reads [TestsListBloc], which
 /// keeps the rows current as test screens save results on top of it.
 class TestsListPage extends StatelessWidget {
   const TestsListPage({
@@ -87,22 +85,19 @@ class _List extends StatelessWidget {
     final summary = overview.summary;
     final first = overview.firstAvailable;
     final children = <Widget>[
-      if (first != null)
-        TestActionButton(
-          label: s.testAll,
-          icon: Icons.play_arrow,
-          style: TestActionStyle.primary,
-          onPressed: () => onTestAll(first),
-        ),
-      Text(
-        s.summaryLine(
-          passed: summary.passed,
-          available: summary.available,
+      TestsSummaryHero(
+        overline: s.testsOverline,
+        headline: s.summaryHeadline(summary.passed, summary.available),
+        progress: summary.available == 0
+            ? 0
+            : summary.passed / summary.available,
+        detail: s.summaryDetail(
           failed: summary.failed,
           last: summary.last,
           now: now,
         ),
-        style: AppTypography.caption.copyWith(color: c.textMuted),
+        runAllLabel: s.testAll,
+        onRunAll: first == null ? null : () => onTestAll(first),
       ),
       for (final group in TestGroup.values) ...[
         Semantics(
@@ -112,105 +107,70 @@ class _List extends StatelessWidget {
             style: AppTypography.testGroup.copyWith(color: c.textMuted),
           ),
         ),
-        _GroupCard(
-          tests: [
-            for (final t in DeviceTest.values)
-              if (t.group == group) t,
-          ],
-          overview: overview,
-          now: now,
-          onOpen: onOpen,
-        ),
+        ..._rows(s, [
+          for (final t in DeviceTest.values)
+            if (t.group == group) t,
+        ]),
       ],
     ];
     return ListView.separated(
       padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.sm,
+        AppSpacing.xl,
         AppSpacing.x2l,
-        AppSpacing.md,
-        AppSpacing.x2l,
-        AppSpacing.lg,
       ),
       itemCount: children.length,
       separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
       itemBuilder: (_, i) => children[i],
     );
   }
-}
 
-/// One group's card: its rows, each but the last with a divider that starts
-/// under the row's text.
-class _GroupCard extends StatelessWidget {
-  const _GroupCard({
-    required this.tests,
-    required this.overview,
-    required this.now,
-    required this.onOpen,
-  });
-
-  final List<DeviceTest> tests;
-  final TestsOverview overview;
-  final DateTime now;
-  final ValueChanged<DeviceTest> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = DeviceTestsStrings.of(context);
-    final c = context.colors;
-    final indent = AppSpacing.lg + AppSizes.settingsIcon + AppSpacing.md;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSizes.testCardInset),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, t) in tests.indexed)
-            Stack(
-              children: [
-                _row(s, t),
-                if (i < tests.length - 1)
-                  Positioned(
-                    left: indent,
-                    right: 0,
-                    bottom: 0,
-                    child: Opacity(
-                      opacity: overview.capabilities.isAvailable(t)
-                          ? 1
-                          : AppOpacity.disabledRow,
-                      child: SizedBox(
-                        height: AppSizes.hairline,
-                        child: ColoredBox(color: c.border),
-                      ),
-                    ),
-                  ),
-              ],
+  /// The tiles of one group, two to a row.
+  Iterable<Widget> _rows(DeviceTestsStrings s, List<DeviceTest> tests) sync* {
+    for (var i = 0; i < tests.length; i += 2) {
+      yield IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _tile(s, tests[i])),
+            SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: i + 1 < tests.length
+                  ? _tile(s, tests[i + 1])
+                  : const SizedBox.shrink(),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _row(DeviceTestsStrings s, DeviceTest t) {
-    final run = overview.runs[t];
-    if (!overview.capabilities.isAvailable(t)) {
-      return TestRow(
-        key: TestsListPage.rowKey(t),
-        icon: testIcon(t),
-        title: s.name(t),
-        subtitle: s.unavailableDetail,
-        badge: TestBadge.unavailable,
-        badgeLabel: s.unavailable,
+          ],
+        ),
       );
     }
-    return TestRow(
+  }
+
+  Widget _tile(DeviceTestsStrings s, DeviceTest t) {
+    final run = overview.runs[t];
+    if (!overview.capabilities.isAvailable(t)) {
+      return TestTile(
+        key: TestsListPage.rowKey(t),
+        title: s.name(t),
+        badge: TestBadge.unavailable,
+        badgeLabel: s.unavailable,
+        semanticsHint: s.unavailableDetail,
+      );
+    }
+    final result = run?.result;
+    return TestTile(
       key: TestsListPage.rowKey(t),
-      icon: testIcon(t),
       title: s.name(t),
-      subtitle: s.rowDetail(run, now),
-      badge: switch (run?.result) {
+      badge: switch (result) {
         TestResult.passed => TestBadge.passed,
         TestResult.failed => TestBadge.failed,
         TestResult.skipped || null => TestBadge.notTested,
       },
-      badgeLabel: s.badge(run?.result),
+      badgeLabel: switch (result) {
+        TestResult.passed || TestResult.failed => s.badge(result),
+        TestResult.skipped || null => s.testPill,
+      },
+      semanticsHint: s.rowDetail(run, now),
       onTap: () => onOpen(t),
     );
   }
