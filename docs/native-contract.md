@@ -293,14 +293,84 @@ Interactive tests use their own channels; the Dart side is
   (`setTorch false`, `stopTone`, `discardRecording`, stream cancel) when a
   test is left.
 
+### Radio, motion and action tests
+
+Dart side: `core/platform/signal_test_channel.dart`. A `PlatformException`
+or a missing method channel is `UnavailableException`; an EventChannel error
+event is too (a missing native side never errors on an EventChannel, so
+callers gate the streams on the `tests` capabilities). The permissions are
+asked by Dart (`permission_handler`) after the app's own dialog; native only
+reads, and answers `permission` when one is missing.
+
+- `MethodChannel('app.spectra/signals')`:
+  - `wifiScan`: `WifiManager.startScan` and waits (at most 8 s) for
+    `SCAN_RESULTS_AVAILABLE_ACTION`; a scan the system refuses (throttled)
+    answers with the cached results. Returns a list, strongest first, of
+    `{ssid: String? (null if hidden), rssi: int dBm, frequencyMhz: int,
+    secured: bool? (capabilities contain WPA, WEP, SAE, EAP or OWE),
+    connected: bool (BSSID equals the current connection's)}`. Needs
+    `ACCESS_FINE_LOCATION` (granted) and `CHANGE_WIFI_STATE`. Errors:
+    `unavailable` (Wi-Fi off, no manager, scan replaced by another),
+    `permission`.
+  - `captureImage {facing: 'front'|'rear'}`: starts
+    `MediaStore.ACTION_IMAGE_CAPTURE` for result, with the facing hints
+    `android.intent.extras.CAMERA_FACING`, `...LENS_FACING_FRONT` and
+    `android.intent.extra.USE_FRONT_CAMERA`. No `EXTRA_OUTPUT`: nothing is
+    stored and no `CAMERA` permission is needed (the manifest `<queries>`
+    lists `android.media.action.IMAGE_CAPTURE`). Answers when the camera
+    app closes (`MainActivity.onActivityResult`): `'ok'` (`RESULT_OK`),
+    `'cancelled'` (any other result, or a second call / Activity destroy
+    while waiting), `'unavailable'` (no camera of that facing in
+    `CameraManager`, or no app resolves the intent). Camera apps may ignore
+    the facing hint; the person switches in the app.
+- `MethodChannel('app.spectra/tests')`, method `haptic {effect}` with
+  `tick|light|medium|strong|double`: API 29+ uses
+  `VibrationEffect.createPredefined` (`EFFECT_TICK`, `EFFECT_CLICK`,
+  `EFFECT_HEAVY_CLICK`, `EFFECT_DOUBLE_CLICK` for tick, medium, strong,
+  double); `light` and older phones use a one-shot (10, 20, 40, 80 ms; amplitude 70,
+  70, 150, 255 when the vibrator has amplitude control) or a 30-60-30 ms
+  waveform for `double`. No vibrator or an unknown effect is `unavailable`.
+  Stopped by `release` like `vibrate`.
+- `EventChannel('app.spectra/gps')`: while listened,
+  `LocationManager.requestLocationUpdates(GPS_PROVIDER, 1 s)` and a
+  `GnssStatus.Callback`; an event
+  `{latitude, longitude, accuracyM, satellitesVisible, satellitesUsed}` on
+  each location and each satellite report (the position stays `null` before
+  the first fix, the counts already move; `accuracyM` is `null` when the fix
+  has none). GPS provider off: error `unavailable` and the stream ends;
+  `ACCESS_FINE_LOCATION` missing: error `permission`.
+- `EventChannel('app.spectra/sim')`: while listened, every 2 s a list with
+  one `{slot: int, carrier: String?, technology: '2G'|'3G'|'4G'|'5G'?,
+  dbm: int?, roaming: bool?, esim: bool?}` per active subscription
+  (`SubscriptionManager`, `TelephonyManager.createForSubscriptionId`; `dbm`
+  from `signalStrength` on API 29+, a sentinel or non-negative value is
+  `null`; `esim` from `isEmbedded` on API 28+). A list equal to the last one
+  is not sent again; an empty list means no SIM. `READ_PHONE_STATE` missing:
+  error `permission` and the stream ends.
+- `EventChannel('app.spectra/power')`: `'screenOff'` and `'screenOn'` from a
+  runtime-registered `ACTION_SCREEN_OFF` / `ACTION_SCREEN_ON` receiver while
+  listened. It is not released on an Activity pause (the screen turning off
+  pauses it); only cancelling or destroying stops it.
+- Compass, gyroscope and orientation have no native side of their own: Dart
+  derives them from the `sensors` stream (`magnetometer`, `gravity` with the
+  `accelerometer` as fallback, `gyroscope`) in `domain/entities/
+  motion_readings.dart` (`compassFrom`, `compassAccuracy`, `orientationFrom`).
+  Three events in a row without the sensor end the stream with
+  `UnavailableException`.
+- Lifecycle: `SignalChannels.release` (Activity destroy, engine detach)
+  stops the streams and answers a pending scan or camera call. Dart cancels
+  the streams when a test is left or covered.
+
 ## Android manifest
 
 Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
-`BLUETOOTH` (maxSdk 30), `NFC`, `VIBRATE`, `USE_BIOMETRIC`, `MODIFY_AUDIO_SETTINGS`, plus `<queries>` for the launcher intent.
+`BLUETOOTH` (maxSdk 30), `CHANGE_WIFI_STATE`, `NFC`, `VIBRATE`, `USE_BIOMETRIC`, `MODIFY_AUDIO_SETTINGS`, plus `<queries>` for the launcher intent.
 Runtime permissions, asked in context on the Network tab and never at launch:
 `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Wi-Fi name) and
-`READ_PHONE_STATE` (network type). Until granted, those fields stay null.
-`RECORD_AUDIO` is runtime too, asked by Dart for the microphone test.
+`READ_PHONE_STATE` (network type, SIM signal). Until granted, those fields stay null.
+`RECORD_AUDIO` is runtime too, asked by Dart for the microphone test. The
+location permission is asked in context by the Wi-Fi and GPS tests, the phone
+permission by the SIM signal test.
 History service: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
 (normal) and `POST_NOTIFICATIONS` (runtime on API 33+); `<service
 .device.HistoryService>` with `foregroundServiceType="specialUse"`, not
