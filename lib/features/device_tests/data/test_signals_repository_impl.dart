@@ -14,6 +14,7 @@ class TestPermissionGateway {
   ph.Permission _of(TestPermission p) => switch (p) {
     TestPermission.location => ph.Permission.locationWhenInUse,
     TestPermission.phone => ph.Permission.phone,
+    TestPermission.microphone => ph.Permission.microphone,
   };
 
   Future<ph.PermissionStatus> status(TestPermission p) => _of(p).status;

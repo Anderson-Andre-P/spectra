@@ -5,6 +5,9 @@ enum TestPermission {
 
   /// Mobile signal per SIM.
   phone,
+
+  /// The microphone test's recording.
+  microphone,
 }
 
 /// Where a [TestPermission] stands.
