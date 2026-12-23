@@ -63,8 +63,8 @@ void main() {
       dark: dark,
     );
     final bars = tester.widgetList(find.byType(AppRangeBar)).toList();
-    final thin = tester.getSize(find.byWidget(bars.first as Widget)).height;
-    final thick = tester.getSize(find.byWidget(bars.last as Widget)).height;
+    final thin = tester.getSize(find.byWidget(bars.first)).height;
+    final thick = tester.getSize(find.byWidget(bars.last)).height;
     expect(thick, greaterThan(thin));
     final fills = find.byKey(AppRangeBar.fillKey);
     BoxDecoration look(int i) =>
