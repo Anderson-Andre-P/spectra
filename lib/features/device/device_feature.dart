@@ -53,6 +53,9 @@ const _rare = Duration(seconds: 30);
 /// Points kept for a chart: 30 reads of 2 s are one minute; the thermal
 /// chart reads every 5 s and keeps ten minutes.
 const _minute = 30;
+
+/// Clusters of cores whose load the CPU screen plots.
+const _maxClusters = 3;
 const _tenMinutes = 120;
 
 void registerDeviceFeature(GetIt sl) {
@@ -86,6 +89,10 @@ void registerDeviceFeature(GetIt sl) {
     (r) => ReadSection(r.cpu),
     interval: _fast,
     sample: (c) => c.usagePercent,
+    // The load of each cluster, fastest first.
+    lanes: [
+      for (var i = 0; i < _maxClusters; i++) (c) => c.groupLoadPercent(i),
+    ],
     limit: _minute,
   );
   _live<GpuInfo>(
@@ -93,9 +100,19 @@ void registerDeviceFeature(GetIt sl) {
     (r) => ReadSection(r.gpu),
     interval: _fast,
     sample: (g) => g.usagePercent,
+    lanes: [(g) => g.frequencyMhz],
     limit: _minute,
   );
-  _live<MemoryInfo>(sl, (r) => ReadSection(r.memory), interval: _fast);
+  _live<MemoryInfo>(
+    sl,
+    (r) => ReadSection(r.memory),
+    interval: _fast,
+    sample: (m) => switch (m.usedRatio) {
+      final r? => r * 100,
+      null => null,
+    },
+    limit: _minute,
+  );
   _live<StorageInfo>(sl, (r) => ReadSection(r.storage));
   _live<BatteryInfo>(sl, (r) => ReadSection(r.battery), interval: _slow);
   _live<DisplayInfo>(sl, (r) => ReadSection(r.display));
@@ -174,12 +191,14 @@ void _live<T>(
   UseCase<T, NoParams> Function(DeviceRepository repository) usecase, {
   Duration? interval,
   double? Function(T data)? sample,
+  List<double? Function(T data)> lanes = const [],
   int limit = _minute,
 }) => sl.registerFactory(
   () => SectionBloc<T>(
     usecase(sl()),
     interval: interval,
     sample: sample,
+    lanes: lanes,
     historyLimit: limit,
   ),
 );
