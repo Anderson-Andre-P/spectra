@@ -4,6 +4,7 @@ import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/visuals/bar_visuals.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/visuals/device_visuals.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/visuals/glow_visuals.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/visuals/rings.dart';
 
 import '../../../../../helpers/pump_app.dart';
 
@@ -145,5 +146,57 @@ void main() {
     );
     expect(find.byType(TouchDot), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testBothThemes('idle visuals keep the design hue, active ones are stronger', (
+    t,
+    dark,
+  ) async {
+    final colors = dark ? AppColors.dark : AppColors.light;
+    List<RingSpec> rings(Widget w) =>
+        t.widget<RingsVisual>(find.byType(RingsVisual)).rings;
+    Future<List<RingSpec>> pumpRings(Widget w) async {
+      await pumpApp(t, w, dark: dark);
+      return rings(w);
+    }
+
+    final torchOff = await pumpRings(const TorchVisual(on: false));
+    final torchOn = await pumpRings(const TorchVisual(on: true));
+    expect(torchOff.last.color.a, lessThan(torchOn.last.color.a));
+    expect(torchOn.first.color.a, greaterThan(torchOff.first.color.a));
+    // Off is still amber, not grey.
+    expect(
+      torchOff.first.color.toARGB32() & 0xFFFFFF,
+      torchOn.first.color.toARGB32() & 0xFFFFFF,
+    );
+
+    final pulseOff = await pumpRings(
+      const PulseVisual(active: false, label: '1 s'),
+    );
+    final violet = colors.accents.violet.solid;
+    expect(
+      pulseOff.last.color.toARGB32() & 0xFFFFFF,
+      violet.toARGB32() & 0xFFFFFF,
+    );
+
+    final far = await pumpRings(const ProximityVisual(near: false));
+    final near = await pumpRings(const ProximityVisual(near: true));
+    final green = colors.accents.emerald.solid;
+    expect(far.first.color.toARGB32() & 0xFFFFFF, green.toARGB32() & 0xFFFFFF);
+    expect(near.first.color.a, greaterThan(far.first.color.a));
+
+    Color? barColor() =>
+        (t.widget<Container>(find.byType(Container).at(1)).decoration!
+                as BoxDecoration)
+            .color;
+    await pumpApp(t, const SoundWaveVisual(playing: false), dark: dark);
+    final idle = barColor()!;
+    await pumpApp(t, const SoundWaveVisual(playing: true), dark: dark);
+    final playing = barColor()!;
+    expect(
+      idle.toARGB32() & 0xFFFFFF,
+      colors.accents.blue.solid.toARGB32() & 0xFFFFFF,
+    );
+    expect(idle.a, lessThan(playing.a));
   });
 }

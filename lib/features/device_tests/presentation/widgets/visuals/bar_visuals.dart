@@ -39,8 +39,8 @@ class _Bars extends StatelessWidget {
   );
 }
 
-/// The loudspeaker and call-speaker tests: a sound wave, blue while the tone
-/// [playing] and grey otherwise.
+/// The loudspeaker and call-speaker tests: a sound wave, blue at full
+/// strength while the tone is [playing] and softer at rest.
 class SoundWaveVisual extends StatelessWidget {
   const SoundWaveVisual({super.key, required this.playing});
 
@@ -72,14 +72,14 @@ class SoundWaveVisual extends StatelessWidget {
     final c = context.colors;
     return _Bars(
       heights: [for (final f in _shape) f * AppTestSizes.wavePeak],
-      color: playing ? c.accent(AppAccent.blue) : c.track,
+      color: c.accent(AppAccent.blue).withValues(alpha: playing ? 1 : .5),
       box: AppTestSizes.waveHeight,
     );
   }
 }
 
 /// The microphone test: the last [levels] (0..1, newest last) as green
-/// bars; before any level it shows a resting wave in the track colour.
+/// bars; before any level it shows a resting wave in softer green.
 class MicLevelVisual extends StatelessWidget {
   const MicLevelVisual({super.key, required this.levels});
 
@@ -117,7 +117,9 @@ class MicLevelVisual extends StatelessWidget {
         : [for (var i = 0; i < barCount - recent.length; i++) 0.0, ...recent];
     return _Bars(
       heights: [for (final f in shown) f * AppTestSizes.micHeight],
-      color: recent.isEmpty ? c.track : c.accent(AppAccent.emerald),
+      color: c
+          .accent(AppAccent.emerald)
+          .withValues(alpha: recent.isEmpty ? .5 : 1),
       box: AppTestSizes.micHeight,
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/theme/app_colors.dart';
@@ -6,19 +8,23 @@ import '../../../../../core/theme/theme_context.dart';
 import 'phone_icon.dart';
 import 'rings.dart';
 
-/// The flashlight test: four amber circles that glow while the LED is on
-/// and fade to the track colour while it is off.
+/// The flashlight test: four amber circles, as the design draws them at
+/// rest; while the LED is [on] the rings glow stronger and the core gets a
+/// halo, so the state never rests on colour alone.
 class TorchVisual extends StatelessWidget {
   const TorchVisual({super.key, required this.on});
+
+  /// Alpha of the core when the LED is off.
+  static const offCoreAlpha = .6;
 
   final bool on;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    // Off, the same four circles in the muted ink instead of amber.
-    Color tone(double alpha) => (on ? AppTestColors.torch : c.textMuted)
-        .withValues(alpha: on ? alpha : alpha / 2);
+    // Off, the design's amber rings; on, the same rings twice as strong.
+    Color tone(double alpha) => AppTestColors.torch.withValues(
+      alpha: on ? math.min(alpha * 2, 1) : alpha,
+    );
     return RingsVisual(
       side: AppTestSizes.torchOuter,
       rings: [
@@ -27,16 +33,18 @@ class TorchVisual extends StatelessWidget {
         RingSpec.fill(AppTestSizes.torchInner, tone(.33)),
         RingSpec.fill(
           AppTestSizes.torchCore,
-          on ? AppTestColors.torch : c.textMuted.withValues(alpha: .4),
+          on
+              ? AppTestColors.torch
+              : AppTestColors.torch.withValues(alpha: offCoreAlpha),
         ),
       ],
     );
   }
 }
 
-/// The vibration test: three violet rings around a solid core that shows
-/// [label] (the length of the pattern); the rings fade while [active] is
-/// false.
+/// The vibration test: three violet rings around a violet core that shows
+/// [label] (the length of the pattern); the design's tones at rest, twice as
+/// strong with a solid core while [active].
 class PulseVisual extends StatelessWidget {
   const PulseVisual({super.key, required this.active, required this.label});
 
@@ -47,9 +55,8 @@ class PulseVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final violet = c.accent(AppAccent.violet);
-    // At rest the same rings, fainter; they light while the phone vibrates.
     Color tone(double alpha) =>
-        violet.withValues(alpha: active ? alpha : alpha / 2);
+        violet.withValues(alpha: active ? math.min(alpha * 1.8, 1) : alpha);
     return RingsVisual(
       side: AppTestSizes.pulseOuter,
       rings: [
@@ -68,14 +75,14 @@ class PulseVisual extends StatelessWidget {
           tone(.47),
           AppTestSizes.pulseStroke,
         ),
-        RingSpec.fill(AppTestSizes.pulseCore, active ? violet : c.borderStrong),
+        RingSpec.fill(
+          AppTestSizes.pulseCore,
+          active ? violet : violet.withValues(alpha: .6),
+        ),
       ],
       child: Text(
         label,
-        // White on the violet core; on the grey core of rest, the ink.
-        style: AppTestText.pulseLabel.copyWith(
-          color: active ? c.onPrimary : c.textPrimary,
-        ),
+        style: AppTestText.pulseLabel.copyWith(color: c.onPrimary),
       ),
     );
   }
@@ -119,7 +126,7 @@ class FingerprintVisual extends StatelessWidget {
 }
 
 /// The proximity test: a phone inside two green rings; the rings are green
-/// while something is [near] and grey while it is far.
+/// while something is [near] (stronger) and softer while it is far.
 class ProximityVisual extends StatelessWidget {
   const ProximityVisual({super.key, required this.near});
 
@@ -129,7 +136,8 @@ class ProximityVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final green = c.accent(AppAccent.emerald);
-    Color tone(double alpha) => near ? green.withValues(alpha: alpha) : c.track;
+    Color tone(double alpha) =>
+        green.withValues(alpha: near ? alpha * 2 : alpha);
     return RingsVisual(
       side: AppTestSizes.proximityRingOuter,
       rings: [
