@@ -8,6 +8,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_hero_card.dart';
+import '../../../../core/widgets/app_row_divider.dart';
 import '../../../../core/widgets/app_section_card.dart';
 import '../../../../core/widgets/app_state_views.dart';
 import '../../../../core/widgets/app_visibility_listener.dart';
@@ -24,41 +25,19 @@ typedef _Sensor = (
   String label,
   String unit,
   int digits,
-  IconData icon,
   AppAccent accent,
 );
 
 List<_Sensor> _sensors(DeviceStrings s) => [
-  (
-    'accelerometer',
-    s.accelerometer,
-    'm/s²',
-    2,
-    Icons.vibration,
-    AppAccent.blue,
-  ),
-  (
-    'gyroscope',
-    s.gyroscope,
-    'rad/s',
-    2,
-    Icons.screen_rotation,
-    AppAccent.violet,
-  ),
-  ('magnetometer', s.magnetometer, 'µT', 0, Icons.explore, AppAccent.indigo),
-  ('light', s.light, 'lx', 0, Icons.light_mode, AppAccent.amber),
-  ('proximity', s.proximity, 'cm', 1, Icons.sensors, AppAccent.emerald),
-  ('barometer', s.barometer, 'hPa', 1, Icons.compress, AppAccent.sky),
-  (
-    'ambientTemperature',
-    s.ambientTemperature,
-    '°C',
-    1,
-    Icons.thermostat,
-    AppAccent.orange,
-  ),
-  ('gravity', s.gravity, 'm/s²', 1, Icons.arrow_downward, AppAccent.gray),
-  ('stepCounter', s.steps, '', 0, Icons.directions_walk, AppAccent.slate),
+  ('accelerometer', s.accelerometer, 'm/s²', 1, AppAccent.blue),
+  ('gyroscope', s.gyroscope, 'rad/s', 1, AppAccent.violet),
+  ('magnetometer', s.magnetometer, 'µT', 0, AppAccent.indigo),
+  ('light', s.light, 'lx', 0, AppAccent.amber),
+  ('proximity', s.proximity, 'cm', 1, AppAccent.emerald),
+  ('barometer', s.barometer, 'hPa', 1, AppAccent.sky),
+  ('ambientTemperature', s.ambientTemperature, '°C', 1, AppAccent.orange),
+  ('gravity', s.gravity, 'm/s²', 1, AppAccent.gray),
+  ('stepCounter', s.steps, '', 0, AppAccent.slate),
 ];
 
 /// Sensors tab: the live reading of each sensor the phone has.
@@ -79,7 +58,7 @@ class SensorsPage extends StatelessWidget {
     DeviceStrings s,
     SensorsInfo info,
   ) => [
-    for (final (key, label, _, _, _, _) in _sensors(s))
+    for (final (key, label, _, _, _) in _sensors(s))
       if (info.available.contains(key)) (key: key, label: label),
   ];
 
@@ -143,22 +122,29 @@ class SensorsPage extends StatelessWidget {
                         SizedBox(height: AppSpacing.md),
                         AppSectionCard(
                           title: s.liveReadings,
+                          gap: AppSpacing.sm,
                           children: [
-                            for (final (key, label, unit, digits, icon, accent)
-                                in _sensors(s))
-                              if (info.available.contains(key))
-                                SensorRow(
-                                  name: label,
-                                  detail: unit.isEmpty ? null : unit,
-                                  reading: reading(
-                                    state.readings[key],
-                                    unit,
-                                    digits,
-                                  ),
-                                  icon: icon,
-                                  accent: accent,
-                                  history: state.history[key] ?? const [],
+                            for (final (i, (key, label, unit, digits, accent))
+                                in [
+                                  for (final sensor in _sensors(s))
+                                    if (info.available.contains(sensor.$1))
+                                      sensor,
+                                ].indexed) ...[
+                              if (i > 0) const AppRowDivider(),
+                              SensorRow(
+                                name: label,
+                                detail:
+                                    info.names[key] ??
+                                    (unit.isEmpty ? null : unit),
+                                reading: reading(
+                                  state.readings[key],
+                                  unit,
+                                  digits,
                                 ),
+                                accent: accent,
+                                history: state.history[key] ?? const [],
+                              ),
+                            ],
                           ],
                         ),
                       ],
@@ -187,14 +173,14 @@ class _SensorsHero extends StatelessWidget {
     final total = info.total;
     return AppHeroCard(
       overline: s.sensors,
-      value: '${names.length}',
+      value: '${total ?? names.length}',
       unit: s.sensorsAvailable,
       liveLabel: s.live,
       tone: AppHeroTone.teal,
       detail: [
-        names.take(3).map((n) => n.label).join(' · '),
-        if (total != null) '${s.totalSensors}: $total',
-      ].where((line) => line.isNotEmpty).join('\n'),
+        names.take(3).map((n) => n.label.toLowerCase()).join(' · '),
+        if ((total ?? names.length) > 3) s.andMore,
+      ].where((part) => part.isNotEmpty).join(' '),
     );
   }
 }

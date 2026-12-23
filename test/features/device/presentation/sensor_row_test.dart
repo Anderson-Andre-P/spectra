@@ -17,7 +17,6 @@ void main() {
         name: 'Luz',
         detail: 'lx',
         reading: '320 lx',
-        icon: Icons.light_mode,
         accent: AppAccent.amber,
         history: [300, 310, 320],
       ),
@@ -37,7 +36,6 @@ void main() {
       const SensorRow(
         name: 'Passos',
         reading: '4.812',
-        icon: Icons.directions_walk,
         accent: AppAccent.slate,
         history: [4812],
       ),

@@ -139,8 +139,11 @@ void main() {
         await tester.pump();
         const s = DeviceStringsPt();
         expect(find.byType(AppHeroCard), findsOneWidget);
-        expect(find.text('2'), findsOneWidget);
-        expect(find.textContaining('${s.totalSensors}: 58'), findsOneWidget);
+        expect(find.text('58'), findsOneWidget);
+        expect(
+          find.text('${s.gyroscope} · ${s.light} ${s.andMore}'.toLowerCase()),
+          findsOneWidget,
+        );
         expect(find.byType(SensorRow), findsNWidgets(2));
         expect(find.text('m/s²'), findsNothing);
         expect(find.text('rad/s'), findsOneWidget);
