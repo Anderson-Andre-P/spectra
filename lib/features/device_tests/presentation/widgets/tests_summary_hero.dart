@@ -104,40 +104,36 @@ class TestsSummaryHero extends StatelessWidget {
           ),
           if (onRunAll != null) ...[
             SizedBox(width: AppSpacing.md),
-            Flexible(
-              child: MergeSemantics(
-                child: Semantics(
-                  button: true,
-                  child: AppInteractive(
-                    key: runAllKey,
-                    onTap: onRunAll,
-                    borderRadius: BorderRadius.circular(
-                      AppTestSizes.runAllRadius,
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                child: AppInteractive(
+                  key: runAllKey,
+                  onTap: onRunAll,
+                  borderRadius: BorderRadius.circular(
+                    AppTestSizes.runAllRadius,
+                  ),
+                  surface: (state) => (
+                    color: AppHeroInk.strong.withValues(
+                      alpha: state.pressed ? .85 : 1,
                     ),
-                    surface: (state) => (
-                      color: AppHeroInk.strong.withValues(
-                        alpha: state.pressed ? .85 : 1,
-                      ),
-                      border: null,
-                      shadows: const <BoxShadow>[],
+                    border: null,
+                    shadows: const <BoxShadow>[],
+                  ),
+                  builder: (context, _) => ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: AppTestSizes.runAllHeight,
                     ),
-                    builder: (context, _) => ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: AppTestSizes.runAllHeight,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lgPlus,
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lgPlus,
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(
-                            runAllLabel,
-                            textAlign: TextAlign.center,
-                            style: AppTestText.button.copyWith(
-                              color: tone.start,
-                            ),
-                          ),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Text(
+                          runAllLabel,
+                          textAlign: TextAlign.center,
+                          style: AppTestText.button.copyWith(color: tone.start),
                         ),
                       ),
                     ),
