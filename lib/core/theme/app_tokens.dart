@@ -318,6 +318,9 @@ abstract final class AppSizes {
   static double get metricIcon => 24.r;
   static double get metricBar => 6.r;
 
+  /// Width of the load figure at the end of a core's row.
+  static double get coreLoadText => 40.w;
+
   /// Toasts never grow wider than this on a tablet.
   static double get toastMaxWidth => 500.w;
 

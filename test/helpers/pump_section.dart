@@ -26,6 +26,7 @@ Future<void> pumpSection<T>(
   bool dark = false,
   Locale locale = const Locale('pt', 'BR'),
   double? Function(T)? sample,
+  List<double? Function(T)> lanes = const [],
 }) async {
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
@@ -40,7 +41,7 @@ Future<void> pumpSection<T>(
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: BlocProvider(
         create: (_) =>
-            SectionBloc<T>(_Fixed(data), sample: sample)
+            SectionBloc<T>(_Fixed(data), sample: sample, lanes: lanes)
               ..add(const SectionStarted()),
         child: page,
       ),

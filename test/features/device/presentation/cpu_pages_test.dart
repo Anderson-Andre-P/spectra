@@ -1,6 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/widgets/app_bar_meter.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_hero_card.dart';
+import 'package:spectra/core/widgets/app_range_bar.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
 import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
@@ -52,9 +56,17 @@ void main() {
       dark: dark,
       sample: (c) => c.usagePercent,
     );
-    expect(find.text('Tensor G3'), findsOneWidget);
+    // The chipset heads the hero, which carries the live load.
+    expect(find.text('TENSOR G3'), findsOneWidget);
+    expect(find.byKey(AppHeroCard.liveKey), findsOneWidget);
     expect(find.text('3 (1 + 2)'), findsOneWidget);
-    expect(find.text('400 MHz – 2,91 GHz'), findsOneWidget);
+    // One range per cluster: the fast core, then the two slower ones.
+    expect(find.text('mín. 400 MHz · máx. 2,91 GHz'), findsOneWidget);
+    expect(find.text('mín. 400 MHz · máx. 2,37 GHz'), findsOneWidget);
+    // Performance (1), then efficiency (2): coloured bars, one per core.
+    expect(find.byKey(AppBarMeter.barKey), findsNWidgets(3));
+    expect(find.text('Desempenho · 1'), findsOneWidget);
+    expect(find.text('Eficiência · 2'), findsOneWidget);
     final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
     expect(chart.title, 'Uso da CPU');
     expect(chart.size, AppChartSize.full);
@@ -67,7 +79,10 @@ void main() {
     expect(chart.endLabel, 'agora');
     expect(chart.collectingLabel, 'Coletando dados…');
 
-    await tester.tap(find.text(const DeviceStringsPt().perCoreFrequency));
+    final link = find.text(const DeviceStringsPt().perCoreFrequency);
+    await tester.ensureVisible(link);
+    await tester.pump();
+    await tester.tap(link);
     expect(cores, 1);
   });
 
@@ -151,6 +166,35 @@ void main() {
     });
   });
 
+  testBothThemes('plots the load of each cluster once there are two reads', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      _cpu,
+      CpuPage(onBack: () {}, onOpenCores: () {}),
+      dark: dark,
+      sample: (c) => c.usagePercent,
+      lanes: [(c) => c.groupLoadPercent(0), (c) => c.groupLoadPercent(1)],
+    );
+    expect(find.byType(AppChartCard), findsOneWidget);
+    tester
+        .element(find.byType(CpuPage))
+        .read<SectionBloc<CpuInfo>>()
+        .add(const SectionTicked());
+    await tester.pump();
+    await tester.pump();
+    final chart = tester
+        .widgetList<AppChartCard>(find.byType(AppChartCard))
+        .firstWhere((c) => c.title == const DeviceStringsPt().loadByCluster);
+    expect(chart.series.map((s) => s.accent), [
+      AppAccent.blue,
+      AppAccent.green,
+    ]);
+    expect(chart.series.first.points, hasLength(2));
+  });
+
   testBothThemes('cores lists every core with its clock', (tester, dark) async {
     await pumpSection<CpuInfo>(
       tester,
@@ -161,5 +205,23 @@ void main() {
     expect(find.text('Núcleo 0 · Cortex-X3'), findsOneWidget);
     expect(find.text('Núcleo 1'), findsOneWidget);
     expect(find.text('1,19 GHz'), findsOneWidget);
+    // Two tiers, each a card of its own, with the speed against the top.
+    expect(find.text('DESEMPENHO'), findsOneWidget);
+    expect(find.text('EFICIÊNCIA'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.byKey(AppRangeBar.fillKey), findsNWidgets(3));
+  });
+
+  testBothThemes('cores shows an offline core as such', (tester, dark) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      const CpuInfo(
+        cores: [CpuCore(index: 0, online: false, maxKhz: 2000, curKhz: 0)],
+      ),
+      CpuCoresPage(onBack: () {}),
+      dark: dark,
+    );
+    expect(find.text(const DeviceStringsPt().coreOffline), findsOneWidget);
+    expect(find.text(DeviceStrings.unavailable), findsOneWidget);
   });
 }

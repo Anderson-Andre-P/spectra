@@ -1,15 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
+import '../../../../core/widgets/app_bar_meter.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_chart_card.dart';
+import '../../../../core/widgets/app_hero_card.dart';
 import '../../../../core/widgets/app_icon_box.dart';
-import '../../../../core/widgets/app_info_rows.dart';
 import '../../../../core/widgets/app_list_tile.dart';
+import '../../../../core/widgets/app_range_bar.dart';
+import '../../../../core/widgets/app_section_card.dart';
 import '../../application/dashboard_bloc.dart';
 import '../../application/section_bloc.dart';
 import '../../domain/entities/cpu_info.dart';
 import '../dashboard_strings.dart';
+import '../cpu_clusters.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
 import '../widgets/detail_chart_card.dart';
@@ -57,54 +65,237 @@ class CpuPage extends StatelessWidget {
         cpu.usageSource == null;
   }
 
+  /// A cluster's name and how many cores it has: `Prime · 1`.
+  static String clusterTitle(DeviceStrings s, CpuCluster c) =>
+      '${c.kind.label(s)} · ${c.cores.length}';
+
+  /// The mean current clock of the online cores, `''` when none is known.
+  static String _average(CpuInfo cpu) {
+    final cur = cpu.cores
+        .where((c) => c.online != false)
+        .map((c) => c.curKhz)
+        .whereType<int>()
+        .toList();
+    if (cur.isEmpty) return '';
+    return formatFrequencyKhz(cur.reduce((a, b) => a + b) / cur.length);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
     return DetailPage<CpuInfo>(
       title: s.cpu,
       onBack: onBack,
-      builder: (context, cpu, history) => [
-        AppInfoRows(
-          rows: [
-            AppInfoRow(s.chipset, DeviceFormat.text(cpu.chipset)),
-            AppInfoRow(s.architecture, switch (cpu.is64Bit) {
-              true => s.bit64,
-              false => s.bit32,
-              null => DeviceStrings.unavailable,
-            }),
-            AppInfoRow(s.coresLabel, coreLayout(cpu)),
-            AppInfoRow(s.governor, DeviceFormat.text(cpu.governor)),
-            AppInfoRow(s.frequency, frequencyRange(cpu)),
-            AppInfoRow(s.abis, DeviceFormat.list(cpu.abis)),
-          ],
-        ),
-        DetailChartCard(
-          unavailableLabel: _neverGiven(context, cpu, history)
-              ? DashboardStrings.of(context).unavailableHere
-              : null,
-          // Android 8+ gives only an estimate from the cores' speed.
-          title: cpu.usageSource == CpuUsageSource.frequency
-              ? s.cpuLoadChart
-              : s.cpuUsageChart,
-          icon: Icons.memory,
-          current: cpu.usagePercent,
-          unit: '%',
-          history: history,
-          window: DetailChartWindow.minute,
-          minY: 0,
-          maxY: 100,
-        ),
-        if (cpu.cores.isNotEmpty)
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: AppListTile(
-              leading: const AppIconBox(icon: Icons.show_chart),
-              title: s.perCoreFrequency,
-              subtitle: s.seeAllCores(cpu.cores.length),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: onOpenCores,
-            ),
+      builder: (context, cpu, history) {
+        final clusters = CpuCluster.group(cpu);
+        final lanes = context.select((SectionBloc<CpuInfo> b) => b.state.lanes);
+        final usage = cpu.usagePercent;
+        final count = cpu.coreCount ?? cpu.cores.length;
+        final average = _average(cpu);
+        return [
+          AppHeroCard(
+            overline: cpu.chipset ?? s.cpu,
+            value: usage == null
+                ? DeviceStrings.unavailable
+                : formatDecimal(usage, digits: 0),
+            unit: usage == null ? null : '%',
+            detail: [
+              if (count > 0) s.cores(count),
+              if (average.isNotEmpty) average,
+            ].join(' · '),
+            liveLabel: s.live,
           ),
+          if (cpu.cores.isNotEmpty)
+            AppSectionCard(
+              title: s.coresLive,
+              children: [
+                _CoreBars(clusters: clusters),
+                Wrap(
+                  spacing: AppSpacing.mdPlus,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final c in clusters)
+                      _ClusterKey(label: clusterTitle(s, c), kind: c.kind),
+                  ],
+                ),
+              ],
+            ),
+          DetailChartCard(
+            unavailableLabel: _neverGiven(context, cpu, history)
+                ? DashboardStrings.of(context).unavailableHere
+                : null,
+            // Android 8+ gives only an estimate from the cores' speed.
+            title: cpu.usageSource == CpuUsageSource.frequency
+                ? s.cpuLoadChart
+                : s.cpuUsageChart,
+            icon: Icons.memory,
+            current: cpu.usagePercent,
+            unit: '%',
+            history: history,
+            window: DetailChartWindow.minute,
+            minY: 0,
+            maxY: 100,
+          ),
+          if (clusters.length > 1 && _hasPlot(lanes))
+            AppChartCard(
+              title: s.loadByCluster,
+              icon: Icons.memory,
+              value: usage == null
+                  ? DeviceStrings.unavailable
+                  : formatDecimal(usage, digits: 0),
+              unit: usage == null ? null : '%',
+              size: AppChartSize.full,
+              minY: 0,
+              maxY: 100,
+              fill: AppChartFill.none,
+              semanticLabel: s.loadByCluster,
+              startLabel: s.axisMinute,
+              endLabel: s.axisNow,
+              series: [
+                for (final (i, c) in clusters.indexed)
+                  if (i < lanes.length)
+                    AppChartSeries(
+                      points: lanes[i],
+                      accent: c.kind.accent,
+                      legend: c.kind.label(s),
+                    ),
+              ],
+            ),
+          if (clusters.any((c) => c.maxKhz != null))
+            AppSectionCard(
+              title: s.frequency,
+              children: [for (final c in clusters) _FrequencyRow(cluster: c)],
+            ),
+          AppSpecGrid(
+            specs: [
+              (
+                s.architecture,
+                switch (cpu.is64Bit) {
+                  true => s.bit64,
+                  false => s.bit32,
+                  null => DeviceStrings.unavailable,
+                },
+              ),
+              (s.coresLabel, coreLayout(cpu)),
+              (s.governor, DeviceFormat.text(cpu.governor)),
+              (s.abis, DeviceFormat.list(cpu.abis)),
+            ],
+          ),
+          if (cpu.cores.isNotEmpty)
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: AppListTile(
+                leading: const AppIconBox(icon: Icons.show_chart),
+                title: s.perCoreFrequency,
+                subtitle: s.seeAllCores(cpu.cores.length),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: onOpenCores,
+              ),
+            ),
+        ];
+      },
+    );
+  }
+
+  /// Two readings with a value in some lane: a line to draw.
+  static bool _hasPlot(List<List<double?>> lanes) =>
+      lanes.any((l) => l.length > 1 && l.any((v) => v != null));
+}
+
+/// One vertical bar per core, the cores of a cluster in the cluster's
+/// colour, side by side in cluster order.
+class _CoreBars extends StatelessWidget {
+  const _CoreBars({required this.clusters});
+
+  final List<CpuCluster> clusters;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (final (i, c) in clusters.indexed) ...[
+        if (i > 0) SizedBox(width: AppSpacing.md),
+        Expanded(
+          flex: c.cores.length,
+          child: AppBarMeter(
+            accent: c.kind.accent,
+            values: [
+              for (final core in c.cores) core.online == false ? 0 : core.load,
+            ],
+            labels: [for (final core in c.cores) 'C${core.index}'],
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+class _ClusterKey extends StatelessWidget {
+  const _ClusterKey({required this.label, required this.kind});
+
+  final String label;
+  final CpuClusterKind kind;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.colors.accent(kind.accent),
+          shape: BoxShape.circle,
+        ),
+        child: SizedBox.square(dimension: AppSizes.tileDot),
+      ),
+      SizedBox(width: AppSpacing.xsPlus),
+      Text(
+        label,
+        style: AppTypography.chartCaption.copyWith(
+          color: context.colors.textSecondary,
+        ),
+      ),
+    ],
+  );
+}
+
+/// A cluster's name, its current top clock, a bar between its floor and
+/// ceiling and the range in words.
+class _FrequencyRow extends StatelessWidget {
+  const _FrequencyRow({required this.cluster});
+
+  final CpuCluster cluster;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = DeviceStrings.of(context);
+    final (lo, hi, cur) = (cluster.minKhz, cluster.maxKhz, cluster.currentKhz);
+    final span = lo == null || hi == null ? 0 : hi - lo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppLegendRow(
+          name: cluster.kind.label(s),
+          value: DeviceFormat.frequencyKhz(cur),
+          accent: cluster.kind.accent,
+        ),
+        SizedBox(height: AppSpacing.sm),
+        AppRangeBar(
+          accent: cluster.kind.accent,
+          marker: true,
+          value: cur == null || lo == null || span <= 0
+              ? null
+              : (cur - lo) / span,
+        ),
+        SizedBox(height: AppSpacing.xs),
+        Text(
+          s.minMax(
+            DeviceFormat.frequencyKhz(lo),
+            DeviceFormat.frequencyKhz(hi),
+          ),
+          style: AppTypography.chartCaption.copyWith(
+            color: context.colors.textMuted,
+          ),
+        ),
       ],
     );
   }
