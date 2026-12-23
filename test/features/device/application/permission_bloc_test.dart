@@ -542,4 +542,73 @@ void main() {
     expect(b.permissions, [AppPermission.location, AppPermission.phone]);
     await b.close();
   });
+
+  PermissionBloc activityBloc() => PermissionBloc(
+    check,
+    request,
+    decline,
+    open,
+    permissions: const [AppPermission.activity],
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'activity: denied is offered once, then a grant is just granted',
+    build: () {
+      statuses[AppPermission.activity] = const Success(_denied);
+      return activityBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionAllowed(AppPermission.activity));
+    },
+    expect: () => [
+      at(
+        map: {AppPermission.activity: _denied},
+        notice: AppPermission.activity,
+        id: 1,
+      ),
+      at(map: {AppPermission.activity: _granted}, id: 1, justGranted: true),
+    ],
+    verify: (_) => expect(request.calls, [AppPermission.activity]),
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'activity: not now is remembered and not offered again',
+    build: () {
+      statuses[AppPermission.activity] = const Success(_denied);
+      return activityBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      b.add(const PermissionNotNow(AppPermission.activity));
+      b.add(const PermissionsRechecked());
+    },
+    skip: 1,
+    expect: () => [
+      at(map: {AppPermission.activity: _declined}, id: 1),
+      at(map: {AppPermission.activity: _denied}, id: 1),
+    ],
+    verify: (b) {
+      expect(decline.calls, [AppPermission.activity]);
+      expect(b.state.notice, isNull);
+    },
+  );
+
+  blocTest<PermissionBloc, PermissionsState>(
+    'activity: returning from the settings with it granted refreshes',
+    build: () {
+      statuses[AppPermission.activity] = const Success(_forever);
+      return activityBloc();
+    },
+    act: (b) async {
+      b.add(const PermissionsTabShown());
+      await Future<void>.delayed(Duration.zero);
+      statuses[AppPermission.activity] = const Success(_granted);
+      b.add(const PermissionsRechecked());
+    },
+    skip: 1,
+    expect: () => [
+      at(map: {AppPermission.activity: _granted}, id: 1, justGranted: true),
+    ],
+  );
 }

@@ -1,7 +1,15 @@
 import 'package:equatable/equatable.dart';
 
 /// A permission the app can ask for.
-enum AppPermission { location, phone, notification, microphone }
+enum AppPermission {
+  location,
+  phone,
+  notification,
+  microphone,
+
+  /// Physical activity (the step counter, Android 10+).
+  activity,
+}
 
 /// Where a permission stands.
 enum PermissionState { granted, denied, permanentlyDenied }

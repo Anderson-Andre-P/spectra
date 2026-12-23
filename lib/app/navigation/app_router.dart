@@ -44,6 +44,7 @@ import '../../features/device/presentation/widgets/dashboard_motion_tile.dart';
 import '../../features/device/presentation/widgets/dashboard_network_tile.dart';
 import '../../features/device/presentation/widgets/hardware_sensors_tile.dart';
 import '../../features/device/presentation/pages/sensors_page.dart';
+import '../../features/device/presentation/widgets/steps_permission_gate.dart';
 import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
 import '../../features/device/presentation/pages/thermal_page.dart';
@@ -212,7 +213,12 @@ abstract final class AppRouter {
                 path: AppRoutes.sensors,
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<SensorsBloc>()..add(const SensorsStarted()),
-                  child: const SensorsPage(),
+                  child: StepsPermissionGate(
+                    create: () =>
+                        sl<PermissionBloc>(instanceName: activityPermissions)
+                          ..add(const PermissionsTabShown()),
+                    child: const SensorsPage(),
+                  ),
                 ),
               ),
             ],

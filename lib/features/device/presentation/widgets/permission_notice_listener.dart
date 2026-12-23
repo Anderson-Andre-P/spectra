@@ -79,6 +79,11 @@ class _PermissionNoticeListenerState extends State<PermissionNoticeListener> {
         s.microphoneNoticeTitle,
         s.microphoneNoticeBody,
       ),
+      AppPermission.activity => (
+        Icons.directions_walk_outlined,
+        s.activityNoticeTitle,
+        s.activityNoticeBody,
+      ),
     };
     final allowed = await showAppPermissionDialog(
       context,

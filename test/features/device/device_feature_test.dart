@@ -44,4 +44,17 @@ void main() {
     expect(bloc.permissions, [AppPermission.microphone]);
     await bloc.close();
   });
+
+  test('the activity PermissionBloc reads only the activity', () async {
+    SharedPreferences.setMockInitialValues({});
+    final sl = GetIt.asNewInstance()
+      ..registerSingleton<SharedPreferences>(
+        await SharedPreferences.getInstance(),
+      );
+    registerDeviceFeature(sl);
+
+    final bloc = sl<PermissionBloc>(instanceName: activityPermissions);
+    expect(bloc.permissions, [AppPermission.activity]);
+    await bloc.close();
+  });
 }

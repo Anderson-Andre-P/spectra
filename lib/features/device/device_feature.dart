@@ -203,6 +203,17 @@ void registerDeviceFeature(GetIt sl) {
         permissions: const [AppPermission.microphone],
       ),
       instanceName: microphonePermissions,
+    )
+    // The sensors tab asks only for the activity (the step counter's).
+    ..registerFactory(
+      () => PermissionBloc(
+        sl<CheckPermission>(),
+        sl<RequestPermission>(),
+        sl<DeclinePermission>(),
+        sl<OpenPermissionSettings>(),
+        permissions: const [AppPermission.activity],
+      ),
+      instanceName: activityPermissions,
     );
 }
 
@@ -211,6 +222,9 @@ const dashboardPermissions = 'dashboardPermissions';
 
 /// Registration name of the microphone-only [PermissionBloc].
 const microphonePermissions = 'microphone';
+
+/// Registration name of the activity-only [PermissionBloc].
+const activityPermissions = 'activity';
 
 /// Registers a factory of [SectionBloc<T>]: the usecase is built from the
 /// repository, so each screen gets its own bloc over the shared channel.

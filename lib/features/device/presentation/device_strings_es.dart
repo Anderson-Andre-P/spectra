@@ -490,6 +490,13 @@ final class DeviceStringsEs extends DeviceStrings {
       'Para probar el micrófono, Spectra graba 3 segundos y lo reproduce. La grabación queda solo en la memoria y no se guarda ni se envía.';
 
   @override
+  String get activityNoticeTitle => 'Permitir actividad física';
+
+  @override
+  String get activityNoticeBody =>
+      'Para mostrar el conteo de pasos, Spectra lee el contador de pasos del teléfono. El conteo queda solo en el dispositivo y no se guarda ni se envía.';
+
+  @override
   String get permissionAllow => 'Permitir';
 
   @override

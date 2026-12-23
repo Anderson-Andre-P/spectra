@@ -74,6 +74,13 @@ void main() {
     expect(find.byIcon(Icons.location_on_outlined), findsOneWidget);
   });
 
+  testBothThemes('shows the activity copy', (tester, dark) async {
+    await _pump(tester, dark, _offered(AppPermission.activity));
+    expect(find.text(_pt.activityNoticeTitle), findsOneWidget);
+    expect(find.text(_pt.activityNoticeBody), findsOneWidget);
+    expect(find.byIcon(Icons.directions_walk_outlined), findsOneWidget);
+  });
+
   testBothThemes('shows the phone copy', (tester, dark) async {
     await _pump(tester, dark, _offered(AppPermission.phone));
     expect(find.text(_pt.phoneNoticeTitle), findsOneWidget);
