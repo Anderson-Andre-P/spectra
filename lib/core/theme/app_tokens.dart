@@ -487,6 +487,21 @@ abstract final class AppSizes {
   static double get phoneMaxHeight => 200.r;
   static double get phoneBezel => 6.r;
 
+  /// The screen of the phone drawn on the device tab.
+  static double get phoneIllustrationWidth => 64.r;
+  static double get phoneIllustrationHeight => 130.r;
+
+  /// The four bars of a signal meter: the width, the shortest and the
+  /// growth of each next one; and the plot of the Wi-Fi history.
+  static double get signalBarWidth => 8.r;
+  static double get signalBarShort => 10.r;
+  static double get signalBarStep => 6.r;
+  static double get signalChart => 70.r;
+
+  /// The icon square of a radio tile and the dot in it.
+  static double get radioIcon => 36.r;
+  static double get radioDot => 11.r;
+
   /// The megapixel badge of a camera lens and the tint square of a sensor.
   static double get lensBadge => 56.r;
   static double get sensorIcon => 40.r;
