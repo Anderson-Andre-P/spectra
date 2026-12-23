@@ -32,7 +32,7 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   @override
   String get pageTitle => 'Tests';
   @override
-  String get testAll => 'Test all';
+  String get testAll => 'Run all';
   @override
   String get passed => 'Passed';
   @override
@@ -151,7 +151,7 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
 
   @override
   String group(TestGroup group) => switch (group) {
-    TestGroup.screen => 'Screen and touch',
+    TestGroup.screen => 'Display & touch',
     TestGroup.sound => 'Audio and haptics',
     TestGroup.buttons => 'Buttons',
     TestGroup.sensors => 'Motion and sensors',
