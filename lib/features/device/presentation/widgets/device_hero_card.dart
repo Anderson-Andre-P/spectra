@@ -122,8 +122,9 @@ class DeviceHeroCard extends StatelessWidget {
                       vertical: AppSpacing.md,
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [for (final g in gauges) _Gauge(g)],
+                      children: [
+                        for (final g in gauges) Expanded(child: _Gauge(g)),
+                      ],
                     ),
                   ),
                 ),
@@ -152,11 +153,15 @@ class _Gauge extends StatelessWidget {
         strokeWidth: AppSizes.heroGaugeStroke,
       ),
       SizedBox(height: AppSpacing.xs),
-      Text(
-        gauge.label.toUpperCase(),
-        maxLines: 1,
-        style: AppTypography.tileLabel.copyWith(
-          color: context.colors.textMuted,
+      // A label wider than its third of the card shrinks to fit.
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          gauge.label.toUpperCase(),
+          maxLines: 1,
+          style: AppTypography.tileLabel.copyWith(
+            color: context.colors.textMuted,
+          ),
         ),
       ),
     ],

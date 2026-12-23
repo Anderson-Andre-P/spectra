@@ -14,7 +14,13 @@ import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/usecase/usecase.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_status_pill.dart';
+import 'package:spectra/core/widgets/app_ring_gauge.dart';
+import 'package:spectra/core/widgets/app_metric_tile.dart';
+import 'package:spectra/core/widgets/app_gradient_scale.dart';
+import 'package:spectra/core/widgets/app_equalizer.dart';
 import 'package:spectra/core/widgets/app_icon_box.dart';
+import 'package:spectra/core/widgets/app_segment_bar.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:spectra/features/device/application/dashboard_bloc.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
@@ -22,6 +28,8 @@ import 'package:spectra/features/device/domain/entities/battery_info.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/domain/entities/dashboard_period.dart';
 import 'package:spectra/features/device/domain/entities/device_info.dart';
+import 'package:spectra/features/device/domain/entities/thermal_info.dart';
+import 'package:spectra/features/device/domain/entities/display_info.dart';
 import 'package:spectra/features/device/domain/entities/device_overview.dart';
 import 'package:spectra/features/device/domain/entities/gpu_info.dart';
 import 'package:spectra/features/device/domain/entities/memory_info.dart';
@@ -182,20 +190,15 @@ Finder _chart(String title) =>
 final _internal = find.byKey(OverviewPage.internalCardKey);
 final _sd = find.byKey(OverviewPage.sdCardKey);
 
-/// Frame 30 ("Spectra · Dark Screens", node 140279; light 142900) below
-/// the 44 px status bar, which the test view does not have.
+/// The header of the Home below the 44 px status bar, which the test view
+/// does not have; the margin is 24 and the grid has two 165 columns.
 const _frame = (
   title: Rect.fromLTWH(24, 12, 95, 31),
   gear: Rect.fromLTWH(326, 16, 40, 40),
-  hero: Rect.fromLTWH(24, 75, 342, 105),
-  selector: Rect.fromLTWH(24, 194, 342, 46),
-  cpu: Rect.fromLTWH(24, 254, 165, 196),
-  gpu: Rect.fromLTWH(201, 254, 165, 196),
-  ram: Rect.fromLTWH(24, 464, 165, 196),
-  battery: Rect.fromLTWH(201, 464, 165, 196),
-  temperature: Rect.fromLTWH(24, 674, 165, 214),
-  internal: Rect.fromLTWH(201, 674, 165, 100),
-  sd: Rect.fromLTWH(201, 788, 165, 100),
+  left: 24.0,
+  right: 201.0,
+  half: 165.0,
+  full: 342.0,
 );
 
 Future<void> _loadInter() async {
@@ -255,10 +258,10 @@ void main() {
     });
   });
 
-  group('frame 30', () {
+  group('layout', () {
     setUpAll(_loadInter);
 
-    // `scaled`: sized as the app sizes a 390 x 844 phone, the frame's size,
+    // `scaled`: sized as the app sizes a 390 x 844 phone, the design's size,
     // so every token resolves to its design number.
     for (final (dark, scaled) in [
       (false, false),
@@ -266,7 +269,7 @@ void main() {
       (false, true),
       (true, true),
     ]) {
-      testWidgets('every block sits where the frame puts it '
+      testWidgets('every block sits in the margin and the grid '
           '(${dark ? 'dark' : 'light'}${scaled ? ', scaled' : ''})', (
         tester,
       ) async {
@@ -278,7 +281,12 @@ void main() {
             ),
           );
         }
-        await _pump(tester, dark: dark, scaled: scaled);
+        await _pump(
+          tester,
+          dark: dark,
+          scaled: scaled,
+          size: const Size(390, 1400),
+        );
         Rect rect(Finder f) => tester.getRect(f);
         final gear = find.byTooltip(_pt.settings);
         // The gear's 44 target is centred on the drawn 40 circle.
@@ -294,35 +302,61 @@ void main() {
           rect(find.text('Spectra')).width,
           closeTo(_frame.title.width, 1),
         );
-        expect(rect(find.byType(DeviceHeroCard)), _frame.hero);
-        expect(rect(find.byKey(AppSegmentedControl.trackKey)), _frame.selector);
-        expect(rect(_chart(_pt.cpu)), _frame.cpu);
-        expect(rect(_chart(_pt.gpu)), _frame.gpu);
-        expect(rect(_chart(_pt.ramLabel)), _frame.ram);
-        expect(rect(_chart(_pt.battery)), _frame.battery);
-        expect(rect(_chart(_pt.temperature)), _frame.temperature);
-        expect(rect(_internal), _frame.internal);
-        expect(rect(_sd), _frame.sd);
-        // The list ends 16 below the last row (the frame's bottom
-        // padding): 904 tall on an 844 screen.
-        final list = tester.state<ScrollableState>(find.byType(Scrollable));
-        expect(list.position.maxScrollExtent, _frame.sd.bottom + 16 - 844);
+        // Header, phone card, selector and the CPU chart share the margin,
+        // one under the other.
+        final blocks = [
+          rect(find.byType(DeviceHeroCard)),
+          rect(find.byKey(AppSegmentedControl.trackKey)),
+          rect(_chart(_pt.cpu)),
+        ];
+        for (final r in blocks) {
+          expect(r.left, _frame.left);
+          expect(r.width, _frame.full);
+        }
+        for (var i = 1; i < blocks.length; i++) {
+          expect(blocks[i].top, greaterThan(blocks[i - 1].bottom));
+        }
+        // The grid: two columns, the same height in a row.
+        for (final (l, r) in [
+          (_chart(_pt.gpu), _chart(_pt.temperature)),
+          (_chart(_pt.ramLabel), _chart(_pt.battery)),
+          (_internal, find.byKey(OverviewPage.thermalCardKey)),
+        ]) {
+          expect(rect(l).left, _frame.left);
+          expect(rect(l).width, _frame.half);
+          expect(rect(r).left, _frame.right);
+          expect(rect(r).width, _frame.half);
+          expect(rect(l).top, rect(r).top);
+        }
+        expect(
+          rect(_chart(_pt.gpu)).height,
+          rect(_chart(_pt.temperature)).height,
+        );
+        expect(
+          rect(_chart(_pt.ramLabel)).height,
+          rect(_chart(_pt.battery)).height,
+        );
       });
     }
   });
 
-  testBothThemes('shows the six cards in the grid order with 5 min chosen', (
+  testBothThemes('shows the cards in the grid order with 5 min chosen', (
     tester,
     dark,
   ) async {
     await _pump(tester, dark: dark, size: const Size(390, 1100));
+    // The CPU takes the row; then the pairs of the grid.
+    expect(
+      tester.getTopLeft(_chart(_pt.gpu)).dy,
+      greaterThan(tester.getBottomLeft(_chart(_pt.cpu)).dy),
+    );
     final order = [
-      _chart(_pt.cpu),
       _chart(_pt.gpu),
+      _chart(_pt.temperature),
       _chart(_pt.ramLabel),
       _chart(_pt.battery),
-      _chart(_pt.temperature),
       _internal,
+      find.byKey(OverviewPage.thermalCardKey),
     ];
     final places = [for (final f in order) tester.getTopLeft(f)];
     for (var i = 0; i < places.length; i += 2) {
@@ -451,40 +485,26 @@ void main() {
       );
       expect(tester.widget<AppChartCard>(card).compact, isTrue);
     }
-    // Stacked with the grid's gap, together as tall as the temperature.
+    // Stacked with the grid's gap, together as tall as the thermal scale
+    // over the GPU equaliser beside them.
     final internal = tester.getRect(_internal);
     final sd = tester.getRect(_sd);
-    final temperature = tester.getRect(_chart(_pt.temperature));
+    final thermal = tester.getRect(find.byKey(OverviewPage.thermalCardKey));
+    final gpu = tester.getRect(find.byKey(OverviewPage.gpuCardKey));
     expect(internal.height, sd.height);
     expect(sd.top - internal.bottom, AppSpacing.mdPlus);
-    expect(internal.top, temperature.top);
-    expect(sd.bottom, temperature.bottom);
-    // The used / free bars, in blue.
-    for (final (card, bar, fill, ratio) in [
-      (
-        _internal,
-        OverviewPage.storageBarKey,
-        OverviewPage.storageFillKey,
-        142 / 256,
-      ),
-      (_sd, OverviewPage.sdBarKey, OverviewPage.sdFillKey, 47 / 64),
+    expect(internal.top, thermal.top);
+    expect(sd.bottom, gpu.bottom);
+    // The used / free segment bars, in blue.
+    for (final (card, bar, used, total) in [
+      (_internal, OverviewPage.storageBarKey, 142e9, 256e9),
+      (_sd, OverviewPage.sdBarKey, 47e9, 64e9),
     ]) {
       expect(find.descendant(of: card, matching: find.byKey(bar)), findsOne);
-      expect(
-        tester.widget<FractionallySizedBox>(find.byKey(fill)).widthFactor,
-        closeTo(ratio, .001),
-      );
-      expect(
-        tester
-            .widget<ColoredBox>(
-              find.descendant(
-                of: find.byKey(fill),
-                matching: find.byType(ColoredBox),
-              ),
-            )
-            .color,
-        c.primary,
-      );
+      final bar_ = tester.widget<AppSegmentBar>(find.byKey(bar));
+      expect(bar_.total, total);
+      expect(bar_.segments.single.value, used);
+      expect(bar_.segments.single.accent, AppAccent.blue);
     }
   });
 
@@ -509,11 +529,10 @@ void main() {
     expect(sd.unit, isNull);
     expect(sd.caption, _dpt.noSdCard);
     expect(sd.semanticLabel, 'Cartão SD, Sem cartão SD');
+    // No card: an empty bar.
     expect(
-      tester
-          .widget<FractionallySizedBox>(find.byKey(OverviewPage.sdFillKey))
-          .widthFactor,
-      0,
+      tester.widget<AppSegmentBar>(find.byKey(OverviewPage.sdBarKey)).segments,
+      isEmpty,
     );
     expect(tester.getSize(_sd), tester.getSize(_internal));
     expect(tester.takeException(), isNull);
@@ -528,7 +547,7 @@ void main() {
     await _pump(
       tester,
       dark: dark,
-      size: const Size(390, 1100),
+      size: const Size(390, 1400),
       onOpen: opened.add,
     );
     expect(
@@ -694,8 +713,8 @@ void main() {
     }
     // Same box as the cards that draw a plot.
     expect(
-      tester.getSize(_chart(_pt.cpu)),
-      tester.getSize(_chart(_pt.ramLabel)),
+      tester.getSize(_chart(_pt.gpu)),
+      tester.getSize(_chart(_pt.temperature)),
     );
     expect(
       tester.widget<AppChartCard>(_chart(_pt.ramLabel)).collectingLabel,
@@ -744,8 +763,9 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(_chart(_pt.temperature), 200);
     expect(
-      tester.getSize(_chart(_pt.cpu)).height,
+      tester.getSize(_chart(_pt.temperature)).height,
       tester.getSize(_chart(_pt.gpu)).height,
     );
   });
@@ -794,7 +814,7 @@ void main() {
 
   testWidgets('each card opens its part', (tester) async {
     final opened = <HardwarePart>[];
-    await _pump(tester, onOpen: opened.add, size: const Size(390, 1100));
+    await _pump(tester, onOpen: opened.add, size: const Size(390, 1400));
     for (final f in [
       _chart(_pt.cpu),
       _chart(_pt.gpu),
@@ -803,6 +823,8 @@ void main() {
       _chart(_pt.temperature),
       _internal,
       _sd,
+      find.byKey(OverviewPage.thermalCardKey),
+      find.byKey(OverviewPage.gpuCardKey),
     ]) {
       await tester.tap(f);
     }
@@ -814,11 +836,13 @@ void main() {
       HardwarePart.thermal,
       HardwarePart.storage,
       HardwarePart.storage,
+      HardwarePart.thermal,
+      HardwarePart.gpu,
     ]);
   });
 
   testWidgets('each card shows the icon of its part', (tester) async {
-    await _pump(tester, size: const Size(390, 1100));
+    await _pump(tester, size: const Size(390, 1400));
     for (final (f, part) in [
       (_chart(_pt.cpu), HardwarePart.cpu),
       (_chart(_pt.gpu), HardwarePart.gpu),
@@ -826,6 +850,8 @@ void main() {
       (_chart(_pt.battery), HardwarePart.battery),
       (_chart(_pt.temperature), HardwarePart.thermal),
       (_internal, HardwarePart.storage),
+      (find.byKey(OverviewPage.thermalCardKey), HardwarePart.thermal),
+      (find.byKey(OverviewPage.gpuCardKey), HardwarePart.gpu),
     ]) {
       expect(
         find.descendant(of: f, matching: find.byIcon(part.icon)),
@@ -864,7 +890,7 @@ void main() {
     await _pump(tester, dark: dark, size: const Size(360, 640), textScale: 2);
     expect(tester.takeException(), isNull);
     final rows = [
-      (_chart(_pt.cpu), _chart(_pt.gpu)),
+      (_chart(_pt.gpu), _chart(_pt.temperature)),
       (_chart(_pt.ramLabel), _chart(_pt.battery)),
     ];
     for (final (a, b) in rows) {
@@ -872,19 +898,27 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.getSize(a).height, tester.getSize(b).height);
     }
-    // The two storage cards share the last row with the temperature.
+    // The two storage cards share the last row with the thermal scale over
+    // the GPU equaliser.
     await tester.scrollUntilVisible(_sd, 200);
     expect(tester.takeException(), isNull);
-    final temperature = tester.getRect(_chart(_pt.temperature));
+    final temperature = tester.getRect(find.byKey(OverviewPage.thermalCardKey));
     final internal = tester.getRect(_internal);
     final sd = tester.getRect(_sd);
     expect(internal.top, closeTo(temperature.top, .01));
-    expect(sd.bottom, closeTo(temperature.bottom, .01));
+    expect(
+      sd.bottom,
+      closeTo(tester.getRect(find.byKey(OverviewPage.gpuCardKey)).bottom, .01),
+    );
     expect(internal.height, closeTo(sd.height, .01));
   });
 
   testWidgets('speaks spanish', (tester) async {
-    await _pump(tester, locale: const Locale('es'));
+    await _pump(
+      tester,
+      locale: const Locale('es'),
+      size: const Size(390, 1400),
+    );
     expect(find.text('BATERÍA'), findsWidgets);
     expect(find.text('INTERNO'), findsOneWidget);
     expect(find.text('TARJETA SD'), findsOneWidget);
@@ -895,7 +929,11 @@ void main() {
   });
 
   testWidgets('speaks english', (tester) async {
-    await _pump(tester, locale: const Locale('en', 'US'));
+    await _pump(
+      tester,
+      locale: const Locale('en', 'US'),
+      size: const Size(390, 1400),
+    );
     expect(find.text('BATTERY'), findsWidgets);
     expect(find.text('INTERNAL'), findsOneWidget);
     expect(find.text('SD CARD'), findsOneWidget);
@@ -903,5 +941,149 @@ void main() {
     expect(tester.widget<AppChartCard>(_chart('RAM')).value, '5.2');
     expect(tester.widget<AppChartCard>(_chart('CPU')).endLabel, 'now');
     expect(const DeviceStringsEn().cpuLoadChart, 'CPU load');
+  });
+
+  group('redesigned blocks', () {
+    const rich = DeviceOverview(
+      device: DeviceInfo(model: 'Pixel 8 Pro'),
+      cpu: CpuInfo(usagePercent: 37),
+      gpu: GpuInfo(renderer: 'Mali-G715', usagePercent: 24),
+      memory: MemoryInfo(totalBytes: 10000000000, availableBytes: 6000000000),
+      battery: BatteryInfo(levelPercent: 82),
+      thermal: ThermalInfo(status: 'moderate'),
+      display: DisplayInfo(
+        widthPx: 1344,
+        heightPx: 2992,
+        refreshRateHz: 120,
+        brightnessPercent: 50,
+      ),
+    );
+
+    testBothThemes('the phone card has a ring each for CPU, RAM and battery', (
+      tester,
+      dark,
+    ) async {
+      await _pump(tester, dark: dark, overview: rich);
+      final rings = tester
+          .widgetList<AppRingGauge>(find.byType(AppRingGauge))
+          .toList();
+      expect(rings.map((r) => r.value), [.37, .4, .82]);
+      expect(rings.map((r) => r.label), ['37%', '40%', '82%']);
+      expect(rings.map((r) => r.accent), [
+        AppAccent.blue,
+        AppAccent.violet,
+        AppAccent.emerald,
+      ]);
+      expect(find.text(_pt.ramLabel.toUpperCase()), findsWidgets);
+    });
+
+    testBothThemes('a reading the phone does not give leaves its ring empty', (
+      tester,
+      dark,
+    ) async {
+      await _pump(
+        tester,
+        dark: dark,
+        overview: const DeviceOverview(device: DeviceInfo(model: 'X')),
+      );
+      final rings = tester
+          .widgetList<AppRingGauge>(find.byType(AppRingGauge))
+          .toList();
+      expect(rings.map((r) => r.value), [null, null, null]);
+      expect(rings.map((r) => r.label), ['—', '—', '—']);
+    });
+
+    testBothThemes('the thermal state is a pill on the phone card', (
+      tester,
+      dark,
+    ) async {
+      await _pump(tester, dark: dark, overview: rich);
+      final pill = tester.widget<AppStatusPill>(
+        find.byKey(DeviceHeroCard.statusKey),
+      );
+      expect(pill.label, _pt.thermalModerate);
+      expect(pill.tone, AppTone.alert);
+    });
+
+    testBothThemes('the thermal card puts the CPU on the scale', (
+      tester,
+      dark,
+    ) async {
+      final opened = <HardwarePart>[];
+      await _pump(
+        tester,
+        dark: dark,
+        overview: rich,
+        size: const Size(390, 1400),
+        onOpen: opened.add,
+      );
+      final card = tester.widget<AppChartCard>(
+        find.byKey(OverviewPage.thermalCardKey),
+      );
+      expect(card.value, '41');
+      expect(card.unit, '°C');
+      expect(card.caption, _pt.thermalModerate);
+      expect(card.compact, isTrue);
+      final scale = tester.widget<AppGradientScale>(
+        find.byType(AppGradientScale),
+      );
+      // 41 °C between 20 and 80.
+      expect(scale.position, closeTo(21 / 60, .001));
+      await tester.tap(find.byKey(OverviewPage.thermalCardKey));
+      expect(opened, [HardwarePart.thermal]);
+    });
+
+    testBothThemes('the GPU card draws the latest readings as an equaliser', (
+      tester,
+      dark,
+    ) async {
+      await _pump(
+        tester,
+        dark: dark,
+        overview: rich,
+        size: const Size(390, 1400),
+      );
+      final card = tester.widget<AppChartCard>(
+        find.byKey(OverviewPage.gpuCardKey),
+      );
+      expect(card.value, '24');
+      expect(card.caption, 'Mali-G715');
+      final bars = tester
+          .widgetList<FractionallySizedBox>(find.byKey(AppEqualizer.barKey))
+          .toList();
+      expect(bars, isNotEmpty);
+      // The newest reading is the last bar.
+      expect(bars.last.heightFactor, closeTo(.24, .001));
+    });
+
+    testBothThemes('the display tile shows the refresh rate and the size', (
+      tester,
+      dark,
+    ) async {
+      final opened = <HardwarePart>[];
+      await _pump(
+        tester,
+        dark: dark,
+        overview: rich,
+        size: const Size(390, 1400),
+        onOpen: opened.add,
+      );
+      final tile = tester.widget<AppMetricTile>(
+        find.byKey(OverviewPage.displayTileKey),
+      );
+      expect(tile.value, '120');
+      expect(tile.unit, 'Hz');
+      expect(tile.caption, '1344 × 2992');
+      await tester.tap(find.byKey(OverviewPage.displayTileKey));
+      expect(opened, [HardwarePart.display]);
+    });
+
+    testBothThemes('a phone with no display shows no display tile', (
+      tester,
+      dark,
+    ) async {
+      await _pump(tester, dark: dark, size: const Size(390, 1400));
+      expect(find.byKey(OverviewPage.displayTileKey), findsNothing);
+    });
   });
 }
