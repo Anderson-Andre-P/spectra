@@ -17,6 +17,8 @@ NetworkInfo networkFromMap(Map<String, Object?> raw) {
             channel: wifi.integer('channel'),
             standard: wifi.str('standard'),
             localIp: wifi.str('localIp'),
+            ipv6: wifi.str('ipv6'),
+            gateway: wifi.str('gateway'),
             dns: wifi.str('dns'),
           )
         : null,

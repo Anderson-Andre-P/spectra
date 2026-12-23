@@ -10,6 +10,8 @@ final class WifiLink extends Equatable {
     this.channel,
     this.standard,
     this.localIp,
+    this.ipv6,
+    this.gateway,
     this.dns,
   });
 
@@ -22,6 +24,8 @@ final class WifiLink extends Equatable {
   /// `wifi4` … `wifi7` or `legacy`.
   final String? standard;
   final String? localIp;
+  final String? ipv6;
+  final String? gateway;
   final String? dns;
 
   /// 0 (poor) to 3 (excellent), from [rssiDbm].
@@ -45,6 +49,8 @@ final class WifiLink extends Equatable {
     channel,
     standard,
     localIp,
+    ipv6,
+    gateway,
     dns,
   ];
 }

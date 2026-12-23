@@ -11,12 +11,16 @@ void main() {
         'linkSpeedMbps': 866,
         'channel': 36,
         'standard': 'wifi7',
+        'ipv6': 'fe80::1',
+        'gateway': '192.168.0.1',
       },
       'cellular': {'carrier': 'T-Mobile', 'technology': '5g'},
     });
     expect(n.isOnline, true);
     expect(n.wifi?.ssid, 'Home 5G');
     expect(n.wifi?.signalLevel, 3);
+    expect(n.wifi?.ipv6, 'fe80::1');
+    expect(n.wifi?.gateway, '192.168.0.1');
     expect(n.cellular?.technology, '5g');
   });
 

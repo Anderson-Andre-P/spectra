@@ -7,10 +7,13 @@ final class WirelessInfo extends Equatable {
     this.bluetoothEnabled,
     this.bluetoothLe,
     this.bluetoothVersion,
+    this.bluetoothLeAudio,
     this.nfcSupported,
     this.nfcEnabled,
+    this.nfcHce,
     this.wifiSupported,
     this.wifiEnabled,
+    this.wifiMaxStandard,
     this.locationEnabled,
     this.uwb,
     this.wifiDirect,
@@ -28,10 +31,17 @@ final class WirelessInfo extends Equatable {
   final bool? bluetoothEnabled;
   final bool? bluetoothLe;
   final String? bluetoothVersion;
+  final bool? bluetoothLeAudio;
   final bool? nfcSupported;
   final bool? nfcEnabled;
+
+  /// Host card emulation (paying by phone).
+  final bool? nfcHce;
   final bool? wifiSupported;
   final bool? wifiEnabled;
+
+  /// The newest generation the radio supports, `wifi4` … `wifi7`.
+  final String? wifiMaxStandard;
 
   /// Location services (GPS) switched on.
   final bool? locationEnabled;
@@ -52,10 +62,13 @@ final class WirelessInfo extends Equatable {
     bluetoothEnabled,
     bluetoothLe,
     bluetoothVersion,
+    bluetoothLeAudio,
     nfcSupported,
     nfcEnabled,
+    nfcHce,
     wifiSupported,
     wifiEnabled,
+    wifiMaxStandard,
     locationEnabled,
     uwb,
     wifiDirect,

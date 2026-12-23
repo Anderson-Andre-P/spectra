@@ -138,15 +138,19 @@ app (privileged permissions), so they are not part of the contract.
 ### `network`
 Wi-Fi (null fields when not connected or not permitted): `wifi` =
 `{ssid, rssiDbm, linkSpeedMbps, frequencyMhz, channel, standard
-(`wifi4|wifi5|wifi6|wifi6e|wifi7|legacy`), localIp, dns}`. Cellular:
+(`wifi4|wifi5|wifi6|wifi6e|wifi7|legacy`), localIp, ipv6 (first global or
+link-local, no zone), gateway (IPv4 default route), dns}`. Cellular:
 `cellular` = `{carrier, technology (`2g|3g|4g|5g|null`), signalDbm}`.
 `isOnline` (bool).
 
 ### `wireless`
-`bluetooth` `{supported, enabled, le, version}` (`version` from
+`bluetooth` `{supported, enabled, le, leAudio, version}` (`leAudio`:
+`BluetoothAdapter.isLeAudioSupported`, API 33+; `version` from
 `bluetooth_le` + `BluetoothAdapter` features, best effort), `nfc`
-`{supported, enabled}`, `wifi` `{supported, enabled}` (`FEATURE_WIFI`,
-`WifiManager.isWifiEnabled`), `locationEnabled` (`LocationManager.isLocationEnabled`,
+`{supported, enabled, hce}` (`FEATURE_NFC_HOST_CARD_EMULATION`), `wifi`
+`{supported, enabled, maxStandard}` (`FEATURE_WIFI`,
+`WifiManager.isWifiEnabled`, newest `isWifiStandardSupported` generation,
+API 30+), `locationEnabled` (`LocationManager.isLocationEnabled`,
 API 28+), `uwb` (bool), `wifiDirect` (bool), `infrared`
 (bool), `usb` `{host, accessory}`, `simSlots` (`TelephonyManager.
 activeModemCount`), `hasEsim` (`EuiccManager.isEnabled`), `gnss`: list of

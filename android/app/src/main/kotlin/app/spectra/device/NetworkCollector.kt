@@ -44,6 +44,15 @@ class NetworkCollector(private val context: Context) {
                 if (onWifi) link?.linkAddresses?.map { it.address }
                     ?.firstOrNull { it is java.net.Inet4Address }?.hostAddress else null
             },
+            "ipv6" to safe {
+                if (onWifi) link?.linkAddresses?.map { it.address }
+                    ?.firstOrNull { it is java.net.Inet6Address && !it.isLoopbackAddress }
+                    ?.hostAddress?.substringBefore('%') else null
+            },
+            "gateway" to safe {
+                if (onWifi) link?.routes?.firstOrNull { it.isDefaultRoute && it.gateway is java.net.Inet4Address }
+                    ?.gateway?.hostAddress else null
+            },
             "dns" to safe { if (onWifi) link?.dnsServers?.firstOrNull()?.hostAddress else null },
         )
     }

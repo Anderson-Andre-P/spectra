@@ -1,10 +1,12 @@
 package app.spectra.device
 
 import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.ConsumerIrManager
 import android.location.LocationManager
+import android.net.wifi.ScanResult
 import android.net.wifi.WifiManager
 import android.nfc.NfcAdapter
 import android.os.Build
@@ -60,6 +62,9 @@ class WirelessCollector(private val context: Context) {
             "enabled" to safe { adapter?.isEnabled },
             "le" to le,
             // Best effort: LE 2M PHY implies Bluetooth 5; plain LE implies 4.x.
+            "leAudio" to safe {
+                if (Build.VERSION.SDK_INT >= 33) adapter?.isLeAudioSupported == BluetoothStatusCodes.FEATURE_SUPPORTED else null
+            },
             "version" to safe {
                 when {
                     !le -> null
@@ -76,10 +81,26 @@ class WirelessCollector(private val context: Context) {
             @Suppress("DEPRECATION")
             (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.isWifiEnabled
         },
+        "maxStandard" to safe { maxStandard() },
     )
+
+    /** The newest 802.11 generation the radio supports (API 30+), else null. */
+    private fun maxStandard(): String? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager ?: return null
+        return when {
+            Build.VERSION.SDK_INT >= 33 && wm.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11BE) -> "wifi7"
+            wm.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11AX) ->
+                if (Build.VERSION.SDK_INT >= 30 && wm.is6GHzBandSupported) "wifi6e" else "wifi6"
+            wm.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11AC) -> "wifi5"
+            wm.isWifiStandardSupported(ScanResult.WIFI_STANDARD_11N) -> "wifi4"
+            else -> "legacy"
+        }
+    }
 
     private fun nfc(): Map<String, Any?> = mapOf(
         "supported" to has(PackageManager.FEATURE_NFC),
         "enabled" to safe { NfcAdapter.getDefaultAdapter(context)?.isEnabled },
+        "hce" to has(PackageManager.FEATURE_NFC_HOST_CARD_EMULATION),
     )
 }
