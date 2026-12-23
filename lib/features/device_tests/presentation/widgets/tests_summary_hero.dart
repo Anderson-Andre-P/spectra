@@ -53,7 +53,6 @@ class TestsSummaryHero extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -106,7 +105,6 @@ class TestsSummaryHero extends StatelessWidget {
           if (onRunAll != null) ...[
             SizedBox(width: AppSpacing.md),
             Flexible(
-              flex: 2,
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
