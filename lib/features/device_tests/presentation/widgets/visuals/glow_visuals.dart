@@ -72,7 +72,10 @@ class PulseVisual extends StatelessWidget {
       ],
       child: Text(
         label,
-        style: AppTestText.pulseLabel.copyWith(color: c.onPrimary),
+        // White on the violet core; on the grey core of rest, the ink.
+        style: AppTestText.pulseLabel.copyWith(
+          color: active ? c.onPrimary : c.textPrimary,
+        ),
       ),
     );
   }

@@ -46,7 +46,7 @@ class SoundWaveVisual extends StatelessWidget {
 
   final bool playing;
 
-  /// Heights as a share of the band, from the design.
+  /// Heights as a share of the tallest bar, from the design.
   static const _shape = [
     .2,
     .34,
@@ -71,7 +71,7 @@ class SoundWaveVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return _Bars(
-      heights: [for (final f in _shape) f * AppTestSizes.waveHeight],
+      heights: [for (final f in _shape) f * AppTestSizes.wavePeak],
       color: playing ? c.accent(AppAccent.blue) : c.track,
       box: AppTestSizes.waveHeight,
     );

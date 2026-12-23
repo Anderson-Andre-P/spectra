@@ -26,6 +26,15 @@ abstract final class AppTestSizes {
   static double get visualAccelerometer => 170.r;
   static double get visualCharging => 124.r;
   static double get visualBluetooth => 150.r;
+  static double get visualWifi => 90.r;
+  static double get visualGps => 200.r;
+  static double get visualSim => 80.r;
+  static double get visualCompass => 200.r;
+  static double get visualPower => 166.r;
+  static double get visualGyroscope => 170.r;
+  static double get visualRotation => 110.r;
+  static double get visualCamera => 190.r;
+  static double get visualHaptics => 90.r;
 
   /// Action buttons: 52 tall, 14 corners.
   static double get button => 52.r;
@@ -47,6 +56,9 @@ abstract final class AppTestSizes {
   static double get waveBarMin => 8.r;
   static double get waveBarRadius => 4.r;
   static double get waveHeight => 110.r;
+
+  /// The tallest bar of the sound wave, a little under its band.
+  static double get wavePeak => 100.r;
   static double get micHeight => 80.r;
 
   // ---- Proximity ------------------------------------------------------
@@ -216,6 +228,14 @@ abstract final class AppTestColors {
   /// The battery fill, light at the top to deep at the bottom.
   static const Color batteryTop = Color(0xFF34D399);
   static const Color batteryBottom = Color(0xFF059669);
+
+  /// The last step of the display test, and its sample: red through green
+  /// to blue, corner to corner.
+  static const LinearGradient displayGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFEF4444), Color(0xFF22C55E), Color(0xFF3B82F6)],
+  );
 
   /// The glow of an LED that is on.
   static const Color torch = Color(0xFFFBBF24);
