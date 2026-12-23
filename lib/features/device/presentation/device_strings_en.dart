@@ -621,4 +621,62 @@ final class DeviceStringsEn extends DeviceStrings {
   String get sensorsAvailable => 'available';
   @override
   String get liveReadings => 'Live readings';
+  @override
+  String usedUnit(String unit) => '$unit used';
+  @override
+  String get zonesShort => 'Zones';
+  @override
+  String get noThrottling => 'no throttling';
+  @override
+  String get healthShort => 'Health';
+  @override
+  String get capacityShort => 'Capacity';
+  @override
+  String get designShort => 'Design';
+  @override
+  String get dischargeLegend => 'Discharge';
+  @override
+  String get chargeLegend => 'Charge';
+  @override
+  String get panel => 'Panel';
+  @override
+  String get adaptiveBrightness => 'Adaptive brightness';
+  @override
+  String get on => 'ON';
+  @override
+  String get off => 'OFF';
+  @override
+  String pixelsPerInch(String n) => '$n ppi';
+  @override
+  String peakNits(String n) => '$n nits peak';
+  @override
+  String refreshRange(String low, String high) => '$low–$high Hz';
+  @override
+  String diagonal(String inches) => '$inches″';
+  @override
+  String get heatLoad => 'Heat load';
+  @override
+  String heatLoadValue(String percent) => '$percent of the limit';
+  @override
+  String get ultrawide => 'Ultrawide';
+  @override
+  String get telephoto => 'Telephoto';
+  @override
+  String camerasCount(int n) => '$n cameras';
+  @override
+  String camera2Level(String level) => 'Camera2 $level';
+  @override
+  String get autofocus => 'Autofocus';
+  @override
+  String get fixedFocus => 'Fixed focus';
+  @override
+  String get manualSensor => 'Manual sensor';
+  @override
+  String get burst => 'Burst';
+  @override
+  String get hdrCapture => 'HDR';
+  @override
+  String degrees(String value) => '$value°';
+  @override
+  String get andMore => 'and more';
 }
