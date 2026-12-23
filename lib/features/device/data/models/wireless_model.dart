@@ -6,6 +6,7 @@ WirelessInfo wirelessFromMap(Map<String, Object?> raw) {
   final m = MapReader(raw);
   final bt = m.map('bluetooth');
   final nfc = m.map('nfc');
+  final wifi = m.map('wifi');
   final usb = m.map('usb');
   return WirelessInfo(
     bluetoothSupported: bt.boolean('supported'),
@@ -14,6 +15,9 @@ WirelessInfo wirelessFromMap(Map<String, Object?> raw) {
     bluetoothVersion: bt.str('version'),
     nfcSupported: nfc.boolean('supported'),
     nfcEnabled: nfc.boolean('enabled'),
+    wifiSupported: wifi.boolean('supported'),
+    wifiEnabled: wifi.boolean('enabled'),
+    locationEnabled: m.boolean('locationEnabled'),
     uwb: m.boolean('uwb'),
     wifiDirect: m.boolean('wifiDirect'),
     infrared: m.boolean('infrared'),

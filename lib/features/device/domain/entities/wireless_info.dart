@@ -9,6 +9,9 @@ final class WirelessInfo extends Equatable {
     this.bluetoothVersion,
     this.nfcSupported,
     this.nfcEnabled,
+    this.wifiSupported,
+    this.wifiEnabled,
+    this.locationEnabled,
     this.uwb,
     this.wifiDirect,
     this.infrared,
@@ -27,6 +30,11 @@ final class WirelessInfo extends Equatable {
   final String? bluetoothVersion;
   final bool? nfcSupported;
   final bool? nfcEnabled;
+  final bool? wifiSupported;
+  final bool? wifiEnabled;
+
+  /// Location services (GPS) switched on.
+  final bool? locationEnabled;
   final bool? uwb;
   final bool? wifiDirect;
   final bool? infrared;
@@ -46,6 +54,9 @@ final class WirelessInfo extends Equatable {
     bluetoothVersion,
     nfcSupported,
     nfcEnabled,
+    wifiSupported,
+    wifiEnabled,
+    locationEnabled,
     uwb,
     wifiDirect,
     infrared,

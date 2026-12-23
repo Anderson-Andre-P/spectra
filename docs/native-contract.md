@@ -145,7 +145,9 @@ Wi-Fi (null fields when not connected or not permitted): `wifi` =
 ### `wireless`
 `bluetooth` `{supported, enabled, le, version}` (`version` from
 `bluetooth_le` + `BluetoothAdapter` features, best effort), `nfc`
-`{supported, enabled}`, `uwb` (bool), `wifiDirect` (bool), `infrared`
+`{supported, enabled}`, `wifi` `{supported, enabled}` (`FEATURE_WIFI`,
+`WifiManager.isWifiEnabled`), `locationEnabled` (`LocationManager.isLocationEnabled`,
+API 28+), `uwb` (bool), `wifiDirect` (bool), `infrared`
 (bool), `usb` `{host, accessory}`, `simSlots` (`TelephonyManager.
 activeModemCount`), `hasEsim` (`EuiccManager.isEnabled`), `gnss`: list of
 constellation names when known (else `["GPS"]` if the GPS feature exists),

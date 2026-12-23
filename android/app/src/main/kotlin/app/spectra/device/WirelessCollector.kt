@@ -4,6 +4,8 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.ConsumerIrManager
+import android.location.LocationManager
+import android.net.wifi.WifiManager
 import android.nfc.NfcAdapter
 import android.os.Build
 import android.telephony.TelephonyManager
@@ -20,6 +22,11 @@ class WirelessCollector(private val context: Context) {
         return mapOf(
             "bluetooth" to bluetooth(),
             "nfc" to nfc(),
+            "wifi" to wifi(),
+            "locationEnabled" to safe {
+                val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+                if (Build.VERSION.SDK_INT >= 28) lm?.isLocationEnabled else null
+            },
             "uwb" to has("android.hardware.uwb"),
             "wifiDirect" to has(PackageManager.FEATURE_WIFI_DIRECT),
             "infrared" to safe {
@@ -62,6 +69,14 @@ class WirelessCollector(private val context: Context) {
             },
         )
     }
+
+    private fun wifi(): Map<String, Any?> = mapOf(
+        "supported" to has(PackageManager.FEATURE_WIFI),
+        "enabled" to safe {
+            @Suppress("DEPRECATION")
+            (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.isWifiEnabled
+        },
+    )
 
     private fun nfc(): Map<String, Any?> = mapOf(
         "supported" to has(PackageManager.FEATURE_NFC),

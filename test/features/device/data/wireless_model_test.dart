@@ -7,12 +7,16 @@ void main() {
       'bluetooth': {'supported': true, 'enabled': true, 'version': '5.0'},
       'nfc': {'supported': true, 'enabled': false},
       'usb': {'host': true},
+      'wifi': {'supported': true, 'enabled': true},
+      'locationEnabled': false,
       'uwb': true,
       'simSlots': 2,
       'gnss': ['GPS', 'Galileo'],
     });
     expect(w.bluetoothVersion, '5.0');
     expect(w.nfcEnabled, false);
+    expect(w.wifiEnabled, true);
+    expect(w.locationEnabled, false);
     expect(w.usbHost, true);
     expect(w.usbAccessory, isNull);
     expect(w.gnss, ['GPS', 'Galileo']);
