@@ -82,7 +82,10 @@ class _CircleBack extends StatelessWidget {
   /// The width the app bar gives it: the screen margin, the target and a
   /// gap before the title.
   static double get slot =>
-      AppSpacing.xl + AppSizes.minTouchTarget + AppSpacing.xs;
+      AppSpacing.xl +
+      AppSizes.minTouchTarget +
+      AppSpacing.md -
+      AppSpacing.xxsPlus;
 
   @override
   Widget build(BuildContext context) {
