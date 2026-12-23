@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/widgets/app_signal_bars.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
-import 'package:spectra/features/device/application/section_state.dart';
 import 'package:spectra/features/device/application/sensors_bloc.dart';
 import 'package:spectra/features/device/domain/entities/network_info.dart';
 import 'package:spectra/features/device/domain/entities/sensors_info.dart';
