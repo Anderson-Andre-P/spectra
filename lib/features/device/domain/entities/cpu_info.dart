@@ -85,6 +85,32 @@ final class CpuInfo extends Equatable {
   /// The fastest current clock among the cores.
   int? get currentFrequencyKhz => _extreme((a, b) => a > b, (c) => c.curKhz);
 
+  /// The cores grouped by their top speed, fastest group first (the
+  /// clusters of a big.LITTLE chip).
+  List<List<CpuCore>> get coreGroups {
+    final byMax = <int, List<CpuCore>>{};
+    for (final c in cores) {
+      byMax.putIfAbsent(c.maxKhz ?? 0, () => []).add(c);
+    }
+    final keys = byMax.keys.toList()..sort((a, b) => b.compareTo(a));
+    return [for (final k in keys) byMax[k]!];
+  }
+
+  /// How fast the online cores of the [group]-th of [coreGroups] run
+  /// against their top speed, in percent; `null` when there is no such
+  /// group or no core gave its speed.
+  double? groupLoadPercent(int group) {
+    final groups = coreGroups;
+    if (group >= groups.length) return null;
+    final loads = [
+      for (final c in groups[group])
+        if (c.online != false) ?c.load,
+    ];
+    return loads.isEmpty
+        ? null
+        : loads.reduce((a, b) => a + b) / loads.length * 100;
+  }
+
   int? _extreme(bool Function(int, int) better, int? Function(CpuCore) pick) {
     int? best;
     for (final core in cores) {
