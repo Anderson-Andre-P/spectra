@@ -556,6 +556,11 @@ abstract final class AppSizes {
   /// The widest a sensor's current reading gets before it wraps.
   static double get sensorReading => 84.w;
 
+  /// One day of the weekly uptime card: the bar, its track and the column.
+  static double get uptimeBar => 18.w;
+  static double get uptimeTrack => 56.r;
+  static double get uptimeColumn => 24.w;
+
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;
   static double get iconField => 17.r;
