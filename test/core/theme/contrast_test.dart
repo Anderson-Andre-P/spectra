@@ -127,13 +127,13 @@ void main() {
       // Unselected segment label on the track.
       ('textMuted', 'sunken'),
       ('success', 'successSubtle'),
-      ('alert', 'card'),
       ('alert', 'alertSubtle'),
       ('borderStrong', 'card'),
     },
     'dark': {
-      ('textMuted', 'field'),
-      ('textMuted', 'primarySubtle'),
+      // The design draws the selected segment on its track as is.
+      ('primary', 'sunken'),
+      ('onPrimary', 'textMuted'),
       ('borderStrong', 'card'),
     },
   };

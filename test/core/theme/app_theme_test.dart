@@ -8,6 +8,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('palettes', () {
+    test('the surfaces and text follow the design values', () {
+      const l = AppColors.light;
+      const d = AppColors.dark;
+      expect(l.border, const Color(0xFFE9EDF3));
+      expect(l.sunken, const Color(0xFFF1F5F9));
+      expect(l.textSecondary, const Color(0xFF5B6679));
+      expect(d.border, const Color(0xFF222C3A));
+      expect(d.track, const Color(0xFF222C3A));
+      expect(d.primarySubtle, const Color(0xFF1B2F52));
+      expect(d.textPrimary, const Color(0xFFD8DEE8));
+      expect(d.textSecondary, const Color(0xFFA9B3C4));
+      expect(d.textMuted, const Color(0xFF9099A8));
+      expect(d.dangerSubtle, const Color(0xFF581D1D));
+      expect(d.danger, const Color(0xFFF28B8B));
+    });
+
     test('light uses the light design-system values', () {
       final c = AppTheme.light().extension<AppColors>()!;
       expect(c.primary, const Color(0xFF004AC6));
@@ -20,7 +36,7 @@ void main() {
       'blue foreground: the primary blue on light, a light blue on dark',
       () {
         expect(AppColors.light.primaryForeground, const Color(0xFF004AC6));
-        expect(AppColors.dark.primaryForeground, const Color(0xFF9FBDF0));
+        expect(AppColors.dark.primaryForeground, const Color(0xFF8DB4F8));
       },
     );
 
@@ -37,8 +53,8 @@ void main() {
       final c = AppTheme.dark().extension<AppColors>()!;
       expect(c.primary, const Color(0xFF2B6BE2));
       expect(c.primaryHover, const Color(0xFF2259C2));
-      expect(c.screen, const Color(0xFF0E1626));
-      expect(c.card, const Color(0xFF16213A));
+      expect(c.screen, const Color(0xFF0D1218));
+      expect(c.card, const Color(0xFF151B25));
       expect(c.onPrimary, const Color(0xFFFFFFFF));
     });
 
@@ -142,6 +158,6 @@ void main() {
         ),
       ),
     );
-    expect(card, const Color(0xFF16213A));
+    expect(card, const Color(0xFF151B25));
   });
 }
