@@ -1,10 +1,19 @@
-/// The groups the tests are listed under.
-enum TestGroup { screen, sound, sensors, connectivity, buttons }
+/// The groups the tests are listed under, in list order.
+enum TestGroup {
+  screen,
+  sound,
+  buttons,
+  sensors,
+  connectivity,
+  camera,
+  security,
+}
 
 /// How a test ends: the person confirms, or the test decides on its own.
 enum TestKind { confirm, auto }
 
-/// Every hardware test, in list order (which is also the "next test" order).
+/// Every hardware test, in list order (which is also the "next test" order):
+/// the tests of a group are contiguous and the groups follow [TestGroup].
 enum DeviceTest {
   display('tela', TestGroup.screen, TestKind.confirm, flutterOnly: true),
   touchscreen(
@@ -18,15 +27,15 @@ enum DeviceTest {
   earpiece('alto-falante-chamada', TestGroup.sound, TestKind.confirm),
   microphone('microfone', TestGroup.sound, TestKind.auto),
   vibration('vibracao', TestGroup.sound, TestKind.confirm),
-  lightSensor('sensor-de-luz', TestGroup.sensors, TestKind.auto),
-  proximity('proximidade', TestGroup.sensors, TestKind.auto),
-  accelerometer('acelerometro', TestGroup.sensors, TestKind.auto),
-  charging('carregamento', TestGroup.connectivity, TestKind.auto),
-  bluetooth('bluetooth', TestGroup.connectivity, TestKind.auto),
-  flashlight('lanterna', TestGroup.connectivity, TestKind.confirm),
-  fingerprint('digital', TestGroup.buttons, TestKind.auto),
   volumeUp('volume-mais', TestGroup.buttons, TestKind.auto),
-  volumeDown('volume-menos', TestGroup.buttons, TestKind.auto);
+  volumeDown('volume-menos', TestGroup.buttons, TestKind.auto),
+  proximity('proximidade', TestGroup.sensors, TestKind.auto),
+  lightSensor('sensor-de-luz', TestGroup.sensors, TestKind.auto),
+  accelerometer('acelerometro', TestGroup.sensors, TestKind.auto),
+  bluetooth('bluetooth', TestGroup.connectivity, TestKind.auto),
+  flashlight('lanterna', TestGroup.camera, TestKind.confirm),
+  fingerprint('digital', TestGroup.security, TestKind.auto),
+  charging('carregamento', TestGroup.security, TestKind.auto);
 
   const DeviceTest(
     this.slug,

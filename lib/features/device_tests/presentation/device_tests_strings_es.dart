@@ -123,10 +123,12 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
   @override
   String group(TestGroup group) => switch (group) {
     TestGroup.screen => 'Pantalla y toque',
-    TestGroup.sound => 'Sonido',
-    TestGroup.sensors => 'Sensores',
-    TestGroup.connectivity => 'Conexiones y energía',
-    TestGroup.buttons => 'Botones y biometría',
+    TestGroup.sound => 'Audio y vibración',
+    TestGroup.buttons => 'Botones',
+    TestGroup.sensors => 'Movimiento y sensores',
+    TestGroup.connectivity => 'Conectividad',
+    TestGroup.camera => 'Cámara y luz',
+    TestGroup.security => 'Seguridad y energía',
   };
 
   @override
