@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_plot_card.dart';
+import 'package:spectra/core/widgets/app_tone.dart';
 import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_gradient_scale.dart';
 import 'package:spectra/core/widgets/app_hero_card.dart';
@@ -82,15 +83,14 @@ void main() {
     expect(find.byType(AppGradientScale), findsNWidgets(4));
     expect(find.text('41 °C'), findsOneWidget);
     expect(find.text('31,4 °C'), findsOneWidget);
-    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     expect(chart.title, 'Temperatura da CPU');
-    expect(chart.size, AppChartSize.full);
     expect(chart.series.single.accent, AppAccent.orange);
-    expect(chart.value, '41');
-    expect(chart.unit, '°C');
-    expect(chart.caption, 'mín. 41 °C · máx. 41 °C · últimos 10 min');
-    expect(chart.startLabel, '−10 min');
-    expect(chart.endLabel, 'agora');
+    expect(find.text('°C'), findsWidgets);
+    expect(
+      find.text('mín. 41 °C · máx. 41 °C · últimos 10 min'),
+      findsOneWidget,
+    );
     // The state shows in the hero and in its tile; no threshold is drawn.
     expect(find.text(s.thermalNone), findsNWidgets(2));
     expect(find.text(s.inactive), findsOneWidget);

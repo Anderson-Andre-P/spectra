@@ -3,21 +3,23 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_chart_card.dart';
+import '../../../../core/widgets/app_plot_card.dart';
 import '../device_strings.dart';
 
 /// How much time a detail chart covers: the history the bloc keeps.
 enum DetailChartWindow { minute, tenMinutes }
 
-/// The full-width chart card of a detail screen: one series of [history]
-/// (oldest first) under the current reading, with the "mín. … · máx. …"
-/// caption taken from the history itself.
+/// The plot card of a detail screen: one series of [history] (oldest
+/// first) over three hairlines, the unit at the end of the title row and the
+/// "mín. … · máx. …" caption, taken from the history itself, under the plot.
 class DetailChartCard extends StatelessWidget {
   const DetailChartCard({
     super.key,
     required this.title,
-    required this.icon,
     required this.current,
     required this.unit,
     required this.history,
@@ -30,7 +32,6 @@ class DetailChartCard extends StatelessWidget {
   });
 
   final String title;
-  final IconData icon;
   final double? current;
 
   /// Unit of every figure: "%" or "°C".
@@ -47,7 +48,7 @@ class DetailChartCard extends StatelessWidget {
   /// Colours the line from the accent palette instead of the blue.
   final AppAccent? accent;
 
-  /// Which series fill the area under their line.
+  /// Whether the area under the line is filled (any fill but none).
   final AppChartFill fill;
 
   static String _figure(double v, String unit) =>
@@ -56,6 +57,7 @@ class DetailChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
+    final c = context.colors;
     final now = current;
     final finite = history.where((v) => v.isFinite);
     final windowLabel = switch (window) {
@@ -72,14 +74,11 @@ class DetailChartCard extends StatelessWidget {
     final value = now == null
         ? DeviceStrings.unavailable
         : formatDecimal(now, digits: 0);
-    return AppChartCard(
+    return AppPlotCard(
       title: title,
-      icon: icon,
-      value: value,
-      unit: now == null ? null : unit,
-      caption: caption,
+      trailing: AppPlotCard.unit(context, unit),
       series: [AppChartSeries(points: history, accent: accent)],
-      fill: fill,
+      fill: fill != AppChartFill.none,
       semanticLabel: switch (unavailableLabel) {
         final notice? => [title, notice].join(', '),
         null => s.chartSemantics(
@@ -88,16 +87,16 @@ class DetailChartCard extends StatelessWidget {
           caption,
         ),
       },
-      size: AppChartSize.full,
-      collectingLabel:
+      notice:
           unavailableLabel ?? (history.length < 2 ? s.collectingData : null),
       minY: minY,
       maxY: maxY,
-      startLabel: switch (window) {
-        DetailChartWindow.minute => s.axisMinute,
-        DetailChartWindow.tenMinutes => s.axisTenMinutes,
-      },
-      endLabel: s.axisNow,
+      footer: Text(
+        caption,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.chartCaption.copyWith(color: c.textMuted),
+      ),
     );
   }
 }

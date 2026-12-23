@@ -2,10 +2,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_chart_card.dart';
 import '../../../../core/widgets/app_chip.dart';
 import '../../../../core/widgets/app_hero_card.dart';
+import '../../../../core/widgets/app_plot_card.dart';
 import '../../../../core/widgets/app_section_card.dart';
 import '../../application/section_bloc.dart';
 import '../../domain/entities/gpu_info.dart';
@@ -59,7 +62,6 @@ class GpuPage extends StatelessWidget {
           if (history.isNotEmpty)
             DetailChartCard(
               title: s.gpuUsageChart,
-              icon: Icons.developer_board,
               current: usage,
               unit: '%',
               history: history,
@@ -70,23 +72,21 @@ class GpuPage extends StatelessWidget {
               fill: AppChartFill.all,
             ),
           if (_hasPlot(clock))
-            AppChartCard(
+            AppPlotCard(
               title: s.gpuClock,
-              icon: Icons.speed,
-              value: mhz == null
-                  ? DeviceStrings.unavailable
-                  : formatDecimal(mhz, digits: 0),
-              unit: mhz == null ? null : 'MHz',
-              caption: maxMhz == null
+              trailing: mhz == null
                   ? null
-                  : s.maxFrequency(DeviceFormat.frequencyMhz(maxMhz)),
-              size: AppChartSize.full,
+                  : Text(
+                      '${formatDecimal(mhz, digits: 0)} MHz',
+                      maxLines: 1,
+                      style: AppTypography.rowTitle.copyWith(
+                        color: context.colors.textPrimary,
+                      ),
+                    ),
               minY: 0,
               maxY: maxMhz,
-              fill: AppChartFill.all,
+              fill: true,
               semanticLabel: s.gpuClock,
-              startLabel: s.axisMinute,
-              endLabel: s.axisNow,
               series: [
                 AppChartSeries(
                   points: clock,
@@ -94,6 +94,15 @@ class GpuPage extends StatelessWidget {
                   stepped: true,
                 ),
               ],
+              footer: maxMhz == null
+                  ? null
+                  : Text(
+                      s.maxFrequency(DeviceFormat.frequencyMhz(maxMhz)),
+                      maxLines: 1,
+                      style: AppTypography.chartCaption.copyWith(
+                        color: context.colors.textMuted,
+                      ),
+                    ),
             ),
           if (stack.isNotEmpty)
             AppSectionCard(

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/theme/app_colors.dart';
-import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_plot_card.dart';
 import 'package:spectra/core/widgets/app_chip.dart';
 import 'package:spectra/core/widgets/app_hero_card.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
@@ -38,15 +38,13 @@ void main() {
     );
     expect(find.text('MALI-G715'), findsOneWidget);
     expect(find.byKey(AppHeroCard.liveKey), findsOneWidget);
-    expect(find.text('24', findRichText: true), findsNWidgets(2));
+    expect(find.text('24', findRichText: true), findsOneWidget);
     expect(find.text('848 MHz'), findsOneWidget);
-    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     expect(chart.title, 'Uso da GPU');
-    expect(chart.size, AppChartSize.full);
     expect(chart.series.single.accent, AppAccent.sky);
-    expect(chart.fill, AppChartFill.all);
-    expect(chart.caption, 'mín. 24 % · máx. 24 % · últimos 60 s');
-    expect(chart.endLabel, 'agora');
+    expect(chart.fill, isTrue);
+    expect(find.text('mín. 24 % · máx. 24 % · últimos 60 s'), findsOneWidget);
     // The graphics stack, one chip each.
     final chips = tester
         .widgetList<AppChip>(find.byType(AppChip))
@@ -74,7 +72,7 @@ void main() {
     );
     expect(
       find.byWidgetPredicate(
-        (w) => w is AppChartCard && w.title == const DeviceStringsPt().gpuClock,
+        (w) => w is AppPlotCard && w.title == const DeviceStringsPt().gpuClock,
       ),
       findsNothing,
     );
@@ -85,13 +83,17 @@ void main() {
     await tester.pump();
     await tester.pump();
     final clock = tester
-        .widgetList<AppChartCard>(find.byType(AppChartCard))
+        .widgetList<AppPlotCard>(find.byType(AppPlotCard))
         .firstWhere((c) => c.title == const DeviceStringsPt().gpuClock);
     expect(clock.series.single.stepped, isTrue);
     expect(clock.series.single.accent, AppAccent.indigo);
-    expect(clock.value, '848');
-    expect(clock.unit, 'MHz');
-    expect(clock.caption, 'máx. 890 MHz');
+    expect(clock.fill, isTrue);
+    // The current clock at the end of the title row, the top one below.
+    expect(
+      find.descendant(of: find.byWidget(clock), matching: find.text('848 MHz')),
+      findsOneWidget,
+    );
+    expect(find.text('máx. 890 MHz'), findsOneWidget);
   });
 
   testBothThemes('GPU without readings shows dashes and no chart', (
@@ -105,7 +107,7 @@ void main() {
       dark: dark,
     );
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
-    expect(find.byType(AppChartCard), findsNothing);
+    expect(find.byType(AppPlotCard), findsNothing);
     expect(find.text('ADRENO'), findsOneWidget);
   });
 }

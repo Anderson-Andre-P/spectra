@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,12 +6,19 @@ import 'package:spectra/core/l10n/app_language.dart';
 import 'package:spectra/core/error/result.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/usecase/usecase.dart';
+import 'package:spectra/features/device/application/dashboard_bloc.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_en.dart';
 import 'package:spectra/features/device/presentation/device_strings_es.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
+
+class _MockDashboard extends MockBloc<DashboardEvent, DashboardState>
+    implements DashboardBloc {
+  @override
+  DashboardState get state => const DashboardState();
+}
 
 /// Every member of [s], called with sample arguments.
 List<String> _everyMember(DeviceStrings s) => [
@@ -286,9 +294,15 @@ void main() {
           locale: value,
           supportedLocales: AppLanguage.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: BlocProvider(
-            create: (_) =>
-                SectionBloc<CpuInfo>(_FixedCpu())..add(const SectionStarted()),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<DashboardBloc>(create: (_) => _MockDashboard()),
+              BlocProvider(
+                create: (_) =>
+                    SectionBloc<CpuInfo>(_FixedCpu())
+                      ..add(const SectionStarted()),
+              ),
+            ],
             child: CpuPage(onBack: () {}, onOpenCores: () {}),
           ),
         ),

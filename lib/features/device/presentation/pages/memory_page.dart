@@ -101,7 +101,6 @@ class MemoryPage extends StatelessWidget {
           if (history.isNotEmpty)
             DetailChartCard(
               title: s.usage,
-              icon: Icons.sd_card,
               current: ratio == null ? null : ratio * 100,
               unit: '%',
               history: history,

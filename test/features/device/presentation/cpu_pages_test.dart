@@ -3,9 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/widgets/app_bar_meter.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_plot_card.dart';
 import 'package:spectra/core/widgets/app_hero_card.dart';
 import 'package:spectra/core/widgets/app_range_bar.dart';
+import 'package:spectra/features/device/application/dashboard_bloc.dart';
 import 'package:spectra/features/device/domain/entities/cpu_info.dart';
+import 'package:spectra/features/device/domain/entities/reading_sample.dart';
+import 'package:spectra/features/device/domain/reading_history.dart';
 import 'package:spectra/features/device/application/section_bloc.dart';
 import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
@@ -13,7 +17,6 @@ import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_cores_page.dart';
 import 'package:spectra/features/device/presentation/pages/cpu_page.dart';
 
-import '../../../helpers/blue_chart.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
 
@@ -67,23 +70,80 @@ void main() {
     expect(find.byKey(AppBarMeter.barKey), findsNWidgets(3));
     expect(find.text('Desempenho · 1'), findsOneWidget);
     expect(find.text('Eficiência · 2'), findsOneWidget);
-    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     expect(chart.title, 'Uso da CPU');
-    expect(chart.size, AppChartSize.full);
     expect(chart.series.single.shade, AppChartShade.primary);
-    expectBlueChart(tester, find.byType(AppChartCard), dark: dark);
-    expect(chart.value, '38');
-    expect(chart.unit, '%');
-    expect(chart.caption, 'mín. 38 % · máx. 38 % · últimos 60 s');
-    expect(chart.startLabel, '−60 s');
-    expect(chart.endLabel, 'agora');
-    expect(chart.collectingLabel, 'Coletando dados…');
+    expect(find.text('mín. 38 % · máx. 38 % · últimos 60 s'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppPlotCard), matching: find.text('%')),
+      findsOneWidget,
+    );
+    expect(chart.notice, 'Coletando dados…');
 
     final link = find.text(const DeviceStringsPt().perCoreFrequency);
     await tester.ensureVisible(link);
     await tester.pump();
     await tester.tap(link);
     expect(cores, 1);
+  });
+
+  testBothThemes('the cores are slim bars with the load above and the index '
+      'and clock below, in the colour of their cluster', (tester, dark) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      _cpu,
+      CpuPage(onBack: () {}, onOpenCores: () {}),
+      dark: dark,
+    );
+    final meter = tester.widget<AppBarMeter>(find.byType(AppBarMeter));
+    expect(meter.gradient, isTrue);
+    expect(meter.labels, ['C0', 'C1', 'C2']);
+    expect(meter.subLabels, ['2,91', '1,19', '2,37']);
+    expect(meter.topLabels, ['100', '50', '100']);
+    // Two tiers: the fast core is the performance one, the rest efficiency.
+    expect(meter.accents, [AppAccent.blue, AppAccent.green, AppAccent.green]);
+  });
+
+  group('the temperature box on the hero', () {
+    Future<void> pumpWith(
+      WidgetTester tester,
+      bool dark,
+      Map<Reading, ReadingSeries> series,
+    ) => pumpSection<CpuInfo>(
+      tester,
+      _cpu,
+      CpuPage(onBack: () {}, onOpenCores: () {}),
+      dark: dark,
+      dashboard: DashboardState(series: series),
+    );
+
+    testBothThemes('shows the CPU temperature', (tester, dark) async {
+      await pumpWith(tester, dark, {
+        Reading.cpuTemp: const ReadingSeries(points: [], current: 41.2),
+        Reading.batteryTemp: const ReadingSeries(points: [], current: 30),
+      });
+      final box = tester.widget<AppHeroStatBox>(find.byType(AppHeroStatBox));
+      expect(box.label, 'Temp');
+      expect(box.value, '41°C');
+    });
+
+    testBothThemes('falls back to the battery when the phone hides the CPU '
+        'sensor, and says so', (tester, dark) async {
+      await pumpWith(tester, dark, {
+        Reading.batteryTemp: const ReadingSeries(points: [], current: 25.4),
+      });
+      final box = tester.widget<AppHeroStatBox>(find.byType(AppHeroStatBox));
+      expect(box.label, const DeviceStringsPt().battery);
+      expect(box.value, '25°C');
+    });
+
+    testBothThemes('is left out when the phone gives neither', (
+      tester,
+      dark,
+    ) async {
+      await pumpWith(tester, dark, const {});
+      expect(find.byType(AppHeroStatBox), findsNothing);
+    });
   });
 
   testBothThemes('an estimate from the cores is titled as the load', (
@@ -97,7 +157,7 @@ void main() {
       dark: dark,
       sample: (c) => c.usagePercent,
     );
-    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     expect(chart.title, const DeviceStringsPt().cpuLoadChart);
     expect(chart.semanticLabel, startsWith('Carga da CPU'));
   });
@@ -113,7 +173,7 @@ void main() {
       dark: dark,
       sample: (c) => c.usagePercent,
     );
-    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     expect(chart.title, const DeviceStringsPt().cpuUsageChart);
   });
 
@@ -124,7 +184,7 @@ void main() {
       cores: [CpuCore(index: 0, maxKhz: 2000, curKhz: 2000)],
     );
 
-    Future<AppChartCard> readTimes(
+    Future<AppPlotCard> readTimes(
       WidgetTester tester,
       int reads,
       bool dark,
@@ -144,22 +204,24 @@ void main() {
         await tester.pump();
         await tester.pump();
       }
-      return tester.widget<AppChartCard>(find.byType(AppChartCard));
+      return tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     }
 
     testBothThemes('shows no value from the core speeds', (tester, dark) async {
       final chart = await readTimes(tester, 1, dark);
-      expect(chart.value, DeviceStrings.unavailable);
-      expect(chart.unit, isNull);
+      // The hero's value is a dash, not a load made of the core speeds.
+      expect(
+        tester.widget<AppHeroCard>(find.byType(AppHeroCard)).value,
+        DeviceStrings.unavailable,
+      );
       // One read never decides: still collecting.
-      expect(chart.collectingLabel, const DeviceStringsPt().collectingData);
+      expect(chart.notice, const DeviceStringsPt().collectingData);
     });
 
     testBothThemes('says it is unavailable once two reads gave nothing, as '
         'the Home does', (tester, dark) async {
       final chart = await readTimes(tester, 2, dark);
-      expect(chart.value, DeviceStrings.unavailable);
-      expect(chart.collectingLabel, const DashboardStringsPt().unavailableHere);
+      expect(chart.notice, const DashboardStringsPt().unavailableHere);
       expect(chart.semanticLabel, 'Uso da CPU, Indisponível neste aparelho');
       expect(find.text('Indisponível neste aparelho'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -178,16 +240,19 @@ void main() {
       sample: (c) => c.usagePercent,
       lanes: [(c) => c.groupLoadPercent(0), (c) => c.groupLoadPercent(1)],
     );
-    expect(find.byType(AppChartCard), findsOneWidget);
+    // One read: the usage card stands in for the clusters.
+    expect(
+      tester.widget<AppPlotCard>(find.byType(AppPlotCard)).title,
+      'Uso da CPU',
+    );
     tester
         .element(find.byType(CpuPage))
         .read<SectionBloc<CpuInfo>>()
         .add(const SectionTicked());
     await tester.pump();
     await tester.pump();
-    final chart = tester
-        .widgetList<AppChartCard>(find.byType(AppChartCard))
-        .firstWhere((c) => c.title == const DeviceStringsPt().loadByCluster);
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
+    expect(chart.title, const DeviceStringsPt().loadByCluster);
     expect(chart.series.map((s) => s.accent), [
       AppAccent.blue,
       AppAccent.green,

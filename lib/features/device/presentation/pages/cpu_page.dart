@@ -8,6 +8,7 @@ import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_bar_meter.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_chart_card.dart';
+import '../../../../core/widgets/app_plot_card.dart';
 import '../../../../core/widgets/app_hero_card.dart';
 import '../../../../core/widgets/app_icon_box.dart';
 import '../../../../core/widgets/app_list_tile.dart';
@@ -16,6 +17,7 @@ import '../../../../core/widgets/app_section_card.dart';
 import '../../application/dashboard_bloc.dart';
 import '../../application/section_bloc.dart';
 import '../../domain/entities/cpu_info.dart';
+import '../../domain/entities/reading_sample.dart';
 import '../dashboard_strings.dart';
 import '../cpu_clusters.dart';
 import '../device_format.dart';
@@ -80,6 +82,20 @@ class CpuPage extends StatelessWidget {
     return formatFrequencyKhz(cur.reduce((a, b) => a + b) / cur.length);
   }
 
+  /// The CPU's temperature in a box at the end of the hero: the battery's
+  /// when the phone hides the CPU sensor, nothing when it gives neither.
+  static Widget? _temperature(BuildContext context, DeviceStrings s) {
+    final series = context.select((DashboardBloc b) => b.state.series);
+    final cpu = series[Reading.cpuTemp]?.current;
+    final battery = series[Reading.batteryTemp]?.current;
+    final value = cpu ?? battery;
+    if (value == null) return null;
+    return AppHeroStatBox(
+      label: cpu == null ? s.battery : s.tempShort,
+      value: '${formatDecimal(value, digits: 0)}°C',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
@@ -104,10 +120,12 @@ class CpuPage extends StatelessWidget {
               if (average.isNotEmpty) average,
             ].join(' · '),
             liveLabel: s.live,
+            trailing: _temperature(context, s),
           ),
           if (cpu.cores.isNotEmpty)
             AppSectionCard(
               title: s.coresLive,
+              trailing: s.loadAndClock,
               children: [
                 _CoreBars(clusters: clusters),
                 Wrap(
@@ -120,37 +138,14 @@ class CpuPage extends StatelessWidget {
                 ),
               ],
             ),
-          DetailChartCard(
-            unavailableLabel: _neverGiven(context, cpu, history)
-                ? DashboardStrings.of(context).unavailableHere
-                : null,
-            // Android 8+ gives only an estimate from the cores' speed.
-            title: cpu.usageSource == CpuUsageSource.frequency
-                ? s.cpuLoadChart
-                : s.cpuUsageChart,
-            icon: Icons.memory,
-            current: cpu.usagePercent,
-            unit: '%',
-            history: history,
-            window: DetailChartWindow.minute,
-            minY: 0,
-            maxY: 100,
-          ),
           if (clusters.length > 1 && _hasPlot(lanes))
-            AppChartCard(
+            AppPlotCard(
               title: s.loadByCluster,
-              icon: Icons.memory,
-              value: usage == null
-                  ? DeviceStrings.unavailable
-                  : formatDecimal(usage, digits: 0),
-              unit: usage == null ? null : '%',
-              size: AppChartSize.full,
+              trailing: AppPlotCard.unit(context, '%'),
               minY: 0,
               maxY: 100,
-              fill: AppChartFill.none,
+              height: AppSizes.chartPlotLanes,
               semanticLabel: s.loadByCluster,
-              startLabel: s.axisMinute,
-              endLabel: s.axisNow,
               series: [
                 for (final (i, c) in clusters.indexed)
                   if (i < lanes.length)
@@ -160,6 +155,22 @@ class CpuPage extends StatelessWidget {
                       legend: c.kind.label(s),
                     ),
               ],
+            )
+          else
+            DetailChartCard(
+              unavailableLabel: _neverGiven(context, cpu, history)
+                  ? DashboardStrings.of(context).unavailableHere
+                  : null,
+              // Android 8+ gives only an estimate from the cores' speed.
+              title: cpu.usageSource == CpuUsageSource.frequency
+                  ? s.cpuLoadChart
+                  : s.cpuUsageChart,
+              current: cpu.usagePercent,
+              unit: '%',
+              history: history,
+              window: DetailChartWindow.minute,
+              minY: 0,
+              maxY: 100,
             ),
           if (clusters.any((c) => c.maxKhz != null))
             AppSectionCard(
@@ -202,32 +213,46 @@ class CpuPage extends StatelessWidget {
       lanes.any((l) => l.length > 1 && l.any((v) => v != null));
 }
 
-/// One vertical bar per core, the cores of a cluster in the cluster's
-/// colour, side by side in cluster order.
+/// One slim vertical bar per core, the cores of a cluster in the cluster's
+/// colour, side by side in cluster order: the load above, the core's index
+/// and its clock below.
 class _CoreBars extends StatelessWidget {
   const _CoreBars({required this.clusters});
 
   final List<CpuCluster> clusters;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      for (final (i, c) in clusters.indexed) ...[
-        if (i > 0) SizedBox(width: AppSpacing.md),
-        Expanded(
-          flex: c.cores.length,
-          child: AppBarMeter(
-            accent: c.kind.accent,
-            values: [
-              for (final core in c.cores) core.online == false ? 0 : core.load,
-            ],
-            labels: [for (final core in c.cores) 'C${core.index}'],
-          ),
-        ),
+  Widget build(BuildContext context) {
+    final cores = [for (final c in clusters) ...c.cores];
+    final accents = [
+      for (final c in clusters)
+        for (final _ in c.cores) c.kind.accent,
+    ];
+    double? load(CpuCore core) => core.online == false ? 0 : core.load;
+    return AppBarMeter(
+      accents: accents,
+      gradient: true,
+      values: [for (final core in cores) load(core)],
+      topLabels: [
+        for (final core in cores)
+          switch (load(core)) {
+            final v? => formatDecimal(v * 100, digits: 0),
+            null => DeviceStrings.unavailable,
+          },
       ],
-    ],
-  );
+      labels: [for (final core in cores) 'C${core.index}'],
+      subLabels: [
+        for (final core in cores)
+          switch (core.curKhz) {
+            final khz? when core.online != false => formatDecimal(
+              khz / 1000000,
+              digits: 2,
+            ),
+            _ => DeviceStrings.unavailable,
+          },
+      ],
+    );
+  }
 }
 
 class _ClusterKey extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/theme/app_colors.dart';
-import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_plot_card.dart';
 import 'package:spectra/core/widgets/app_range_bar.dart';
 import 'package:spectra/core/widgets/app_segment_bar.dart';
 import 'package:spectra/features/device/domain/entities/memory_info.dart';
@@ -66,9 +66,9 @@ void main() {
       closeTo(.2, .001),
     );
     expect(find.text('512 MB'), findsOneWidget);
-    final chart = tester.widget<AppChartCard>(find.byType(AppChartCard));
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
     expect(chart.series.single.accent, AppAccent.indigo);
-    expect(chart.unit, '%');
+    expect(chart.fill, isTrue);
   });
 
   testBothThemes('memory with no swap shows no swap total', (
@@ -88,7 +88,7 @@ void main() {
     );
     expect(find.text(_pt.zramSwap.toUpperCase()), findsOneWidget);
     expect(find.textContaining('de 0'), findsNothing);
-    expect(find.byType(AppChartCard), findsNothing);
+    expect(find.byType(AppPlotCard), findsNothing);
   });
 
   testBothThemes('memory without readings shows dashes, not a crash', (
