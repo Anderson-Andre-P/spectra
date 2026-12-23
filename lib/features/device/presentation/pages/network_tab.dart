@@ -127,6 +127,9 @@ class NetworkTab extends StatelessWidget {
               title: s.wifi,
               name: DeviceFormat.text(wifi.ssid),
               level: signalBars(wifi.signalLevel),
+              levelLabel: wifi.rssiDbm == null
+                  ? null
+                  : '${s.signal} ${signalLabel(s, wifi.signalLevel)}',
               history: history,
               action: wifiAction == null ? null : _linkFor(wifiAction),
               quality: _detail(s, t, wifi),
@@ -135,8 +138,7 @@ class NetworkTab extends StatelessWidget {
                   AppChip(label: t.ghz(formatDecimal(f / 1000, digits: 0))),
                 if (wifi.linkSpeedMbps != null)
                   AppChip(label: t.mbps(wifi.linkSpeedMbps!)),
-                if (wifi.rssiDbm != null)
-                  AppChip(label: _dbm(wifi.rssiDbm)),
+                if (wifi.rssiDbm != null) AppChip(label: _dbm(wifi.rssiDbm)),
                 if (wifi.standard != null)
                   AppChip(
                     label: _generation(wifi.standard),
@@ -152,14 +154,13 @@ class NetworkTab extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      [?cell?.carrier, ?tech].join(' · ').ifEmpty(
-                        DeviceStrings.unavailable,
-                      ),
+                      [
+                        ?cell?.carrier,
+                        ?tech,
+                      ].join(' · ').ifEmpty(DeviceStrings.unavailable),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title.copyWith(
-                        color: c.textPrimary,
-                      ),
+                      style: AppTypography.title.copyWith(color: c.textPrimary),
                     ),
                   ),
                   SizedBox(width: AppSpacing.sm),
@@ -172,6 +173,7 @@ class NetworkTab extends StatelessWidget {
                 AppProgressBar(
                   value: SystemFormat.signalShare(dbm),
                   color: c.accent(AppAccent.emerald),
+                  track: c.track,
                 ),
               Text(
                 dbm == null
@@ -212,11 +214,7 @@ class NetworkTab extends StatelessWidget {
   static String _generation(String? v) => standardLabel(v).split(' (').first;
 
   /// The channel and the signal quality under the network name.
-  static String? _detail(
-    DeviceStrings s,
-    SystemStrings t,
-    WifiLink wifi,
-  ) {
+  static String? _detail(DeviceStrings s, SystemStrings t, WifiLink wifi) {
     final parts = [
       if (wifi.channel case final ch?) t.channel(ch),
       if (wifi.rssiDbm != null) signalLabel(s, wifi.signalLevel),

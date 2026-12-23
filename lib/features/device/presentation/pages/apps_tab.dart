@@ -229,7 +229,11 @@ class _LargestRow extends StatelessWidget {
                 ],
               ),
               SizedBox(height: AppSpacing.xsPlus),
-              AppProgressBar(value: share, color: c.accent(accent)),
+              AppProgressBar(
+                value: share,
+                color: c.accent(accent),
+                track: c.track,
+              ),
             ],
           ),
         ),

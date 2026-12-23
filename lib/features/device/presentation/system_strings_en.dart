@@ -83,6 +83,8 @@ class SystemStringsEn extends SystemStrings {
   @override
   String get playServicesShort => 'Play Services';
   @override
+  String get locale => 'Locale';
+  @override
   String get ipv4 => 'IPv4';
   @override
   String get ipv6 => 'IPv6';

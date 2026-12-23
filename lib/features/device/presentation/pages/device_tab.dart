@@ -69,7 +69,7 @@ class DeviceTab extends StatelessWidget {
               (s.abis, DeviceFormat.list(d.abis)),
               (t.screen, screen(d)),
               (t.density, dpi == null ? DeviceStrings.unavailable : '$dpi dpi'),
-              (s.language, DeviceFormat.text(d.language)),
+              (t.locale, DeviceFormat.text(d.language)),
             ],
           ),
         ]);

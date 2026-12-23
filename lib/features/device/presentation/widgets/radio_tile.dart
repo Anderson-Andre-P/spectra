@@ -33,7 +33,10 @@ class RadioTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final detail = this.detail;
-    return MergeSemantics(
+    return Semantics(
+      container: true,
+      label: [name, state, ?detail].join(', '),
+      excludeSemantics: true,
       child: AppCard(
         radius: AppRadius.brXl,
         child: Column(

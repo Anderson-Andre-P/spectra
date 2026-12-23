@@ -122,9 +122,9 @@ class ActionLink extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minWidth: AppSizes.minTouchTarget,
-          minHeight: AppSizes.minTouchTarget,
+        constraints: BoxConstraints(
+          minWidth: AppSizes.field,
+          minHeight: AppSizes.field,
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.only(

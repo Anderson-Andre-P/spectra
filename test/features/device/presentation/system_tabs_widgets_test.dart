@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spectra/core/widgets/app_chip.dart';
 import 'package:spectra/core/widgets/app_info_rows.dart';
+import 'package:spectra/core/widgets/app_signal_bars.dart';
 import 'package:spectra/features/device/presentation/system_format.dart';
 import 'package:spectra/features/device/presentation/system_strings.dart';
 import 'package:spectra/features/device/presentation/system_strings_en.dart';
@@ -28,7 +30,10 @@ void main() {
       expect(s.largestApps, isNotEmpty);
       expect(s.radiosDetail, isNotEmpty);
     }
-    expect(const SystemStringsPt().radioOn, isNot(const SystemStringsEn().radioOn));
+    expect(
+      const SystemStringsPt().radioOn,
+      isNot(const SystemStringsEn().radioOn),
+    );
   });
 
   test('formats the patch, the ids and the signal', () {
@@ -85,7 +90,10 @@ void main() {
     expect(find.byKey(DevicePhoneCard.frameKey), findsOneWidget);
   });
 
-  testBothThemes('RadioTile shows name, state and detail', (tester, dark) async {
+  testBothThemes('RadioTile shows name, state and detail', (
+    tester,
+    dark,
+  ) async {
     await pumpApp(
       tester,
       const RadioTile(name: 'NFC', state: 'On', detail: 'Reader'),
@@ -119,5 +127,78 @@ void main() {
     );
     expect(find.byKey(WifiCard.chartKey), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
+  });
+
+  testBothThemes('the widgets hold at text scale 1.3 without overflow', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+        child: SizedBox(
+          width: 360,
+          child: ListView(
+            children: const [
+              WifiCard(
+                title: 'Wi-Fi',
+                name: 'Home-5G with a rather long name',
+                quality: 'Channel 36 · Excellent',
+                level: 3,
+                history: [-50, -52, -49],
+                chips: [
+                  AppChip(label: '5 GHz'),
+                  AppChip(label: '866 Mbps'),
+                ],
+              ),
+              DevicePhoneCard(
+                overline: 'Your device',
+                name: 'Pixel 8 Pro',
+                subtitle: 'Google · husky',
+                chips: ['Tensor G3', '12 GB'],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: RadioTile(
+                      name: 'Wi-Fi Direct',
+                      state: 'Not supported',
+                      detail: 'Wi-Fi 6E (802.11ax)',
+                    ),
+                  ),
+                  Expanded(
+                    child: RadioTile(
+                      name: 'NFC',
+                      state: 'On',
+                      detail: 'Reader',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      dark: dark,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testBothThemes('signal bars and radio tiles speak', (tester, dark) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(
+      tester,
+      const Column(
+        children: [
+          AppSignalBars(level: 3, semanticLabel: 'Signal Excellent'),
+          RadioTile(name: 'NFC', state: 'On', detail: 'Reader'),
+        ],
+      ),
+      dark: dark,
+    );
+    expect(find.bySemanticsLabel('Signal Excellent'), findsOneWidget);
+    expect(find.bySemanticsLabel('NFC, On, Reader'), findsOneWidget);
+    handle.dispose();
   });
 }

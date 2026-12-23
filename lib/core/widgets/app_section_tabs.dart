@@ -105,7 +105,7 @@ class _Pill extends StatelessWidget {
             shadows: const <BoxShadow>[],
           ),
           builder: (context, state) => SizedBox(
-            height: AppSizes.minTouchTarget,
+            height: AppSizes.field,
             child: Center(
               child: DecoratedBox(
                 key: selected ? AppSectionTabs.activeKey : null,

@@ -53,6 +53,7 @@ abstract class SystemStrings {
   /// Abbreviated month names, January first.
   List<String> get monthsShort;
   String get playServicesShort;
+  String get locale;
   String get ipv4;
   String get ipv6;
   String get gateway;

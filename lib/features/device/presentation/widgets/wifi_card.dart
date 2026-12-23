@@ -20,6 +20,7 @@ class WifiCard extends StatelessWidget {
     required this.name,
     this.quality,
     this.level = 0,
+    this.levelLabel,
     this.history = const [],
     this.chips = const [],
     this.action,
@@ -31,6 +32,9 @@ class WifiCard extends StatelessWidget {
 
   /// Lit signal bars, 0 to 4.
   final int level;
+
+  /// What a screen reader says for the signal bars ("Excellent").
+  final String? levelLabel;
 
   /// The signal in dBm, oldest first.
   final List<double> history;
@@ -87,7 +91,7 @@ class WifiCard extends StatelessWidget {
                 ),
               ),
               SizedBox(width: AppSpacing.md),
-              AppSignalBars(level: level),
+              AppSignalBars(level: level, semanticLabel: levelLabel),
             ],
           ),
           ?action,
