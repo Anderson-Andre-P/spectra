@@ -32,7 +32,10 @@ void main() {
           ),
         );
         // The title is the selected tab's name, as designed.
-        expect(find.text(const DeviceStringsPt().tabSystemInfo), findsNWidgets(2));
+        expect(
+          find.text(const DeviceStringsPt().tabSystemInfo),
+          findsNWidgets(2),
+        );
         for (final tab in SystemTab.values.skip(1)) {
           expect(find.text(tab.label(const DeviceStringsPt())), findsOneWidget);
         }

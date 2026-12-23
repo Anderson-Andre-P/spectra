@@ -22,7 +22,10 @@ void main() {
       t.radioOff,
       AppTone.neutral,
     ));
-    expect(WirelessTab.switchState(s, t, false, null), (s.notSupported, AppTone.neutral));
+    expect(WirelessTab.switchState(s, t, false, null), (
+      s.notSupported,
+      AppTone.neutral,
+    ));
     expect(WirelessTab.switchState(s, t, null, null), (
       DeviceStrings.unavailable,
       AppTone.neutral,
