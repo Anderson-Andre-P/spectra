@@ -45,14 +45,15 @@ class _AppSectionTabsState extends State<AppSectionTabs> {
     if (old.selected != widget.selected) _showActive();
   }
 
-  /// Scrolls the selected pill into view, once the frame has laid it out.
+  /// Scrolls the selected pill into view if it is not (a visible one stays
+  /// where it is), once the frame has laid it out.
   void _showActive() => WidgetsBinding.instance.addPostFrameCallback((_) {
     final context = _active.currentContext;
     if (!mounted || context == null) return;
     Scrollable.ensureVisible(
       context,
       duration: AppDurations.toggle,
-      alignment: .5,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
     );
   });
 
