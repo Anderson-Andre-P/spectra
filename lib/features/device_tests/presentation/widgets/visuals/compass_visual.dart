@@ -113,11 +113,12 @@ class CompassPainter extends CustomPainter {
           ..color = major ? tick : tickMinor,
       );
     }
+    // Top-left corner of each letter, as designed.
     const spots = [
-      Offset(100, 30),
-      Offset(172, 100),
-      Offset(100, 172),
-      Offset(28, 100),
+      Offset(93, 22),
+      Offset(166, 92),
+      Offset(94, 164),
+      Offset(20, 92),
     ];
     for (final (i, letter) in letters.indexed) {
       final painter = TextPainter(
@@ -129,10 +130,7 @@ class CompassPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      painter.paint(
-        canvas,
-        spots[i] - Offset(painter.width / 2, painter.height / 2),
-      );
+      painter.paint(canvas, spots[i]);
     }
     Offset at(double r, double t) =>
         _centre +
@@ -158,7 +156,7 @@ class CompassPainter extends CustomPainter {
     canvas.drawCircle(_centre, 7, Paint()..color = hub);
     canvas.drawCircle(
       _centre,
-      5.5,
+      7,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
