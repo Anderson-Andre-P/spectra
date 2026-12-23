@@ -31,12 +31,12 @@ void main() {
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget);
     }
-    expect(find.byIcon(Icons.space_dashboard), findsOneWidget);
+    expect(find.byIcon(Icons.home), findsOneWidget);
     expect(find.byIcon(Icons.tune), findsOneWidget);
-    expect(find.byIcon(Icons.insights), findsOneWidget);
+    expect(find.byIcon(Icons.show_chart), findsOneWidget);
     expect(find.byIcon(Icons.info), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.insights));
+    await tester.tap(find.byIcon(Icons.show_chart));
     expect(tapped, 2);
     handle.dispose();
   });
