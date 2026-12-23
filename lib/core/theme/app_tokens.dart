@@ -458,6 +458,9 @@ abstract final class AppOpacity {
 
   /// The primary fill under each finger of the multitouch test (frame 40).
   static const double testFinger = .22;
+
+  /// Top of the fade under an area chart line.
+  static const double areaTop = .25;
 }
 
 /// Motion tokens.
