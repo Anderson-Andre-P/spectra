@@ -52,7 +52,7 @@ abstract final class AppSpacing {
 
   /// Horizontal margin of every screen.
   /// Padding of a hero card (frame: 20 20 20 24).
-  static EdgeInsets get hero => EdgeInsets.fromLTRB(xl, xl, xl, x2l);
+  static EdgeInsets get hero => EdgeInsets.fromLTRB(x2l, xl, xl, xl);
 
   static EdgeInsets get screen => EdgeInsets.symmetric(horizontal: xl);
 }
@@ -324,6 +324,9 @@ abstract final class AppSizes {
   static double get metricIcon => 24.r;
   static double get metricBar => 6.r;
 
+  /// The bar of a core on the cores page.
+  static double get coreBar => 10.r;
+
   /// Width of the load figure at the end of a core's row.
   static double get coreLoadText => 40.w;
 
@@ -410,6 +413,10 @@ abstract final class AppSizes {
   /// A donut chart and its stroke.
   static double get donut => 140.r;
   static double get donutStroke => 18.r;
+
+  /// The donut of the Storage page (frame 07) and its stroke.
+  static double get donutLarge => 170.r;
+  static double get donutLargeStroke => 22.r;
 
   /// Gap between two donut / segment slices, in degrees and in logical
   /// pixels.
