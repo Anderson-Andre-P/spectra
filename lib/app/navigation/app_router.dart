@@ -42,6 +42,7 @@ import '../../features/device/presentation/pages/memory_page.dart';
 import '../../features/device/presentation/pages/overview_page.dart';
 import '../../features/device/presentation/widgets/dashboard_motion_tile.dart';
 import '../../features/device/presentation/widgets/dashboard_network_tile.dart';
+import '../../features/device/presentation/widgets/hardware_sensors_tile.dart';
 import '../../features/device/presentation/pages/sensors_page.dart';
 import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
@@ -193,6 +194,13 @@ abstract final class AppRouter {
                 path: AppRoutes.hardware,
                 builder: (context, state) => HardwarePage(
                   onOpen: (part) => context.push(_hardwareRoute(part)),
+                  sensorsTile: BlocProvider(
+                    create: (_) =>
+                        sl<SensorsBloc>()..add(const SensorsStarted()),
+                    child: HardwareSensorsTile(
+                      onTap: () => context.go(AppRoutes.sensors),
+                    ),
+                  ),
                 ),
                 routes: _hardwareRoutes,
               ),

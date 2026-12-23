@@ -298,6 +298,13 @@ abstract class DeviceStrings {
   /// The LIVE pill of a hero card.
   String get live;
 
+  /// The hardware list's search button, its field's hint and its empty state.
+  String get searchHardware;
+  String get noMatches;
+
+  /// `28 active`, under the sensors tile of the hardware list.
+  String sensorsActive(int n);
+
   /// Title of the Home's accelerometer tile.
   String get motion;
 

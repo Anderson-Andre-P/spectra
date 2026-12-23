@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
@@ -12,6 +13,7 @@ import '../../../../core/widgets/app_metric_tile.dart';
 import '../../../../core/widgets/app_range_bar.dart';
 import '../../../../core/widgets/app_segment_bar.dart';
 import '../../../../core/widgets/app_sparkline.dart';
+import '../../application/hardware_search_bloc.dart';
 import '../../domain/entities/cpu_info.dart';
 import '../../domain/entities/device_overview.dart';
 import '../cpu_clusters.dart';
@@ -73,9 +75,17 @@ enum HardwarePart {
 /// Hardware tab: every part of the phone as a tile with its main reading
 /// and a small chart of it.
 class HardwarePage extends StatelessWidget {
-  const HardwarePage({super.key, required this.onOpen});
+  const HardwarePage({super.key, required this.onOpen, this.sensorsTile});
 
   final ValueChanged<HardwarePart> onOpen;
+
+  /// The sensors tile, built by the caller (it reads the sensors bloc and
+  /// leads to the Sensors tab); left out when `null`. It is listed under
+  /// the name [DeviceStrings.sensors].
+  final Widget? sensorsTile;
+
+  static const searchKey = ValueKey('hardware-search-button');
+  static const searchFieldKey = ValueKey('hardware-search-field');
 
   /// The hottest and coolest temperatures the thermal scale spans.
   static const scaleMinC = 20.0;
@@ -221,8 +231,15 @@ class HardwarePage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => HardwareSearchBloc(),
+    child: Builder(builder: _page),
+  );
+
+  Widget _page(BuildContext context) {
     final s = DeviceStrings.of(context);
+    final c = context.colors;
+    final search = context.watch<HardwareSearchBloc>().state;
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -236,13 +253,73 @@ class HardwarePage extends StatelessWidget {
                 AppSpacing.xl,
                 AppSpacing.md,
               ),
-              child: Text(
-                s.hardwareTitle,
-                style: AppTypography.heading.copyWith(
-                  color: context.colors.textPrimary,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.hardwareTitle,
+                      style: AppTypography.heading.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Semantics(
+                    button: true,
+                    label: s.searchHardware,
+                    excludeSemantics: true,
+                    child: Tooltip(
+                      message: s.searchHardware,
+                      child: InkResponse(
+                        key: searchKey,
+                        onTap: () => context.read<HardwareSearchBloc>().add(
+                          const HardwareSearchToggled(),
+                        ),
+                        radius: AppSizes.minTouchTarget / 2,
+                        child: SizedBox.square(
+                          dimension: AppSizes.minTouchTarget,
+                          child: Center(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: c.primarySubtle,
+                                shape: BoxShape.circle,
+                              ),
+                              child: SizedBox.square(
+                                dimension: AppSizes.backCircle,
+                                child: Icon(
+                                  search.open ? Icons.close : Icons.search,
+                                  size: AppSizes.iconTopBar,
+                                  color: c.primaryForeground,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+            if (search.open)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  0,
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                ),
+                child: TextField(
+                  key: searchFieldKey,
+                  autofocus: true,
+                  onChanged: (v) => context.read<HardwareSearchBloc>().add(
+                    HardwareSearchChanged(v),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: s.searchHardware,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                ),
+              ),
             Expanded(
               child: SectionView<DeviceOverview>(
                 pausable: false,
@@ -272,13 +349,34 @@ class HardwarePage extends StatelessWidget {
                     );
                   }
 
-                  // The CPU and the camera take the row; the rest pair up.
-                  const pairs = [
-                    (HardwarePart.gpu, HardwarePart.memory),
-                    (HardwarePart.storage, HardwarePart.battery),
-                    (HardwarePart.display, HardwarePart.thermal),
+                  // The CPU takes a row of its own; the rest pair up in
+                  // the order of the design.
+                  final tiles = <(String, Widget)>[
+                    for (final part in HardwarePart.values)
+                      if (part != HardwarePart.cpu &&
+                          part != HardwarePart.camera &&
+                          part != HardwarePart.thermal)
+                        (part.title(s), tile(part)),
+                    (HardwarePart.thermal.title(s), tile(HardwarePart.thermal)),
+                    (HardwarePart.camera.title(s), tile(HardwarePart.camera)),
+                    if (sensorsTile case final sensors?) (s.sensors, sensors),
                   ];
+                  final shown = [
+                    for (final (name, w) in tiles)
+                      if (search.matches(name)) w,
+                  ];
+                  final wide = search.matches(HardwarePart.cpu.title(s))
+                      ? tile(HardwarePart.cpu)
+                      : null;
                   final gap = SizedBox(height: AppSpacing.md);
+                  if (wide == null && shown.isEmpty) {
+                    return Center(
+                      child: Text(
+                        s.noMatches,
+                        style: AppTypography.body.copyWith(color: c.textMuted),
+                      ),
+                    );
+                  }
                   return ListView(
                     padding: EdgeInsets.fromLTRB(
                       AppSpacing.xl,
@@ -287,13 +385,16 @@ class HardwarePage extends StatelessWidget {
                       AppSpacing.x2l,
                     ),
                     children: [
-                      tile(HardwarePart.cpu),
-                      for (final (a, b) in pairs) ...[
-                        gap,
-                        StatRow(children: [tile(a), tile(b)]),
+                      ?wide,
+                      for (var i = 0; i < shown.length; i += 2) ...[
+                        if (i > 0 || wide != null) gap,
+                        StatRow(
+                          children: [
+                            shown[i],
+                            if (i + 1 < shown.length) shown[i + 1],
+                          ],
+                        ),
                       ],
-                      gap,
-                      tile(HardwarePart.camera),
                     ],
                   );
                 },

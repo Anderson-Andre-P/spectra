@@ -544,6 +544,15 @@ final class DeviceStringsPt extends DeviceStrings {
   @override
   String get live => 'AO VIVO';
   @override
+  String get searchHardware => 'Buscar hardware';
+
+  @override
+  String get noMatches => 'Nada encontrado';
+
+  @override
+  String sensorsActive(int n) => '$n ativos';
+
+  @override
   String get motion => 'Movimento';
 
   @override

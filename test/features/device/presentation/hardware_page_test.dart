@@ -208,4 +208,74 @@ void main() {
     // Every other tile is the hardware list's own.
     expect(_tile(tester, HardwarePart.gpu).style, AppMetricTileStyle.list);
   });
+
+  group('the sensors tile and the search', () {
+    const sensors = SizedBox(key: ValueKey('sensors'), height: 40);
+
+    Future<void> pump(WidgetTester tester, bool dark, {Widget? tile}) =>
+        pumpSection<DeviceOverview>(
+          tester,
+          _full,
+          HardwarePage(onOpen: (_) {}, sensorsTile: tile),
+          dark: dark,
+        );
+
+    testBothThemes('the sensors tile pairs with the camera', (
+      tester,
+      dark,
+    ) async {
+      await pump(tester, dark, tile: sensors);
+      final camera = find.byKey(const ValueKey(HardwarePart.camera));
+      await tester.scrollUntilVisible(camera, 100);
+      final a = tester.getRect(camera);
+      final b = tester.getRect(find.byKey(const ValueKey('sensors')));
+      expect(b.left, greaterThan(a.right));
+      expect(b.top, closeTo(a.top, .01));
+    });
+
+    testBothThemes('the search button opens a field that filters the tiles '
+        'by name and closes with a second tap', (tester, dark) async {
+      await pump(tester, dark, tile: sensors);
+      expect(find.byKey(HardwarePage.searchFieldKey), findsNothing);
+      await tester.tap(find.byKey(HardwarePage.searchKey));
+      await tester.pump();
+      expect(find.byKey(HardwarePage.searchFieldKey), findsOneWidget);
+      await tester.enterText(find.byKey(HardwarePage.searchFieldKey), 'mem');
+      await tester.pump();
+      expect(find.byKey(const ValueKey(HardwarePart.memory)), findsOneWidget);
+      expect(find.byKey(const ValueKey(HardwarePart.gpu)), findsNothing);
+      expect(find.byKey(const ValueKey(HardwarePart.cpu)), findsNothing);
+      expect(find.byKey(const ValueKey('sensors')), findsNothing);
+      // The sensors tile is found by its own name.
+      await tester.enterText(
+        find.byKey(HardwarePage.searchFieldKey),
+        _pt.sensors,
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('sensors')), findsOneWidget);
+      await tester.tap(find.byKey(HardwarePage.searchKey));
+      await tester.pump();
+      expect(find.byKey(HardwarePage.searchFieldKey), findsNothing);
+      expect(find.byKey(const ValueKey(HardwarePart.cpu)), findsOneWidget);
+    });
+
+    testBothThemes('a search with no match says so', (tester, dark) async {
+      await pump(tester, dark);
+      await tester.tap(find.byKey(HardwarePage.searchKey));
+      await tester.pump();
+      await tester.enterText(find.byKey(HardwarePage.searchFieldKey), 'zzz');
+      await tester.pump();
+      expect(find.text(_pt.noMatches), findsOneWidget);
+    });
+
+    testBothThemes('text scale 1.3 does not overflow', (tester, dark) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, dark, tile: sensors);
+      for (final part in HardwarePart.values) {
+        await tester.scrollUntilVisible(find.byKey(ValueKey(part)), 100);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

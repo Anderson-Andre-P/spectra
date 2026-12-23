@@ -544,6 +544,15 @@ final class DeviceStringsEs extends DeviceStrings {
   @override
   String get live => 'EN VIVO';
   @override
+  String get searchHardware => 'Buscar hardware';
+
+  @override
+  String get noMatches => 'Nada coincide';
+
+  @override
+  String sensorsActive(int n) => '$n activos';
+
+  @override
   String get motion => 'Movimiento';
 
   @override

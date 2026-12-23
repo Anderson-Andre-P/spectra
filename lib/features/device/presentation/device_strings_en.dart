@@ -538,6 +538,15 @@ final class DeviceStringsEn extends DeviceStrings {
   @override
   String get live => 'LIVE';
   @override
+  String get searchHardware => 'Search hardware';
+
+  @override
+  String get noMatches => 'Nothing matches';
+
+  @override
+  String sensorsActive(int n) => '$n active';
+
+  @override
   String get motion => 'Motion';
 
   @override
