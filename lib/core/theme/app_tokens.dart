@@ -463,6 +463,9 @@ abstract final class AppSizes {
   static double get lensBadge => 56.r;
   static double get sensorIcon => 40.r;
 
+  /// The widest a sensor's current reading gets before it wraps.
+  static double get sensorReading => 96.w;
+
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;
   static double get iconField => 17.r;
