@@ -107,4 +107,9 @@ class SystemStringsPt extends SystemStrings {
   String simCount(int n) => n == 1 ? '1 SIM' : '$n SIMs';
   @override
   String signalDbm(int dbm) => 'Sinal $dbm dBm';
+  @override
+  String get uptimeCaption =>
+      'Conta desde a última reinicialização: o celular não guarda o histórico anterior.';
+  @override
+  String get weekdayInitials => 'STQQSSD';
 }

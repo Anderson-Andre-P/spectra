@@ -65,4 +65,10 @@ abstract class SystemStrings {
   String apiLine(int api, String? name);
   String simCount(int n);
   String signalDbm(int dbm);
+
+  /// The uptime card's note: the bars count since the last restart.
+  String get uptimeCaption;
+
+  /// Seven letters, Monday first: the day under each uptime bar.
+  String get weekdayInitials;
 }
