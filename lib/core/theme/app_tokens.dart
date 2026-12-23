@@ -88,6 +88,9 @@ abstract final class AppRadius {
 
   /// The slim core bars of the hardware list.
   static BorderRadius get brSlimBar => BorderRadius.all(Radius.circular(tail));
+
+  /// 18, the spec tiles of a detail page.
+  static BorderRadius get brSpec => BorderRadius.all(Radius.circular(18.r));
   static BorderRadius get brSm => BorderRadius.all(Radius.circular(sm));
   static BorderRadius get brSmPlus => BorderRadius.all(Radius.circular(smPlus));
   static BorderRadius get brMd => BorderRadius.all(Radius.circular(md));
@@ -425,6 +428,9 @@ abstract final class AppSizes {
 
   /// Line charts of the redesign: the tall plot, the dashed threshold.
   static double get chartTall => 96.r;
+
+  /// The plot of several lines (the load of each cluster).
+  static double get chartPlotLanes => 84.r;
   static double get chartHeroPlot => 120.r;
   static double get thresholdDash => 4.r;
   static double get thresholdGap => 3.r;

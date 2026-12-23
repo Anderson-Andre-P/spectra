@@ -246,6 +246,14 @@ abstract final class AppTypography {
   static TextStyle get coreClock =>
       _base.copyWith(fontSize: 9.5.sp, fontWeight: FontWeight.w400);
 
+  /// The unit at the end of a plot card's title row.
+  static TextStyle get tileUnitSmall =>
+      _base.copyWith(fontSize: 10.5.sp, fontWeight: FontWeight.w400);
+
+  /// The value of a spec tile.
+  static TextStyle get specValue =>
+      _base.copyWith(fontSize: 14.sp, fontWeight: FontWeight.w700);
+
   /// Unit and caption of a metric tile.
   static TextStyle get tileUnit =>
       _base.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w700);
