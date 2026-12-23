@@ -85,6 +85,9 @@ abstract final class AppRadius {
 
   static BorderRadius get brXs => BorderRadius.all(Radius.circular(xs));
   static BorderRadius get brBadge => BorderRadius.all(Radius.circular(badge));
+
+  /// The slim core bars of the hardware list.
+  static BorderRadius get brSlimBar => BorderRadius.all(Radius.circular(tail));
   static BorderRadius get brSm => BorderRadius.all(Radius.circular(sm));
   static BorderRadius get brSmPlus => BorderRadius.all(Radius.circular(smPlus));
   static BorderRadius get brMd => BorderRadius.all(Radius.circular(md));
@@ -429,6 +432,14 @@ abstract final class AppSizes {
   /// Vertical per-core bars.
   static double get barMeter => 84.r;
   static double get barMeterWidth => 24.r;
+
+  /// The slim bars of the hardware list's CPU tile.
+  static double get barMeterSlim => 14.r;
+  static double get barMeterSlimHeight => 36.r;
+  static double get barMeterMinFill => 4.r;
+
+  /// Width of the text column of a core under or over its bar.
+  static double get barMeterLabel => 30.w;
 
   /// Equaliser bars.
   static double get equalizer => 48.r;

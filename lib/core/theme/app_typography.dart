@@ -212,6 +212,40 @@ abstract final class AppTypography {
     letterSpacing: -0.6,
   );
 
+  /// The number of a hardware list tile (unit in the same style) and of
+  /// the wide one (the CPU's).
+  static TextStyle get listValue => _base.copyWith(
+    fontSize: 24.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
+  );
+
+  static TextStyle get listValueWide => listValue.copyWith(fontSize: 22.sp);
+
+  /// What the wide hardware tile says under its label ("Tensor G3 · 9 cores").
+  static TextStyle get listHeadline =>
+      _base.copyWith(fontSize: 15.sp, fontWeight: FontWeight.w700);
+
+  /// The number of a Home tile and the unit beside it.
+  static TextStyle get dashboardValue => _base.copyWith(
+    fontSize: 32.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -1,
+  );
+
+  static TextStyle get dashboardUnit =>
+      _base.copyWith(fontSize: 15.sp, fontWeight: FontWeight.w700);
+
+  /// The load above a core's bar, its index and its clock below it.
+  static TextStyle get coreLoad =>
+      _base.copyWith(fontSize: 11.sp, fontWeight: FontWeight.w700);
+
+  static TextStyle get coreIndex =>
+      _base.copyWith(fontSize: 10.sp, fontWeight: FontWeight.w700);
+
+  static TextStyle get coreClock =>
+      _base.copyWith(fontSize: 9.5.sp, fontWeight: FontWeight.w400);
+
   /// Unit and caption of a metric tile.
   static TextStyle get tileUnit =>
       _base.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w700);
