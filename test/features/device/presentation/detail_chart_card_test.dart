@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/widgets/app_chart_card.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
