@@ -621,7 +621,7 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
   @override
   String get gyroDone => 'Giro detectado';
   @override
-  String gyroValue(double value) => '${_decimal(value)} rad/s';
+  String gyroValue(double value) => '${_decimal(value, 2)} rad/s';
 
   // ---- Screen rotation ----------------------------------------------------
 
@@ -688,11 +688,10 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
   String get hapticsFailed => 'Este teléfono no vibra con varias intensidades';
 
   @override
-  String ghz(double value) =>
-      (value == value.roundToDouble()
-              ? value.round().toString()
-              : value.toString())
-          .replaceAll('.', ',') +
-      ' GHz';
-
+  String ghz(double value) {
+    final text = value == value.roundToDouble()
+        ? value.round().toString()
+        : value.toString();
+    return '${text.replaceAll('.', ',')} GHz';
+  }
 }

@@ -487,6 +487,9 @@ abstract class DeviceTestsStrings {
   /// "5 GHz" or "2,4 GHz" (the decimal separator of the language).
   String ghz(double value);
 
+  /// "42 µT" (the field strength, rounded).
+  String microtesla(double value) => '${value.round()} µT';
+
   /// "−23.5505": four decimals, a dot and a real minus sign in every
   /// language (coordinates are written the same everywhere).
   String coordinate(double value) =>

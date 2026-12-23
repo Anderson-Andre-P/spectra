@@ -579,9 +579,9 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   @override
   String get simNoSignal => 'Sem sinal';
   @override
-  String get simCards => 'Chips';
+  String get simCards => 'Cartões SIM';
   @override
-  String simSlot(int slot) => 'Chip $slot';
+  String simSlot(int slot) => 'SIM $slot';
   @override
   String get simRoaming => 'Roaming';
   @override
@@ -622,7 +622,7 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   @override
   String get gyroDone => 'Giro detectado';
   @override
-  String gyroValue(double value) => '${_decimal(value)} rad/s';
+  String gyroValue(double value) => '${_decimal(value, 2)} rad/s';
 
   // ---- Screen rotation ----------------------------------------------------
 
@@ -689,11 +689,10 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   String get hapticsFailed => 'Este celular não vibra com intensidade';
 
   @override
-  String ghz(double value) =>
-      (value == value.roundToDouble()
-              ? value.round().toString()
-              : value.toString())
-          .replaceAll('.', ',') +
-      ' GHz';
-
+  String ghz(double value) {
+    final text = value == value.roundToDouble()
+        ? value.round().toString()
+        : value.toString();
+    return '${text.replaceAll('.', ',')} GHz';
+  }
 }
