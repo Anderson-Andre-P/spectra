@@ -41,7 +41,7 @@ class AppChip extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.pill.copyWith(color: fg),
                 ),

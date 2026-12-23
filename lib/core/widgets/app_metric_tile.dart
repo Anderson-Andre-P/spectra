@@ -198,7 +198,11 @@ class AppMetricTile extends StatelessWidget {
               SizedBox(height: gap),
               Text(
                 caption,
-                maxLines: style == AppMetricTileStyle.list ? 1 : 2,
+                maxLines: switch (style) {
+                  AppMetricTileStyle.list => 3,
+                  AppMetricTileStyle.dashboard => 4,
+                  _ => 2,
+                },
                 overflow: TextOverflow.ellipsis,
                 style: captionStyle,
               ),
