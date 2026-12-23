@@ -6,21 +6,10 @@ State on 2026-12-09, at `2ca6b9e`: everything is committed on `main`. Nothing ha
 
 Plan and work files are local only (git-ignored): `docs/superpowers/` and `.superpowers/sdd/2026-12-09-device-tests/` hold the ledger (`progress.md`), `global-constraints.md`, and the briefs, reports and reviews for each task. Read the ledger first. The owner's later changes are listed at the top of the "Decisions" section in `global-constraints.md`.
 
-Done and reviewed: Tasks 1–11, 18, 20–23.
+Done and reviewed: Tasks 1–11, 18, 20–23. Tasks 12–17 (display, touchscreen, multitouch, flashlight, loudspeaker, call speaker, vibration, light sensor, proximity, accelerometer, charging, Bluetooth, microphone, fingerprint, volume keys) are built on the redesign's stage card (`TestStageCard` + `TestScaffold`), each with its own visual in `presentation/widgets/visuals/` and its own bloc; they still need a review and a run on a real phone.
 
 Still to do:
 
-- **Task 12** (display, touchscreen, multitouch; frames 38–40). The code is committed (`543c2a6`, `3aa66ac`, `b131538`, `aa31f54`, `6c1208b`, `0d5b815`, `d391062`, `4e25087`). The agent was stopped before it wrote its report, so Task 12 still needs its review and a test run.
-- **Task 13**: flashlight, loudspeaker, call speaker ("Alto-falante de ligação") and vibration; frames 41–43 and 49.
-  - Loudspeaker and call speaker wait while headphones are connected: frames 42b and 43b, using `WatchHeadphones`.
-- **Task 14**: light sensor, proximity and accelerometer; frames 45–47.
-  - Add the two TestSteps screen-reader strings, which Task 6 left out.
-- **Task 15**: charging and Bluetooth; frames 48 and 50.
-- **Task 16**: microphone; frames 44, 54 and 55, plus the headphones gate in frame 44b.
-  - The bloc treats `interrupted` as idle.
-  - The "Permitir" retry sends `PermissionAllowed`.
-- **Task 17**: fingerprint and volume keys; frames 51 and 52.
-  - The volume bloc listens again after the app resumes.
 - **Task 19**: privacy copy, docs, and the final check.
 - After that, the final whole-branch review of the device-tests plan, then of the home-dashboard plan.
 
