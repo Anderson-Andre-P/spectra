@@ -145,8 +145,8 @@ void main() {
         ]);
         expect(b.state.phase, TestPhase.result);
         expect(b.state.summary?.failed, 2);
-        // Volume down is the last test: nothing comes after it.
-        expect(b.state.next, isNull);
+        // The proximity test comes after volume down.
+        expect(b.state.next, DeviceTest.proximity);
       },
     );
 
