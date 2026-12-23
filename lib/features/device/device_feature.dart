@@ -148,7 +148,13 @@ void registerDeviceFeature(GetIt sl) {
   );
   _live<DeviceInfo>(sl, (r) => ReadSection(r.device));
   _live<SystemInfo>(sl, (r) => ReadSection(r.system), interval: _rare);
-  _live<NetworkInfo>(sl, (r) => ReadSection(r.network), interval: _slow);
+  _live<NetworkInfo>(
+    sl,
+    (r) => ReadSection(r.network),
+    interval: _slow,
+    // The Wi-Fi signal in dBm, for the plot of the network tab.
+    sample: (n) => n.wifi?.rssiDbm?.toDouble(),
+  );
   _live<WirelessInfo>(sl, (r) => ReadSection(r.wireless), interval: _rare);
   _live<List<InstalledApp>>(sl, (r) => ReadSection(r.apps));
 

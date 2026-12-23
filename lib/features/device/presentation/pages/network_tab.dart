@@ -1,17 +1,29 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_accents.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
+import '../../../../core/widgets/app_chip.dart';
 import '../../../../core/widgets/app_info_rows.dart';
-import '../../../../core/widgets/section_overline.dart';
+import '../../../../core/widgets/app_progress_bar.dart';
+import '../../../../core/widgets/app_section_card.dart';
+import '../../../../core/widgets/app_status_pill.dart';
+import '../../../../core/widgets/app_tone.dart';
 import '../../application/permission_bloc.dart';
 import '../../application/section_bloc.dart';
 import '../../domain/entities/app_permission.dart';
 import '../../domain/entities/network_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
+import '../system_format.dart';
+import '../system_strings.dart';
+import '../widgets/kv_card.dart';
 import '../widgets/permission_notice_listener.dart';
 import '../widgets/section_view.dart';
 import '../widgets/tab_list.dart';
+import '../widgets/wifi_card.dart';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -85,8 +97,10 @@ class NetworkTab extends StatelessWidget {
 
   Widget _list(BuildContext context, PermissionsState permissions) {
     final s = DeviceStrings.of(context);
+    final t = SystemStrings.of(context);
+    final c = context.colors;
     return SectionView<NetworkInfo>(
-      builder: (context, n, _) {
+      builder: (context, n, history) {
         final wifi = n.wifi;
         final cell = n.cellular;
         final wifiAction = wifi?.ssid == null
@@ -95,65 +109,122 @@ class NetworkTab extends StatelessWidget {
         final techAction = cell?.technology == null
             ? _actionFor(context, permissions, AppPermission.phone)
             : null;
-        final freq = wifi?.frequencyMhz;
-        final channel = wifi?.channel;
+        final tech = cell?.technology?.toUpperCase();
+        final dbm = cell?.signalDbm;
         return TabList([
-          SectionOverline(s.wifi),
           if (wifi == null)
-            AppInfoRows(rows: [AppInfoRow(s.wifi, s.notConnected)])
+            AppSectionCard(
+              title: s.wifi,
+              children: [
+                Text(
+                  s.notConnected,
+                  style: AppTypography.rowTitle.copyWith(color: c.textPrimary),
+                ),
+              ],
+            )
           else
-            AppInfoRows(
+            WifiCard(
+              title: s.wifi,
+              name: DeviceFormat.text(wifi.ssid),
+              level: signalBars(wifi.signalLevel),
+              history: history,
+              action: wifiAction == null ? null : _linkFor(wifiAction),
+              chips: [
+                if (_band(s, wifi) case final band?) AppChip(label: band),
+                if (wifi.linkSpeedMbps != null)
+                  AppChip(label: '${wifi.linkSpeedMbps} Mbps'),
+                if (wifi.rssiDbm != null)
+                  AppChip(
+                    label:
+                        '${_dbm(wifi.rssiDbm)} · ${signalLabel(s, wifi.signalLevel)}',
+                  ),
+                if (wifi.standard != null)
+                  AppChip(
+                    label: standardLabel(wifi.standard),
+                    accent: AppAccent.green,
+                  ),
+              ],
+            ),
+          AppSectionCard(
+            title: s.cellular,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      DeviceFormat.text(cell?.carrier),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.title.copyWith(color: c.textPrimary),
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  if (dbm != null)
+                    AppStatusPill(label: t.connected, tone: AppTone.success),
+                ],
+              ),
+              Row(
+                children: [
+                  Text(
+                    s.technology,
+                    style: AppTypography.caption.copyWith(color: c.textMuted),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                  Text(
+                    DeviceFormat.text(tech),
+                    style: AppTypography.rowTitle.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  if (techAction != null) _linkFor(techAction),
+                ],
+              ),
+              if (dbm != null)
+                AppProgressBar(
+                  value: SystemFormat.signalShare(dbm),
+                  color: c.accent(AppAccent.emerald),
+                ),
+              Text(
+                dbm == null
+                    ? '${s.signal} ${DeviceStrings.unavailable}'
+                    : t.signalDbm(dbm),
+                style: AppTypography.chartCaption.copyWith(color: c.textMuted),
+              ),
+            ],
+          ),
+          if (wifi != null)
+            KvCard(
+              title: t.addresses,
               rows: [
-                AppInfoRow(
-                  s.network,
-                  DeviceFormat.text(wifi.ssid),
-                  action: wifiAction?.record,
-                  actionSemanticLabel: wifiAction?.semanticLabel,
-                ),
-                AppInfoRow(
-                  s.signal,
-                  wifi.rssiDbm == null
-                      ? DeviceStrings.unavailable
-                      : '${_dbm(wifi.rssiDbm)} · ${signalLabel(s, wifi.signalLevel)}',
-                ),
-                AppInfoRow(
-                  s.linkSpeed,
-                  wifi.linkSpeedMbps == null
-                      ? DeviceStrings.unavailable
-                      : '${wifi.linkSpeedMbps} Mbps',
-                ),
-                AppInfoRow(
-                  s.frequency,
-                  freq == null
-                      ? DeviceStrings.unavailable
-                      : channel == null
-                      ? '${formatDecimal(freq / 1000, digits: 0)} GHz'
-                      : s.channelOf(
-                          '${formatDecimal(freq / 1000, digits: 0)} GHz',
-                          channel,
-                        ),
-                ),
-                AppInfoRow(s.standard, standardLabel(wifi.standard)),
                 AppInfoRow(s.localIp, DeviceFormat.text(wifi.localIp)),
                 AppInfoRow(s.dns, DeviceFormat.text(wifi.dns)),
               ],
             ),
-          SectionOverline(s.cellular),
-          AppInfoRows(
-            rows: [
-              AppInfoRow(s.carrier, DeviceFormat.text(cell?.carrier)),
-              AppInfoRow(
-                s.technology,
-                DeviceFormat.text(cell?.technology?.toUpperCase()),
-                action: techAction?.record,
-                actionSemanticLabel: techAction?.semanticLabel,
-              ),
-              AppInfoRow(s.signal, _dbm(cell?.signalDbm)),
-            ],
-          ),
         ]);
       },
     );
+  }
+
+  static Widget _linkFor(_RowAction a) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: ActionLink(
+      label: a.label,
+      semanticLabel: a.semanticLabel,
+      onTap: a.onTap,
+    ),
+  );
+
+  /// The lit bars of a signal level: poor 1, fair 2, good 3, excellent 4.
+  static int signalBars(int? level) => level == null ? 0 : level + 1;
+
+  /// The band, with the channel when known (`5 GHz · canal 36`).
+  static String? _band(DeviceStrings s, WifiLink wifi) {
+    final freq = wifi.frequencyMhz;
+    if (freq == null) return null;
+    final ghz = '${formatDecimal(freq / 1000, digits: 0)} GHz';
+    final channel = wifi.channel;
+    return channel == null ? ghz : s.channelOf(ghz, channel);
   }
 }
 
