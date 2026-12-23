@@ -64,6 +64,24 @@ void main() {
   );
 
   blocTest<SectionBloc<int>, SectionState<int>>(
+    'keeps the extra lanes, a slot with no reading as null',
+    build: () => SectionBloc<int>(
+      _Sequence([const Success(1), const Success(2), const Success(3)]),
+      interval: poll,
+      lanes: [(v) => v * 10.0, (v) => v.isOdd ? null : v.toDouble()],
+      historyLimit: 2,
+    ),
+    act: (b) => b.add(const SectionStarted()),
+    wait: const Duration(milliseconds: 25),
+    verify: (b) {
+      expect(b.state.lanes, [
+        [20, 30],
+        [2, null],
+      ]);
+    },
+  );
+
+  blocTest<SectionBloc<int>, SectionState<int>>(
     'a failed refresh keeps the last reading',
     build: () => SectionBloc<int>(
       _Sequence([const Success(1), const ResultFailure(UnexpectedFailure())]),

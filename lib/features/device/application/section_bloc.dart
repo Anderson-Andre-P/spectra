@@ -15,8 +15,13 @@ export 'section_state.dart';
 /// seen. With an [interval] it polls; without, it reads once. [sample] picks
 /// the number a chart plots from each reading, kept up to [historyLimit].
 class SectionBloc<T> extends Bloc<SectionEvent, SectionState<T>> {
-  SectionBloc(this._read, {this.interval, this.sample, this.historyLimit = 30})
-    : super(SectionState<T>()) {
+  SectionBloc(
+    this._read, {
+    this.interval,
+    this.sample,
+    this.lanes = const [],
+    this.historyLimit = 30,
+  }) : super(SectionState<T>()) {
     on<SectionStarted>(_onStarted);
     on<SectionTicked>((_, emit) => _fetch(emit), transformer: droppable());
     on<SectionPaused>((_, _) => _stop());
@@ -27,6 +32,9 @@ class SectionBloc<T> extends Bloc<SectionEvent, SectionState<T>> {
   final Duration? interval;
   final double? Function(T data)? sample;
   final int historyLimit;
+
+  /// Extra numbers kept in [SectionState.lanes], one list per sampler.
+  final List<double? Function(T data)> lanes;
   Timer? _timer;
 
   Future<void> _onStarted(
@@ -58,6 +66,13 @@ class SectionBloc<T> extends Bloc<SectionEvent, SectionState<T>> {
             status: SectionStatus.ready,
             data: value,
             history: history,
+            lanes: [
+              for (final (i, pick) in lanes.indexed)
+                [
+                  ...(i < state.lanes.length ? state.lanes[i] : <double?>[]),
+                  pick(value),
+                ].takeLast(historyLimit),
+            ],
             reads: state.reads + 1,
           ),
         );
@@ -91,6 +106,6 @@ class SectionBloc<T> extends Bloc<SectionEvent, SectionState<T>> {
   }
 }
 
-extension on List<double> {
-  List<double> takeLast(int n) => length <= n ? this : sublist(length - n);
+extension<E> on List<E> {
+  List<E> takeLast(int n) => length <= n ? this : sublist(length - n);
 }

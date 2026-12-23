@@ -11,6 +11,7 @@ final class SectionState<T> extends Equatable {
     this.status = SectionStatus.loading,
     this.data,
     this.history = const [],
+    this.lanes = const [],
     this.failure,
     this.reads = 0,
   });
@@ -18,11 +19,16 @@ final class SectionState<T> extends Equatable {
   final SectionStatus status;
   final T? data;
   final List<double> history;
+
+  /// The recent history of the extra numbers a screen plots next to the
+  /// main one (a load per cluster, a clock), one list per sampler, oldest
+  /// first; a slot with no reading is `null`.
+  final List<List<double?>> lanes;
   final Failure? failure;
 
   /// Successful reads since the bloc started.
   final int reads;
 
   @override
-  List<Object?> get props => [status, data, history, failure, reads];
+  List<Object?> get props => [status, data, history, lanes, failure, reads];
 }
