@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
@@ -32,27 +34,39 @@ class AppEqualizer extends StatelessWidget {
       excludeSemantics: semanticLabel != null,
       child: SizedBox(
         height: height ?? AppSizes.equalizer,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (final level in levels)
-              SizedBox(
-                width: AppSizes.equalizerBar,
-                child: FractionallySizedBox(
-                  key: barKey,
-                  heightFactor: level.clamp(0.0, 1.0).toDouble(),
-                  alignment: Alignment.bottomCenter,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: AppRadius.brFull,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // In a narrow place the oldest bars give way: the newest
+            // always fit.
+            final bar = AppSizes.equalizerBar;
+            final gap = AppSpacing.xxs;
+            final fit = ((box.maxWidth + gap) / (bar + gap)).floor();
+            final shown = fit >= levels.length
+                ? levels
+                : levels.sublist(levels.length - math.max(fit, 0));
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final level in shown)
+                  SizedBox(
+                    width: AppSizes.equalizerBar,
+                    child: FractionallySizedBox(
+                      key: barKey,
+                      heightFactor: level.clamp(0.0, 1.0).toDouble(),
+                      alignment: Alignment.bottomCenter,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: AppRadius.brFull,
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
                     ),
-                    child: const SizedBox.expand(),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

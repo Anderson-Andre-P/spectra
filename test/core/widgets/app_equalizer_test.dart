@@ -36,4 +36,28 @@ void main() {
       colors.accent(AppAccent.sky),
     );
   });
+
+  testBothThemes('a narrow place keeps only the newest bars', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      const SizedBox(
+        width: 40,
+        child: AppEqualizer(
+          levels: [.1, .2, .3, .4, .5, .6, .7, .8, .9, 1],
+          accent: AppAccent.sky,
+        ),
+      ),
+      dark: dark,
+    );
+    final bars = tester
+        .widgetList<FractionallySizedBox>(find.byKey(AppEqualizer.barKey))
+        .toList();
+    expect(bars, isNotEmpty);
+    expect(bars.length, lessThan(10));
+    expect(bars.last.heightFactor, 1);
+    expect(tester.takeException(), isNull);
+  });
 }
