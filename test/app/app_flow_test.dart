@@ -14,7 +14,7 @@ import 'package:spectra/app/navigation/device_test_pages.dart';
 import 'package:spectra/core/di/injection_container.dart';
 import 'package:spectra/core/error/app_exception.dart';
 import 'package:spectra/core/widgets/app_bottom_nav.dart';
-import 'package:spectra/core/widgets/app_chart_card.dart';
+import 'package:spectra/core/widgets/app_metric_tile.dart';
 import 'package:spectra/core/widgets/app_segmented_control.dart';
 import 'package:spectra/core/platform/device_channel.dart';
 import 'package:spectra/features/device/application/dashboard_bloc.dart';
@@ -240,15 +240,13 @@ void main() {
     await _start(tester);
     await _leaveSplash(tester);
     expect(find.byType(AppSegmentedControl<DashboardPeriod>), findsOneWidget);
-    // The battery reading reached the dashboard and its chart.
-    final batteryCard = find.byWidgetPredicate(
-      (w) => w is AppChartCard && w.title == const DeviceStringsPt().battery,
-    );
-    await tester.scrollUntilVisible(batteryCard, 200);
-    final battery = tester.widget<AppChartCard>(batteryCard);
+    // The battery reading reached the dashboard tile, with no history yet.
+    final batteryTile = find.byKey(OverviewPage.batteryTileKey);
+    await tester.scrollUntilVisible(batteryTile, 200);
+    final battery = tester.widget<AppMetricTile>(batteryTile);
+    expect(battery.label, const DeviceStringsPt().battery);
     expect(battery.value, '82');
     expect(battery.unit, '%');
-    expect(battery.collectingLabel, const DashboardStringsPt().collecting);
   });
 
   testWidgets('the home offers the notification notice once', (tester) async {
@@ -288,11 +286,7 @@ void main() {
     await _start(tester);
     await _leaveSplash(tester);
 
-    await tester.tap(
-      find.byWidgetPredicate(
-        (w) => w is AppChartCard && w.title == const DeviceStringsPt().cpu,
-      ),
-    );
+    await tester.tap(find.byKey(OverviewPage.cpuCardKey));
     await tester.pumpAndSettle();
     expect(find.byType(CpuPage), findsOneWidget);
 
@@ -527,6 +521,10 @@ void main() {
       for (var i = 0; i < 2; i++) {
         // Leave Sistema on another tab, so a stale tab would show.
         await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-3')));
+        await tester.pumpAndSettle();
+        // The pills scroll sideways, and Testes (the last) leaves Rede
+        // behind the left edge.
+        await tester.ensureVisible(network);
         await tester.pumpAndSettle();
         await tester.tap(network);
         await tester.pumpAndSettle();
