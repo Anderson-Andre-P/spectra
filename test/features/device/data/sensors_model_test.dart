@@ -23,4 +23,14 @@ void main() {
     expect(r['proximity'], isNull);
     expect(r['gyroscope'], isNull);
   });
+
+  test('reads the name of each sensor and drops the rest', () {
+    final info = sensorsFromMap({
+      'total': 3,
+      'available': ['light'],
+      'names': {'light': 'TCS3701 Light', 'gyroscope': 4},
+    });
+    expect(info.names, {'light': 'TCS3701 Light'});
+    expect(sensorsFromMap({}).names, isEmpty);
+  });
 }

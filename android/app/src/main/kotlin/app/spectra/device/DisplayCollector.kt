@@ -28,6 +28,11 @@ class DisplayCollector(private val context: Context) {
             "hdrTypes" to hdrTypes(d),
             "isWideColorGamut" to safe { if (Build.VERSION.SDK_INT >= 26) d?.isWideColorGamut else null },
             "brightnessPercent" to brightness?.let { (it * 100.0 / 255).coerceIn(0.0, 100.0) },
+            "adaptiveBrightness" to safe {
+                Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE) ==
+                    Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
+            },
+            "peakLuminanceNits" to peakLuminance(d),
             "screenTimeoutMs" to safe { Settings.System.getInt(resolver, Settings.System.SCREEN_OFF_TIMEOUT) },
         )
     }
@@ -43,5 +48,11 @@ class DisplayCollector(private val context: Context) {
                 else -> null
             }
         }
+    }
+
+    /** `desiredMaxLuminance` of the HDR capabilities: the panel's peak in nits, null when not stated. */
+    private fun peakLuminance(d: Display?): Double? = safe {
+        if (Build.VERSION.SDK_INT < 24 || d == null) return@safe null
+        d.hdrCapabilities?.desiredMaxLuminance?.takeIf { it > 0f && it.isFinite() }?.toDouble()
     }
 }

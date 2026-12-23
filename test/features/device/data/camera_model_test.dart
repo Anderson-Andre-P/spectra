@@ -29,4 +29,29 @@ void main() {
   test('no cameras gives no main camera', () {
     expect(cameraFromMap({}).main, isNull);
   });
+
+  test('reads the field of view, focus and capabilities', () {
+    final c = cameraFromMap({
+      'cameras': [
+        {
+          'id': '0',
+          'focalLength35Mm': 24.0,
+          'fieldOfViewDeg': 84,
+          'hasAutofocus': false,
+          'hasManualSensor': true,
+          'hasBurst': true,
+          'hasHdr': true,
+        },
+        {'id': '1'},
+      ],
+    });
+    final lens = c.cameras.first;
+    expect(lens.focalLength35Mm, 24);
+    expect(lens.fieldOfViewDeg, 84);
+    expect(lens.hasAutofocus, isFalse);
+    expect(c.hasManualSensor, isTrue);
+    expect(c.hasBurst, isTrue);
+    expect(c.hasHdr, isTrue);
+    expect(c.cameras.last.hasAutofocus, isNull);
+  });
 }

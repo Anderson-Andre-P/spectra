@@ -15,6 +15,8 @@ final class DisplayInfo extends Equatable {
     this.hdrTypes = const [],
     this.isWideColorGamut,
     this.brightnessPercent,
+    this.adaptiveBrightness,
+    this.peakLuminanceNits,
     this.screenTimeoutMs,
   });
 
@@ -30,6 +32,13 @@ final class DisplayInfo extends Equatable {
   final List<String> hdrTypes;
   final bool? isWideColorGamut;
   final double? brightnessPercent;
+
+  /// Whether the brightness follows the ambient light.
+  final bool? adaptiveBrightness;
+
+  /// The panel's peak luminance in nits, from the HDR capabilities; `null`
+  /// when the phone does not state it.
+  final double? peakLuminanceNits;
   final int? screenTimeoutMs;
 
   /// Diagonal in inches, from the pixel count and the physical dpi.
@@ -42,6 +51,13 @@ final class DisplayInfo extends Equatable {
   }
 
   /// Aspect ratio reduced to the nearest common form, as `20:9`.
+  /// Pixels per inch, from the physical density of both axes.
+  double? get pixelsPerInch {
+    final (x, y) = (xdpi, ydpi);
+    if (x == null || y == null || x <= 0 || y <= 0) return null;
+    return math.sqrt(x * y);
+  }
+
   String? get aspectRatio {
     final (w, h) = (widthPx, heightPx);
     if (w == null || h == null || w <= 0 || h <= 0) return null;
@@ -75,6 +91,8 @@ final class DisplayInfo extends Equatable {
     hdrTypes,
     isWideColorGamut,
     brightnessPercent,
+    adaptiveBrightness,
+    peakLuminanceNits,
     screenTimeoutMs,
   ];
 }

@@ -7,6 +7,13 @@ SensorsInfo sensorsFromMap(Map<String, Object?> raw) {
   return SensorsInfo(
     total: m.integer('total'),
     available: m.strings('available'),
+    names: {
+      for (final MapEntry(:key, :value) in switch (raw['names']) {
+        final Map<Object?, Object?> names => names.entries,
+        _ => const <MapEntry<Object?, Object?>>[],
+      })
+        if (key is String && value is String) key: value,
+    },
   );
 }
 

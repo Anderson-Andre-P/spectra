@@ -19,6 +19,12 @@ CameraInfo cameraFromMap(Map<String, Object?> raw) {
             maxVideo: c.str('maxVideo'),
             hasRaw: c.boolean('hasRaw'),
             hardwareLevel: c.str('hardwareLevel'),
+            focalLength35Mm: c.decimal('focalLength35Mm'),
+            fieldOfViewDeg: c.decimal('fieldOfViewDeg'),
+            hasAutofocus: c.boolean('hasAutofocus'),
+            hasManualSensor: c.boolean('hasManualSensor'),
+            hasBurst: c.boolean('hasBurst'),
+            hasHdr: c.boolean('hasHdr'),
           ),
     ],
   );

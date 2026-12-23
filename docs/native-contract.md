@@ -80,20 +80,34 @@ over_voltage|failure|cold|unknown`), `voltageMv`, `currentUa`
 (`BATTERY_PROPERTY_CURRENT_NOW`), `temperatureC`, `technology`,
 `chargeCounterUah`, `designCapacityMah` (`PowerProfile` `battery.capacity` by
 reflection), `cycleCount` (`EXTRA_CYCLE_COUNT`, API 34+),
-`chargeFullUah` when exposed.
+`chargeFullUah` (`/sys/class/power_supply/battery/charge_full` when an app may
+read it, else `chargeCounterUah * scale / level` once the level is 20% or more,
+null below), `stateOfHealthPercent` (`BATTERY_PROPERTY_STATE_OF_HEALTH`, API 34+,
+1 to 100, null when unsupported), `chargeTimeRemainingMs`
+(`BatteryManager.computeChargeTimeRemaining`, API 28+, null unless charging and
+the platform has an estimate).
 
 ### `display`
 `widthPx`, `heightPx`, `densityDpi`, `xdpi`, `ydpi`, `refreshRateHz`,
 `supportedRefreshRatesHz` (list), `hdrTypes` (list of `hdr10|hdr10_plus|
 dolby_vision|hlg`), `isWideColorGamut` (bool), `brightnessPercent`
-(`Settings.System.SCREEN_BRIGHTNESS`), `screenTimeoutMs`.
+(`Settings.System.SCREEN_BRIGHTNESS`), `adaptiveBrightness` (bool,
+`SCREEN_BRIGHTNESS_MODE` is automatic), `peakLuminanceNits` (double,
+`Display.HdrCapabilities.getDesiredMaxLuminance`, null unless the phone states
+it), `screenTimeoutMs`. The percentage of each colour gamut (sRGB, DCI-P3,
+Rec. 2020) and the panel technology are not exposed by any public API, so they
+are not part of the contract.
 
 ### `camera`
 `cameras`: list of `{id, facing (back|front|external), megapixels (from
 SENSOR_INFO_PIXEL_ARRAY_SIZE), aperture, focalLengthMm, hasOis (bool),
 hasFlash (bool), maxVideo (e.g. `4K at 60 fps`, from the stream
 configuration map), hasRaw (bool), hardwareLevel (legacy|limited|full|
-level_3|external)}`; logical multi-camera ids included once, physical ones
+level_3|external), focalLength35Mm (focal length x 43.27 / sensor diagonal from
+`SENSOR_INFO_PHYSICAL_SIZE`), fieldOfViewDeg (diagonal, same inputs),
+hasAutofocus (any `CONTROL_AF_AVAILABLE_MODES` other than off), hasManualSensor,
+hasBurst (`REQUEST_AVAILABLE_CAPABILITIES`), hasHdr (`DYNAMIC_RANGE_TEN_BIT`,
+API 33+, else null)}`; logical multi-camera ids included once, physical ones
 listed too.
 
 ### `thermal`
@@ -101,12 +115,16 @@ listed too.
 severe|critical|emergency|shutdown`, null below API 29), `isThrottling`
 (status ≥ moderate), `batteryTemperatureC`, `zones`: list of `{name,
 temperatureC}` from `/sys/class/thermal/thermal_zone*/{type,temp}` when
-readable (empty list otherwise), `zoneCount`.
+readable (empty list otherwise), `zoneCount`, `headroom` (double,
+`PowerManager.getThermalHeadroom(0)`, API 30+: 0 cold to 1 at the severe
+throttling limit, null when the platform has no estimate). The temperature at
+which a zone throttles is not exposed by any public API, so no limit in °C is
+part of the contract.
 
 ### `sensors`
 `total` (count of `Sensor`s), `available`: list of type keys among
 `accelerometer, gyroscope, magnetometer, light, proximity, barometer,
-ambientTemperature, gravity, stepCounter`. `proximityMaxCm` (double,
+ambientTemperature, gravity, stepCounter`. `names` (map from those keys to `Sensor.getName()` of the default sensor), `proximityMaxCm` (double,
 `Sensor.maximumRange` of the default proximity sensor; null without one). Live values come from the
 EventChannel as `{accelerometer: [x,y,z], gyroscope: [x,y,z], magnetometer:
 [x,y,z], gravity: [x,y,z], light: [lux], proximity: [cm], barometer: [hPa],

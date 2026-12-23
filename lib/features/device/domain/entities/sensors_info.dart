@@ -4,7 +4,11 @@ import 'package:equatable/equatable.dart';
 
 /// Which sensors the phone has.
 final class SensorsInfo extends Equatable {
-  const SensorsInfo({this.total, this.available = const []});
+  const SensorsInfo({
+    this.total,
+    this.available = const [],
+    this.names = const {},
+  });
 
   final int? total;
 
@@ -13,8 +17,11 @@ final class SensorsInfo extends Equatable {
   /// `stepCounter`.
   final List<String> available;
 
+  /// The name the platform gives each sensor, by key (`BMI3 Accelerometer`).
+  final Map<String, String> names;
+
   @override
-  List<Object?> get props => [total, available];
+  List<Object?> get props => [total, available, names];
 }
 
 /// The latest value of each live sensor: the axes (x, y, z) or one reading.

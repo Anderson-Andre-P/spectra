@@ -31,4 +31,17 @@ void main() {
     expect(e.aspectRatio, isNull);
     expect(e.densityBucket, isNull);
   });
+
+  test('reads adaptive brightness and the peak luminance', () {
+    final e = displayFromMap({
+      'adaptiveBrightness': true,
+      'peakLuminanceNits': 2400,
+      'xdpi': 400.0,
+      'ydpi': 400.0,
+    });
+    expect(e.adaptiveBrightness, isTrue);
+    expect(e.peakLuminanceNits, 2400);
+    expect(e.pixelsPerInch, 400);
+    expect(displayFromMap({}).pixelsPerInch, isNull);
+  });
 }

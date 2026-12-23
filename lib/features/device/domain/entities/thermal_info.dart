@@ -19,6 +19,7 @@ final class ThermalInfo extends Equatable {
     this.batteryTemperatureC,
     this.zones = const [],
     this.zoneCount,
+    this.headroom,
   });
 
   /// `none`, `light`, `moderate`, `severe`, `critical`, `emergency` or
@@ -28,6 +29,11 @@ final class ThermalInfo extends Equatable {
   final double? batteryTemperatureC;
   final List<ThermalZone> zones;
   final int? zoneCount;
+
+  /// How close the phone is to severe throttling, 0 cold to 1 at the limit
+  /// (`PowerManager.getThermalHeadroom`); `null` when the platform gives no
+  /// estimate.
+  final double? headroom;
 
   /// The hottest zone whose name contains one of [hints], else `null`.
   double? zoneTemperature(List<String> hints) {
@@ -65,5 +71,6 @@ final class ThermalInfo extends Equatable {
     batteryTemperatureC,
     zones,
     zoneCount,
+    headroom,
   ];
 }

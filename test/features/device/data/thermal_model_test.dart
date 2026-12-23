@@ -42,4 +42,9 @@ void main() {
     expect(e.cpuTemperatureC, isNull);
     expect(e.zoneCount, isNull);
   });
+
+  test('reads the thermal headroom', () {
+    expect(thermalFromMap({'headroom': 0.62}).headroom, closeTo(.62, .001));
+    expect(thermalFromMap({}).headroom, isNull);
+  });
 }

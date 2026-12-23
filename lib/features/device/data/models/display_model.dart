@@ -15,6 +15,8 @@ DisplayInfo displayFromMap(Map<String, Object?> raw) {
     hdrTypes: m.strings('hdrTypes'),
     isWideColorGamut: m.boolean('isWideColorGamut'),
     brightnessPercent: m.decimal('brightnessPercent'),
+    adaptiveBrightness: m.boolean('adaptiveBrightness'),
+    peakLuminanceNits: m.decimal('peakLuminanceNits'),
     screenTimeoutMs: m.integer('screenTimeoutMs'),
   );
 }

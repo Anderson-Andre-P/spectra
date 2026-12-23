@@ -13,6 +13,12 @@ final class CameraLens extends Equatable {
     this.maxVideo,
     this.hasRaw,
     this.hardwareLevel,
+    this.focalLength35Mm,
+    this.fieldOfViewDeg,
+    this.hasAutofocus,
+    this.hasManualSensor,
+    this.hasBurst,
+    this.hasHdr,
   });
 
   final String id;
@@ -30,6 +36,21 @@ final class CameraLens extends Equatable {
   /// `legacy`, `limited`, `full`, `level_3` or `external`.
   final String? hardwareLevel;
 
+  /// The focal length as a full-frame camera would need it (35 mm
+  /// equivalent), from the focal length and the sensor size.
+  final double? focalLength35Mm;
+
+  /// The diagonal field of view in degrees.
+  final double? fieldOfViewDeg;
+
+  /// `false` for a fixed-focus lens.
+  final bool? hasAutofocus;
+  final bool? hasManualSensor;
+  final bool? hasBurst;
+
+  /// 10-bit dynamic range capture (API 33+).
+  final bool? hasHdr;
+
   @override
   List<Object?> get props => [
     id,
@@ -42,6 +63,12 @@ final class CameraLens extends Equatable {
     maxVideo,
     hasRaw,
     hardwareLevel,
+    focalLength35Mm,
+    fieldOfViewDeg,
+    hasAutofocus,
+    hasManualSensor,
+    hasBurst,
+    hasHdr,
   ];
 }
 
@@ -70,6 +97,12 @@ final class CameraInfo extends Equatable {
   bool get hasFlash => cameras.any((c) => c.hasFlash ?? false);
 
   bool get hasRaw => cameras.any((c) => c.hasRaw ?? false);
+
+  bool get hasManualSensor => cameras.any((c) => c.hasManualSensor ?? false);
+
+  bool get hasBurst => cameras.any((c) => c.hasBurst ?? false);
+
+  bool get hasHdr => cameras.any((c) => c.hasHdr ?? false);
 
   @override
   List<Object?> get props => [cameras];

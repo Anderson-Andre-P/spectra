@@ -24,9 +24,21 @@ class ThermalCollector(private val context: Context) {
                     ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
                     ?.takeIf { it != Int.MIN_VALUE }?.let { it / 10.0 }
             },
+            "headroom" to headroom(),
             "zones" to zones,
             "zoneCount" to zones.size,
         )
+    }
+
+    /**
+     * `PowerManager.getThermalHeadroom(0)` (API 30+): how close the device is to
+     * severe throttling, 0 cold to 1 at the limit (it can pass 1). NaN while the
+     * platform has no estimate or when asked too often; both are null here.
+     */
+    private fun headroom(): Double? = safe {
+        if (Build.VERSION.SDK_INT < 30) return@safe null
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        pm?.getThermalHeadroom(0)?.takeIf { it.isFinite() && it >= 0f }?.toDouble()
     }
 
     private fun statusName(code: Int) = when (code) {

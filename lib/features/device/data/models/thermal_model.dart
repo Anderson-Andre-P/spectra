@@ -14,6 +14,7 @@ ThermalInfo thermalFromMap(Map<String, Object?> raw) {
     status: m.str('status'),
     isThrottling: m.boolean('isThrottling'),
     batteryTemperatureC: m.decimal('batteryTemperatureC'),
+    headroom: m.decimal('headroom'),
     zones: zones,
     zoneCount: m.integer('zoneCount') ?? (zones.isEmpty ? null : zones.length),
   );

@@ -37,8 +37,31 @@ class BatteryCollector(private val context: Context) {
                     i?.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1)?.takeIf { it >= 0 }
                 } else null
             },
-            "chargeFullUah" to readLong("/sys/class/power_supply/battery/charge_full")?.takeIf { it > 0 },
+            "chargeFullUah" to (readLong("/sys/class/power_supply/battery/charge_full")?.takeIf { it > 0 }
+                ?: estimatedFullCharge(bm, level, scale)),
+            "stateOfHealthPercent" to safe {
+                if (Build.VERSION.SDK_INT >= 34) {
+                    bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATE_OF_HEALTH)
+                        ?.takeIf { it in 1..100 }
+                } else null
+            },
+            "chargeTimeRemainingMs" to safe {
+                if (Build.VERSION.SDK_INT >= 28) bm?.computeChargeTimeRemaining()?.takeIf { it > 0 } else null
+            },
         )
+    }
+
+    /**
+     * The charge the battery holds when full, in µAh, from the charge counter and
+     * the level (counter / level). Used when the kernel does not let an app read
+     * `charge_full`; below 20% the level is too coarse for the estimate to mean
+     * anything, so it is null there.
+     */
+    private fun estimatedFullCharge(bm: BatteryManager?, level: Int, scale: Int): Long? = safe {
+        if (level < 20 || scale <= 0) return@safe null
+        val counter = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)?.takeIf { it > 0 }
+            ?: return@safe null
+        (counter.toLong() * scale / level).takeIf { it > 0 }
     }
 
     private fun status(v: Int?) = when (v) {

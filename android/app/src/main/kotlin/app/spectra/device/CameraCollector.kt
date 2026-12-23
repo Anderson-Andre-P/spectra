@@ -26,6 +26,11 @@ class CameraCollector(private val context: Context) {
         val c = mgr.getCameraCharacteristics(id)
         val size = safe { c.get(CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE) }
         val caps = safe { c.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)?.toList() }
+        val focal = safe { c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()?.toDouble() }
+        // Diagonal of the sensor in mm, from its physical size.
+        val diagonal = safe {
+            c.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)?.let { Math.hypot(it.width.toDouble(), it.height.toDouble()) }
+        }?.takeIf { it > 0 }
         return mapOf(
             "id" to id,
             "facing" to when (safe { c.get(CameraCharacteristics.LENS_FACING) }) {
@@ -36,7 +41,23 @@ class CameraCollector(private val context: Context) {
             },
             "megapixels" to size?.let { Math.round(it.width * it.height / 100_000.0) / 10.0 },
             "aperture" to safe { c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES)?.minOrNull()?.toDouble() },
-            "focalLengthMm" to safe { c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()?.toDouble() },
+            "focalLengthMm" to focal,
+            // 35 mm equivalent focal length (a full-frame diagonal is 43.27 mm) and the
+            // diagonal field of view, both from the focal length and the sensor size.
+            "focalLength35Mm" to if (focal != null && diagonal != null) focal * 43.27 / diagonal else null,
+            "fieldOfViewDeg" to if (focal != null && diagonal != null && focal > 0) {
+                Math.toDegrees(2 * Math.atan(diagonal / (2 * focal)))
+            } else null,
+            "hasAutofocus" to safe {
+                c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES)?.any {
+                    it != CameraCharacteristics.CONTROL_AF_MODE_OFF
+                }
+            },
+            "hasManualSensor" to caps?.contains(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR),
+            "hasBurst" to caps?.contains(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_BURST_CAPTURE),
+            "hasHdr" to if (Build.VERSION.SDK_INT >= 33) {
+                caps?.contains(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_DYNAMIC_RANGE_TEN_BIT)
+            } else null,
             "hasOis" to safe {
                 (c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)?.any {
                     it == CameraCharacteristics.LENS_OPTICAL_STABILIZATION_MODE_ON

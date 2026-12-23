@@ -34,4 +34,16 @@ void main() {
     expect(b.powerWatts, isNull);
     expect(b.healthPercent, isNull);
   });
+
+  test('the battery reports its own health and the time to full', () {
+    final b = batteryFromMap({
+      'chargeFullUah': 4000000,
+      'designCapacityMah': 5000,
+      'stateOfHealthPercent': 91,
+      'chargeTimeRemainingMs': 5400000,
+    });
+    expect(b.healthPercent, 91);
+    expect(b.chargeTimeRemainingMs, 5400000);
+    expect(batteryFromMap({}).stateOfHealthPercent, isNull);
+  });
 }
