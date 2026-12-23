@@ -143,9 +143,7 @@ class ChargeVisual extends StatelessWidget {
     final c = context.colors;
     final slate = c.accent(AppAccent.slate);
     final plugColor = plugged ? c.accent(AppAccent.emerald) : slate;
-    final inner =
-        AppTestSizes.batteryHeight -
-        2 * (AppTestSizes.batteryInset + AppTestSizes.batteryStroke);
+    final inner = AppTestSizes.batteryHeight - 2 * AppTestSizes.batteryInset;
     final fill = (level ?? 0).clamp(0.0, 1.0) * inner;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -165,7 +163,8 @@ class ChargeVisual extends StatelessWidget {
                   borderRadius: AppRadius.brXs,
                 ),
               ),
-              Expanded(
+              SizedBox(
+                width: AppTestSizes.plugBody,
                 child: Container(
                   height: AppTestSizes.plugHeight * .77,
                   decoration: BoxDecoration(
@@ -181,7 +180,10 @@ class ChargeVisual extends StatelessWidget {
         Container(
           width: AppTestSizes.batteryWidth,
           height: AppTestSizes.batteryHeight,
-          padding: EdgeInsets.all(AppTestSizes.batteryInset),
+          // The border is inside the box: the fill sits 7 from its edge.
+          padding: EdgeInsets.all(
+            AppTestSizes.batteryInset - AppTestSizes.batteryStroke,
+          ),
           alignment: Alignment.bottomCenter,
           decoration: BoxDecoration(
             color: c.track,
@@ -198,13 +200,10 @@ class ChargeVisual extends StatelessWidget {
               borderRadius: BorderRadius.circular(
                 AppTestSizes.batteryFillRadius,
               ),
-              gradient: LinearGradient(
+              gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  c.accent(AppAccent.green),
-                  c.accent(AppAccent.emerald),
-                ],
+                colors: [AppTestColors.batteryTop, AppTestColors.batteryBottom],
               ),
             ),
           ),

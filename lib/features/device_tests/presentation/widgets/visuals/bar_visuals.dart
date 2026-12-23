@@ -31,7 +31,7 @@ class _Bars extends StatelessWidget {
             height: math.max(h, AppTestSizes.waveBarMin),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(AppTestSizes.waveBar / 2),
+              borderRadius: BorderRadius.circular(AppTestSizes.waveBarRadius),
             ),
           ),
       ],
@@ -159,68 +159,72 @@ class LuxScaleVisual extends StatelessWidget {
             1.0,
           );
     final legend = AppTestText.legend.copyWith(color: c.textMuted);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          reading,
-          textAlign: TextAlign.center,
-          style: AppTestText.bigReading.copyWith(color: c.textPrimary),
-        ),
-        SizedBox(height: AppSpacing.lg),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final marker = AppTestSizes.luxMarker;
-            return SizedBox(
-              height: marker,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    height: AppTestSizes.luxBar,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        AppTestSizes.luxBar / 2,
-                      ),
-                      gradient: LinearGradient(
-                        colors: AppTestColors.luxScale(dark: dark),
-                      ),
-                    ),
-                  ),
-                  if (value != null)
-                    Positioned(
-                      key: markerKey,
-                      left: share * (constraints.maxWidth - marker),
-                      child: Container(
-                        width: marker,
-                        height: marker,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: c.card,
-                          border: Border.all(
-                            color: c.textPrimary,
-                            width: AppTestSizes.luxMarkerStroke,
-                          ),
+    return Padding(
+      // The marker overhangs the bar's ends a little.
+      padding: EdgeInsets.symmetric(horizontal: AppTestSizes.luxInset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            reading,
+            textAlign: TextAlign.center,
+            style: AppTestText.bigReading.copyWith(color: c.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.lg),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final marker = AppTestSizes.luxMarker;
+              return SizedBox(
+                height: marker,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      height: AppTestSizes.luxBar,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          AppTestSizes.luxBarRadius,
+                        ),
+                        gradient: LinearGradient(
+                          colors: AppTestColors.luxScale(dark: dark),
                         ),
                       ),
                     ),
-                ],
-              ),
-            );
-          },
-        ),
-        SizedBox(height: AppSpacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(minLabel, style: legend),
-            Text(unitLabel, style: legend),
-            Text(maxLabel, style: legend),
-          ],
-        ),
-      ],
+                    if (value != null)
+                      Positioned(
+                        key: markerKey,
+                        left: share * (constraints.maxWidth - marker),
+                        child: Container(
+                          width: marker,
+                          height: marker,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: c.card,
+                            border: Border.all(
+                              color: c.textPrimary,
+                              width: AppTestSizes.luxMarkerStroke,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+          SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(minLabel, style: legend),
+              Text(unitLabel, style: legend),
+              Text(maxLabel, style: legend),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

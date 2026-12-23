@@ -35,6 +35,7 @@ class TestScaffold extends StatelessWidget {
     required this.onClose,
     required this.resultBody,
     this.fillBody = false,
+    this.title,
   });
 
   /// The padded area [body] sits in.
@@ -54,6 +55,10 @@ class TestScaffold extends StatelessWidget {
   /// True when [body] fills the whole area (the touch grid, the colour
   /// panel) and [actions] stay pinned under it.
   final bool fillBody;
+
+  /// The header's title when it is not the test's name (the volume screen
+  /// serves two tests).
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +83,7 @@ class TestScaffold extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     TestHeader(
-                      title: s.name(test),
+                      title: title ?? s.name(test),
                       closeLabel: CommonStrings.of(context).back,
                       onClose: onClose,
                       skipLabel: s.skip,

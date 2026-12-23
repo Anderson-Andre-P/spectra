@@ -17,6 +17,7 @@ abstract final class AppTestSizes {
   static double get visualMultitouch => 170.r;
   static double get visualTorch => 190.r;
   static double get visualWave => 110.r;
+  static double get visualMic => 112.r;
   static double get visualProximity => 110.r;
   static double get visualLight => 110.r;
   static double get visualPulse => 200.r;
@@ -44,6 +45,7 @@ abstract final class AppTestSizes {
   // ---- Sound wave and microphone level -------------------------------
   static double get waveBar => 8.r;
   static double get waveBarMin => 8.r;
+  static double get waveBarRadius => 4.r;
   static double get waveHeight => 110.r;
   static double get micHeight => 80.r;
 
@@ -59,6 +61,10 @@ abstract final class AppTestSizes {
   // ---- Light scale -----------------------------------------------------
   static double get luxBar => 10.r;
   static double get luxMarker => 20.r;
+  static double get luxBarRadius => 5.r;
+
+  /// The marker overhangs the bar's ends by this much.
+  static double get luxInset => 5.r;
   static double get luxMarkerStroke => 3.r;
 
   // ---- Vibration pulse ------------------------------------------------
@@ -84,10 +90,15 @@ abstract final class AppTestSizes {
   static double get levelRing => 110.r;
   static double get levelBubble => 26.r;
 
+  // ---- Axes card ---------------------------------------------------------
+  static double get axisName => 14.r;
+  static double get axisValue => 76.r;
+
   // ---- Charging ---------------------------------------------------------
   static double get plugWidth => 60.r;
   static double get plugHeight => 44.r;
   static double get plugPin => 10.r;
+  static double get plugBody => 44.r;
   static double get batteryWidth => 70.r;
   static double get batteryHeight => 124.r;
   static double get batteryInset => 7.r;
@@ -201,6 +212,10 @@ abstract final class AppTestColors {
     const Color(0xFFFBBF24),
     const Color(0xFFFEF9C3),
   ];
+
+  /// The battery fill, light at the top to deep at the bottom.
+  static const Color batteryTop = Color(0xFF34D399);
+  static const Color batteryBottom = Color(0xFF059669);
 
   /// The glow of an LED that is on.
   static const Color torch = Color(0xFFFBBF24);

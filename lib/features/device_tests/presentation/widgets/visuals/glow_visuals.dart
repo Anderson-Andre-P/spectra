@@ -16,8 +16,9 @@ class TorchVisual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Color tone(double alpha) =>
-        on ? AppTestColors.torch.withValues(alpha: alpha) : c.track;
+    // Off, the same four circles in the muted ink instead of amber.
+    Color tone(double alpha) => (on ? AppTestColors.torch : c.textMuted)
+        .withValues(alpha: on ? alpha : alpha / 2);
     return RingsVisual(
       side: AppTestSizes.torchOuter,
       rings: [
@@ -26,7 +27,7 @@ class TorchVisual extends StatelessWidget {
         RingSpec.fill(AppTestSizes.torchInner, tone(.33)),
         RingSpec.fill(
           AppTestSizes.torchCore,
-          on ? AppTestColors.torch : c.borderStrong,
+          on ? AppTestColors.torch : c.textMuted.withValues(alpha: .4),
         ),
       ],
     );
@@ -46,8 +47,9 @@ class PulseVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final violet = c.accent(AppAccent.violet);
+    // At rest the same rings, fainter; they light while the phone vibrates.
     Color tone(double alpha) =>
-        active ? violet.withValues(alpha: alpha) : c.border;
+        violet.withValues(alpha: active ? alpha : alpha / 2);
     return RingsVisual(
       side: AppTestSizes.pulseOuter,
       rings: [

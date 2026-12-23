@@ -6,7 +6,7 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_card.dart';
 
 /// The "Teste" card every test screen opens with: the test's own [visual]
-/// in a [visualHeight] band, its state as a 20 bold [title] and the
+/// in a band at least [visualHeight] tall, its state as a 20 bold [title] and the
 /// [instruction] under it. The visual is decorative: a screen reader gets
 /// the title (a live region, so a change is announced) and the instruction.
 class TestStageCard extends StatelessWidget {
@@ -39,12 +39,18 @@ class TestStageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final height = visualHeight;
-    final band = SizedBox(
-      key: visualKey,
-      height: height,
-      width: double.infinity,
-      child: height == null ? visual : Center(child: visual),
-    );
+    // A minimum when the height is given: large text grows the band
+    // instead of overflowing it.
+    final band = height == null
+        ? SizedBox(key: visualKey, width: double.infinity, child: visual)
+        : ConstrainedBox(
+            key: visualKey,
+            constraints: BoxConstraints(
+              minHeight: height,
+              minWidth: double.infinity,
+            ),
+            child: Center(child: visual),
+          );
     return AppCard(
       radius: AppRadius.brX2l,
       padding: EdgeInsets.all(AppTestSizes.stagePadding),
