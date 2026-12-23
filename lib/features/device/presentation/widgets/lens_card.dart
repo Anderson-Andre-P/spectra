@@ -43,6 +43,7 @@ class LensCard extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: AppCard(
+        radius: AppRadius.brX2l,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -57,23 +58,26 @@ class LensCard extends StatelessWidget {
                       end: Alignment.bottomRight,
                       colors: [solid, solid.withValues(alpha: .67)],
                     ),
-                    borderRadius: AppRadius.brXl,
+                    borderRadius: AppRadius.brSpec,
                   ),
                   child: SizedBox.square(
                     dimension: AppSizes.lensBadge,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          megapixels,
-                          style: AppTypography.labelMedium.copyWith(
-                            color: AppHeroInk.strong,
-                            fontWeight: FontWeight.w700,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            megapixels,
+                            maxLines: 1,
+                            style: AppTypography.lensValue.copyWith(
+                              color: AppHeroInk.strong,
+                            ),
                           ),
                         ),
                         Text(
                           megapixelsUnit,
-                          style: AppTypography.chartMicro.copyWith(
+                          style: AppTypography.livePill.copyWith(
                             color: AppHeroInk.muted,
                           ),
                         ),
@@ -81,7 +85,7 @@ class LensCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.mdPlus),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,16 +94,15 @@ class LensCard extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.labelMedium.copyWith(
+                        style: AppTypography.lensName.copyWith(
                           color: c.textPrimary,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       if (detail != null) ...[
-                        SizedBox(height: AppSpacing.xxs),
+                        SizedBox(height: AppSpacing.xxsPlus),
                         Text(
                           detail,
-                          style: AppTypography.chartCaption.copyWith(
+                          style: AppTypography.lensDetail.copyWith(
                             color: c.textMuted,
                           ),
                         ),

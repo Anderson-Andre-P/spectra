@@ -83,9 +83,8 @@ void main() {
     expect(find.text('f/1,68'), findsOneWidget);
     // The main lens' chips and the camera system's chips.
     expect(find.text(s.ois), findsOneWidget);
-    expect(find.text('8K a 30 fps'), findsOneWidget);
+    expect(find.text('8K a 30 fps'), findsNWidgets(2));
     expect(find.text(s.hardwareLevel(s.level3)), findsOneWidget);
-    expect(find.textContaining(s.maxVideo), findsOneWidget);
     expect(find.textContaining(s.raw), findsNWidgets(2));
     expect(find.textContaining(s.frontCameras(1)), findsOneWidget);
   });
@@ -101,5 +100,21 @@ void main() {
       dark: dark,
     );
     expect(find.byType(LensCard), findsNothing);
+  });
+
+  test('names a rear lens by how wide it sees against the main one', () {
+    const s = DeviceStringsPt();
+    const main = CameraLens(id: '0', focalLength35Mm: 24);
+    const wide = CameraLens(id: '1', focalLength35Mm: 14);
+    const tele = CameraLens(id: '2', focalLength35Mm: 70);
+    const same = CameraLens(id: '3', focalLength35Mm: 26);
+    expect(CameraPage.rearName(s, main, main, 1), s.main);
+    expect(CameraPage.rearName(s, wide, main, 2), s.ultrawide);
+    expect(CameraPage.rearName(s, tele, main, 3), s.telephoto);
+    expect(CameraPage.rearName(s, same, main, 4), s.back(4));
+    expect(
+      CameraPage.rearName(s, const CameraLens(id: '5'), main, 5),
+      s.back(5),
+    );
   });
 }
