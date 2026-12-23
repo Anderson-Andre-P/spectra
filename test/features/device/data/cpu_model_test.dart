@@ -59,6 +59,10 @@ void main() {
       cpuFromMap({'usagePercent': 41, 'usageSource': 'frequency'}).usageSource,
       CpuUsageSource.frequency,
     );
+    expect(
+      cpuFromMap({'usagePercent': 3, 'usageSource': 'process'}).usageSource,
+      CpuUsageSource.process,
+    );
   });
 
   test('a missing or unknown usage source is null', () {

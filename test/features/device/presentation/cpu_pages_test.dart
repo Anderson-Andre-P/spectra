@@ -162,6 +162,25 @@ void main() {
     expect(chart.semanticLabel, startsWith('Carga da CPU'));
   });
 
+  testBothThemes('only the app\'s own use is titled and captioned as such', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<CpuInfo>(
+      tester,
+      const CpuInfo(usagePercent: 4, usageSource: CpuUsageSource.process),
+      CpuPage(onBack: () {}, onOpenCores: () {}),
+      dark: dark,
+      sample: (c) => c.usagePercent,
+    );
+    final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
+    expect(chart.title, '${const DeviceStringsPt().cpuOwnChart} · 60 s');
+    expect(
+      find.textContaining(const DeviceStringsPt().cpuOwnCaption),
+      findsOneWidget,
+    );
+  });
+
   testBothThemes('a usage measured from the kernel keeps the usage title', (
     tester,
     dark,

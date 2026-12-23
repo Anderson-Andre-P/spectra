@@ -116,6 +116,7 @@ class CpuPage extends StatelessWidget {
                 : formatDecimal(usage, digits: 0),
             unit: usage == null ? null : '%',
             detail: [
+              if (cpu.usageSource == CpuUsageSource.process) s.cpuOwnCaption,
               if (count > 0) s.cores(count),
               if (average.isNotEmpty) average,
             ].join(' · '),
@@ -162,9 +163,11 @@ class CpuPage extends StatelessWidget {
                   ? DashboardStrings.of(context).unavailableHere
                   : null,
               // Android 8+ gives only an estimate from the cores' speed.
-              title: cpu.usageSource == CpuUsageSource.frequency
-                  ? s.cpuLoadChart
-                  : s.cpuUsageChart,
+              title: switch (cpu.usageSource) {
+                CpuUsageSource.frequency => s.cpuLoadChart,
+                CpuUsageSource.process => s.cpuOwnChart,
+                _ => s.cpuUsageChart,
+              },
               current: cpu.usagePercent,
               unit: '%',
               history: history,

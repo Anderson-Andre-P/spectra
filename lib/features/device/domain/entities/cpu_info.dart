@@ -50,6 +50,10 @@ enum CpuUsageSource {
   /// Estimated from the cores' current speed against their range (Android
   /// 8+ denies `/proc/stat` to apps): a load, not a measured use.
   frequency,
+
+  /// Only this app's own CPU time over the cores' capacity (neither `/proc/stat`
+  /// nor the cores' speed is readable, as on emulators): not the system's use.
+  process,
 }
 
 /// The processor: chipset, cores and load.

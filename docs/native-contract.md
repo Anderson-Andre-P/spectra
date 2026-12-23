@@ -45,7 +45,13 @@ came from:
   (cpuinfo_max_freq − cpuinfo_min_freq) × 100`. Core list and min/max are
   read once; a core whose `cpuinfo_max_freq` is below 100 000 kHz (emulators
   report 1–2 kHz) or not above its min is left out.
-- `null` (with `usagePercent` `null`) — neither is available: the UI shows
+- `"process"` — only this app's own use (Dart labels it "CPU do app" and
+  captions "só este app, não o aparelho todo"): `Process.getElapsedCpuTime`
+  delta / (wall time × available cores) × 100 since the previous read; the
+  first read only primes it. Used when neither source above works (emulators:
+  `/proc/stat`, `/proc/loadavg` and `/proc/pressure/cpu` are denied to apps by
+  SELinux, `cpufreq` limits are bogus). Never the system's load.
+- `null` (with `usagePercent` `null`) — none is available: the UI shows
   "unavailable".
 
 ### `gpu`

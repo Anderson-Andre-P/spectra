@@ -14,6 +14,7 @@ CpuInfo cpuFromMap(Map<String, Object?> raw) {
     usageSource: switch (m.str('usageSource')) {
       'stat' => CpuUsageSource.stat,
       'frequency' => CpuUsageSource.frequency,
+      'process' => CpuUsageSource.process,
       _ => null,
     },
     cores: [for (final c in m.maps('cores')) _core(c)],

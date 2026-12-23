@@ -236,6 +236,9 @@ class _Dashboard extends StatelessWidget {
     final thermal = overview.thermal?.status;
     final ram = overview.memory?.usedRatio;
     final cpu = overview.cpu?.usagePercent;
+    final own =
+        (dashboard.cpuUsageSource ?? overview.cpu?.usageSource) ==
+        CpuUsageSource.process;
     final level = overview.battery?.levelPercent;
     String reading(double? percent) =>
         percent == null ? DeviceStrings.unavailable : '${_whole(percent)}%';
@@ -251,7 +254,7 @@ class _Dashboard extends StatelessWidget {
       },
       gauges: [
         DeviceHeroGauge(
-          label: s.cpu,
+          label: own ? s.cpuOwn : s.cpu,
           reading: reading(cpu),
           value: cpu == null ? null : cpu / 100,
           accent: AppAccent.blue,
@@ -279,11 +282,12 @@ class _Dashboard extends StatelessWidget {
     final r = _series(Reading.cpu);
     final current = r.current;
     // Android 8+ gives only an estimate from the cores' speed.
-    final title =
-        (dashboard.cpuUsageSource ?? overview.cpu?.usageSource) ==
-            CpuUsageSource.frequency
-        ? s.cpuLoadChart
-        : s.cpu;
+    final title = switch (dashboard.cpuUsageSource ??
+        overview.cpu?.usageSource) {
+      CpuUsageSource.frequency => s.cpuLoadChart,
+      CpuUsageSource.process => s.cpuOwnChart,
+      _ => s.cpu,
+    };
     final unavailable = dashboard.unavailable.contains(Reading.cpu);
     final notice = unavailable
         ? ds.unavailableHere

@@ -94,6 +94,12 @@ final class DeviceStringsEn extends DeviceStrings {
   @override
   String get cpuLoadChart => 'CPU load';
   @override
+  String get cpuOwn => 'App CPU';
+  @override
+  String get cpuOwnChart => 'CPU use of this app';
+  @override
+  String get cpuOwnCaption => 'only this app, not the whole phone';
+  @override
   String get perCoreFrequency => 'Frequency per core';
   @override
   String seeAllCores(int n) => 'See all $n cores live';

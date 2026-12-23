@@ -72,6 +72,15 @@ abstract class DeviceStrings {
 
   /// The chart title when the usage is estimated from the cores' speed.
   String get cpuLoadChart;
+
+  /// The CPU label when only this app's own use can be read.
+  String get cpuOwn;
+
+  /// The chart title when only this app's own use can be read.
+  String get cpuOwnChart;
+
+  /// The caption under the CPU reading when it is only this app's own use.
+  String get cpuOwnCaption;
   String get perCoreFrequency;
   String seeAllCores(int n);
   String get bit64;

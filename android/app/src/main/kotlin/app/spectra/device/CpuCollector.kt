@@ -4,7 +4,7 @@ import android.os.Build
 import java.io.File
 
 class CpuCollector {
-    /** A CPU use reading and where it came from: [SOURCE_STAT] or [SOURCE_FREQUENCY]. */
+    /** A CPU use reading and where it came from: [SOURCE_STAT], [SOURCE_FREQUENCY] or [SOURCE_PROCESS]. */
     data class Usage(val percent: Double, val source: String)
 
     /** A core's fixed cpufreq limits, read once. */
@@ -15,6 +15,10 @@ class CpuCollector {
 
     /** False once /proc/stat proved unreadable (Android 8+ denies it); it never comes back. */
     private var statReadable = true
+
+    /** The app's own CPU time and the clock at the previous read, for [processUse]. */
+    private var lastProcessMs = -1L
+    private var lastClockMs = 0L
 
     /** Cores with plausible cpufreq limits; listed once, as they do not change. */
     private val freqCores: List<CoreFreq> by lazy {
@@ -104,7 +108,7 @@ class CpuCollector {
     /**
      * CPU use: from /proc/stat deltas since the previous call where the file is
      * readable (null on that first call), else a load estimate from the cores'
-     * current frequencies; null when neither is available.
+     * current frequencies, else this app's own CPU use; null when none works.
      */
     @Synchronized
     fun usageReading(): Usage? {
@@ -113,7 +117,26 @@ class CpuCollector {
             if (line != null) return statUsage(line)?.let { Usage(it, SOURCE_STAT) }
             statReadable = false
         }
-        return frequencyLoad()?.let { Usage(it, SOURCE_FREQUENCY) }
+        frequencyLoad()?.let { return Usage(it, SOURCE_FREQUENCY) }
+        return processUse()?.let { Usage(it, SOURCE_PROCESS) }
+    }
+
+    /**
+     * Last resort (emulators: no /proc/stat, /proc/loadavg or cpufreq for
+     * apps): the CPU time this app's own process used since the previous call,
+     * as a share of what the cores could give in that wall time. It is only
+     * this app's use, never the system's. The first call only primes it.
+     */
+    private fun processUse(): Double? = safe {
+        val cpuMs = android.os.Process.getElapsedCpuTime()
+        val nowMs = android.os.SystemClock.elapsedRealtime()
+        val prevCpu = lastProcessMs
+        val dWall = nowMs - lastClockMs
+        lastProcessMs = cpuMs
+        lastClockMs = nowMs
+        val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+        if (prevCpu < 0 || dWall <= 0) null
+        else (100.0 * (cpuMs - prevCpu) / (dWall * cores)).coerceIn(0.0, 100.0)
     }
 
     private fun statUsage(line: String): Double? = safe {
@@ -147,6 +170,7 @@ class CpuCollector {
     companion object {
         const val SOURCE_STAT = "stat"
         const val SOURCE_FREQUENCY = "frequency"
+        const val SOURCE_PROCESS = "process"
 
         /** A cpuinfo_max_freq below 100 MHz is not a real CPU limit. */
         private const val MIN_PLAUSIBLE_MAX_KHZ = 100_000L
