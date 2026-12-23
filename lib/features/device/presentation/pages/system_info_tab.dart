@@ -4,9 +4,7 @@ import '../../../../core/theme/app_accents.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_hero_card.dart';
-import '../../../../core/widgets/app_metric_tile.dart';
 import '../../../../core/widgets/app_section_card.dart';
 import '../../../../core/widgets/app_status_pill.dart';
 import '../../../../core/widgets/app_tone.dart';
@@ -17,6 +15,7 @@ import '../system_format.dart';
 import '../system_strings.dart';
 import '../widgets/section_view.dart';
 import '../widgets/tab_list.dart';
+import '../widgets/uptime_week_card.dart';
 
 /// Android and the state of the system.
 class SystemInfoTab extends StatelessWidget {
@@ -95,14 +94,7 @@ class SystemInfoTab extends StatelessWidget {
               value: SystemFormat.patch(t, info.securityPatch),
             ),
           ),
-          AppMetricTile(
-            label: s.uptime,
-            value: uptime == null
-                ? DeviceStrings.unavailable
-                : formatUptime(uptime),
-            accent: AppAccent.emerald,
-            style: AppMetricTileStyle.list,
-          ),
+          UptimeWeekCard(uptime: uptime, now: DateTime.now()),
           AppSectionCard(
             title: t.securityTitle,
             children: [
