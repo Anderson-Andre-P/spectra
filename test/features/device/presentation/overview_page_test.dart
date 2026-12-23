@@ -568,7 +568,7 @@ void main() {
       );
       expect(battery.value, '82');
       expect(battery.unit, '%');
-      expect(battery.caption, 'mín. 82 % · máx. 83 %');
+      expect(battery.caption, 'mín. 82 · máx. 83 %');
     });
 
     testBothThemes('the network and motion tiles sit in their cells; the '

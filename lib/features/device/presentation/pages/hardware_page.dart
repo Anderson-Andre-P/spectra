@@ -21,6 +21,7 @@ import '../device_strings.dart';
 import '../hardware_summaries.dart';
 import '../widgets/section_view.dart';
 import '../widgets/stat_row.dart';
+import 'thermal_page.dart';
 
 /// The parts of the phone the hardware tab opens.
 enum HardwarePart {
@@ -217,7 +218,11 @@ class HardwarePage extends StatelessWidget {
         );
       case HardwarePart.thermal:
         final t = o.thermal?.cpuTemperatureC;
-        final (v, u) = _number(t, '°C');
+        final status = o.thermal?.status;
+        // Without a CPU sensor the state is the reading, not a bare dash.
+        final (v, u) = t == null && status != null
+            ? (ThermalPage.statusLabel(s, status), null)
+            : _number(t, '°C');
         return (
           v,
           u,
@@ -344,7 +349,7 @@ class HardwarePage extends StatelessWidget {
                       accent: part.accent,
                       visual: visual,
                       headline: wide ? summary : null,
-                      caption: wide ? null : summary,
+                      caption: wide || summary == value ? null : summary,
                       onTap: () => onOpen(part),
                     );
                   }

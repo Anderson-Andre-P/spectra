@@ -408,6 +408,8 @@ class _Dashboard extends StatelessWidget {
     ];
     final unavailable = dashboard.unavailable.contains(Reading.gpu);
     final freq = overview.gpu?.frequencyMhz;
+    // `Mali-G715 (rev 1)`: the tile keeps the name, not the revision.
+    final renderer = DeviceFormat.gpuName(overview.gpu?.renderer);
     return AppMetricTile(
       key: OverviewPage.gpuCardKey,
       style: AppMetricTileStyle.dashboard,
@@ -423,9 +425,9 @@ class _Dashboard extends StatelessWidget {
               height: AppSizes.equalizerHome,
             ),
       caption: unavailable
-          ? [?overview.gpu?.renderer, ds.unavailableHere].join(' · ')
+          ? [ds.unavailableHere, ?renderer].join(' · ')
           : [
-              ?overview.gpu?.renderer,
+              ?renderer,
               if (freq != null) DeviceFormat.frequencyMhz(freq),
               if (gpu.min != null || gpu.max != null)
                 ds.range(_withUnit(gpu.min, '%'), _withUnit(gpu.max, '%')),
@@ -512,7 +514,11 @@ class _Dashboard extends StatelessWidget {
       unit: level == null ? null : '%',
       accent: AppAccent.emerald,
       visual: _history(r, AppAccent.emerald, minY: 0, maxY: _percentMax),
-      caption: ds.range(_withUnit(r.min, '%'), _withUnit(r.max, '%')),
+      // The unit once, at the end: `min. 98 · max. 100 %`.
+      caption: ds.range(
+        r.min == null ? DeviceStrings.unavailable : _whole(r.min),
+        _withUnit(r.max, '%'),
+      ),
       onTap: () => onOpen(HardwarePart.battery),
     );
   }
