@@ -7,18 +7,23 @@ import '../theme/theme_context.dart';
 /// A horizontal bar filled to [value] (0 to 1, clamped) in the [accent]
 /// colour on the track; a `null` value leaves the bare track. With
 /// [marker] a ringed dot sits at the end of the fill (a clock between its
-/// minimum and maximum).
+/// minimum and maximum). A [thick] bar is the design's core bar (10 high);
+/// with [gradient] its fill fades to 67% of the accent.
 class AppRangeBar extends StatelessWidget {
   const AppRangeBar({
     super.key,
     required this.value,
     this.accent = AppAccent.blue,
     this.marker = false,
+    this.thick = false,
+    this.gradient = false,
   });
 
   final double? value;
   final AppAccent accent;
   final bool marker;
+  final bool thick;
+  final bool gradient;
 
   static const fillKey = ValueKey('app-range-bar-fill');
   static const markerKey = ValueKey('app-range-bar-marker');
@@ -29,7 +34,8 @@ class AppRangeBar extends StatelessWidget {
     final color = c.accent(accent);
     final fraction = value?.clamp(0, 1).toDouble() ?? 0;
     final dot = AppSizes.gradientMarker;
-    final height = marker ? dot : AppSizes.metricBar;
+    final bar = thick ? AppSizes.coreBar : AppSizes.metricBar;
+    final height = marker ? dot : bar;
     return SizedBox(
       height: height,
       child: LayoutBuilder(
@@ -40,7 +46,7 @@ class AppRangeBar extends StatelessWidget {
             ClipRRect(
               borderRadius: AppRadius.brFull,
               child: SizedBox(
-                height: AppSizes.metricBar,
+                height: bar,
                 width: double.infinity,
                 child: ColoredBox(
                   color: c.track,
@@ -50,7 +56,17 @@ class AppRangeBar extends StatelessWidget {
                       key: fillKey,
                       widthFactor: fraction,
                       heightFactor: 1,
-                      child: ColoredBox(color: color),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: gradient ? null : color,
+                          borderRadius: AppRadius.brFull,
+                          gradient: gradient
+                              ? LinearGradient(
+                                  colors: [color, color.withValues(alpha: .67)],
+                                )
+                              : null,
+                        ),
+                      ),
                     ),
                   ),
                 ),

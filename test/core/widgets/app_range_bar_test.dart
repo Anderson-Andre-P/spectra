@@ -44,4 +44,45 @@ void main() {
     );
     expect(find.byKey(AppRangeBar.markerKey), findsNothing);
   });
+
+  testBothThemes('a thick bar is taller and may fade its fill', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      const Column(
+        children: [
+          SizedBox(width: 200, child: AppRangeBar(value: .5)),
+          SizedBox(
+            width: 200,
+            child: AppRangeBar(value: .5, thick: true, gradient: true),
+          ),
+        ],
+      ),
+      dark: dark,
+    );
+    final bars = tester.widgetList(find.byType(AppRangeBar)).toList();
+    final thin = tester.getSize(find.byWidget(bars.first as Widget)).height;
+    final thick = tester.getSize(find.byWidget(bars.last as Widget)).height;
+    expect(thick, greaterThan(thin));
+    final fills = find.byKey(AppRangeBar.fillKey);
+    BoxDecoration look(int i) =>
+        tester
+                .widget<DecoratedBox>(
+                  find
+                      .descendant(
+                        of: fills.at(i),
+                        matching: find.byType(DecoratedBox),
+                      )
+                      .first,
+                )
+                .decoration
+            as BoxDecoration;
+    expect(look(0).gradient, isNull);
+    expect(look(0).color, isNotNull);
+    expect(look(1).gradient, isNotNull);
+    // Both ends of the fill are round.
+    expect(look(1).borderRadius, isNotNull);
+  });
 }
