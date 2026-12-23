@@ -9,19 +9,24 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_chart_card.dart';
+import '../../../../core/widgets/app_chip.dart';
 import '../../../../core/widgets/app_equalizer.dart';
 import '../../../../core/widgets/app_gradient_scale.dart';
 import '../../../../core/widgets/app_interactive.dart';
 import '../../../../core/widgets/app_metric_tile.dart';
+import '../../../../core/widgets/app_plot_card.dart';
 import '../../../../core/widgets/app_segment_bar.dart';
 import '../../../../core/widgets/app_segmented_control.dart';
+import '../../../../core/widgets/app_sparkline.dart';
 import '../../application/dashboard_bloc.dart';
 import '../../domain/entities/cpu_info.dart';
 import '../../domain/entities/dashboard_period.dart';
 import '../../domain/entities/device_overview.dart';
 import '../../domain/entities/reading_sample.dart';
+import '../../domain/entities/storage_info.dart';
 import '../../domain/reading_history.dart';
 import '../dashboard_strings.dart';
+import '../device_format.dart';
 import '../device_strings.dart';
 import '../widgets/device_hero_card.dart';
 import '../widgets/section_view.dart';
@@ -30,20 +35,27 @@ import 'hardware_page.dart';
 import 'thermal_page.dart';
 
 /// Home tab: the phone with its progress rings, the period selector, the CPU
-/// chart, then a 2-column grid — GPU | Temperatura, RAM | Bateria, the
-/// storage cards (Interno over Cartão SD) beside the thermal scale over the
-/// GPU equaliser — the display and the tests shortcut.
+/// load card, then a 2-column grid of tiles — temperature | storage (with
+/// the SD card), GPU | network, display | motion, RAM | battery — and the
+/// tests shortcut.
 class OverviewPage extends StatelessWidget {
   const OverviewPage({
     super.key,
     required this.onOpenSettings,
     required this.onOpen,
     this.testsShortcut,
+    this.networkTile,
+    this.motionTile,
   });
 
   /// The card below the grid that leads to the device tests (frame 37). It
   /// comes from the caller, since this feature cannot import the tests one.
   final Widget? testsShortcut;
+
+  /// The network and motion tiles: each reads a bloc of its own, which the
+  /// caller provides around them. Left out when `null`.
+  final Widget? networkTile;
+  final Widget? motionTile;
 
   /// Opens the settings screen from the gear next to the title.
   final VoidCallback onOpenSettings;
@@ -61,10 +73,14 @@ class OverviewPage extends StatelessWidget {
   /// The SD card's segment bar.
   static const sdBarKey = ValueKey('overview-sd-bar');
 
-  /// The thermal scale card, the GPU equaliser card and the display tile.
+  /// The CPU load card, the temperature scale tile, the GPU equaliser tile,
+  /// the display tile and the RAM and battery tiles.
+  static const cpuCardKey = ValueKey('overview-cpu-load');
   static const thermalCardKey = ValueKey('overview-thermal-scale');
   static const gpuCardKey = ValueKey('overview-gpu-equalizer');
   static const displayTileKey = ValueKey('overview-display');
+  static const ramTileKey = ValueKey('overview-ram');
+  static const batteryTileKey = ValueKey('overview-battery');
 
   /// `Pixel 8 Pro · Android 15 · ligado há 3 d 14 h`.
   static String subtitle(DeviceStrings s, DeviceOverview o) {
@@ -101,6 +117,8 @@ class OverviewPage extends StatelessWidget {
             onOpenSettings: onOpenSettings,
             onOpen: onOpen,
             testsShortcut: testsShortcut,
+            networkTile: networkTile,
+            motionTile: motionTile,
           ),
         ),
       ),
@@ -115,9 +133,13 @@ class _Dashboard extends StatelessWidget {
     required this.onOpenSettings,
     required this.onOpen,
     required this.testsShortcut,
+    required this.networkTile,
+    required this.motionTile,
   });
 
   final Widget? testsShortcut;
+  final Widget? networkTile;
+  final Widget? motionTile;
   final DeviceOverview overview;
   final DashboardState dashboard;
   final VoidCallback onOpenSettings;
@@ -150,78 +172,6 @@ class _Dashboard extends StatelessWidget {
     final period = dashboard.period;
     final display = _display(s);
 
-    AppChartCard chart({
-      required HardwarePart part,
-      required String title,
-      required String value,
-      required String? unit,
-      required String caption,
-      required List<ReadingSeries> readings,
-      required List<AppChartSeries> series,
-      double? minY,
-      double? maxY,
-      bool unavailable = false,
-      AppChartSize size = AppChartSize.half,
-    }) {
-      // A reading the phone never gives says so where the plot goes
-      // (frame 30b); one still gathering says it is collecting (frame 32).
-      final notice = unavailable
-          ? ds.unavailableHere
-          : _collecting(readings)
-          ? ds.collecting
-          : null;
-      final spoken = value == DeviceStrings.unavailable
-          ? s.noReading
-          : [value, ?unit].join(' ');
-      return AppChartCard(
-        title: title,
-        icon: part.icon,
-        value: value,
-        unit: unit,
-        caption: caption,
-        series: notice != null
-            // In place of a plot, the frame has no legend.
-            ? [
-                for (final x in series)
-                  AppChartSeries(points: x.points, shade: x.shade),
-              ]
-            : series,
-        collectingLabel: notice,
-        minY: minY,
-        maxY: maxY,
-        size: size,
-        startLabel: DashboardStrings.ago(period),
-        endLabel: ds.now,
-        semanticLabel: unavailable
-            ? [title, ds.unavailableHere].join(', ')
-            : ds.chartSemantics(title, spoken, period),
-        onTap: () => onOpen(part),
-      );
-    }
-
-    AppChartCard percent(
-      HardwarePart part,
-      Reading reading,
-      String title, {
-      AppChartSize size = AppChartSize.half,
-    }) {
-      final r = _series(reading);
-      final current = r.current;
-      return chart(
-        part: part,
-        title: title,
-        value: _whole(current),
-        unit: current == null ? null : '%',
-        caption: ds.range(_withUnit(r.min, '%'), _withUnit(r.max, '%')),
-        readings: [r],
-        series: [AppChartSeries(points: r.points)],
-        minY: 0,
-        maxY: _percentMax,
-        unavailable: dashboard.unavailable.contains(reading),
-        size: size,
-      );
-    }
-
     // The gear's touch target reaches [_Header.overhang] past the margin;
     // the rest of the page keeps the frame's 24.
     final overhang = _Header.overhang;
@@ -231,9 +181,9 @@ class _Dashboard extends StatelessWidget {
     );
     return ListView(
       padding: EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.x2l,
+        AppSpacing.xl,
         AppSpacing.md,
-        AppSpacing.x2l - overhang,
+        AppSpacing.xl - overhang,
         AppSpacing.lg,
       ),
       children: [
@@ -256,34 +206,24 @@ class _Dashboard extends StatelessWidget {
                 context.read<DashboardBloc>().add(DashboardPeriodChanged(p)),
           ),
           gap,
-          percent(
-            HardwarePart.cpu,
-            Reading.cpu,
-            // Android 8+ gives only an estimate from the cores' speed.
-            (dashboard.cpuUsageSource ?? overview.cpu?.usageSource) ==
-                    CpuUsageSource.frequency
-                ? s.cpuLoadChart
-                : s.cpu,
-            size: AppChartSize.full,
-          ),
+          _cpuCard(context, s, ds),
+          gap,
+          StatRow(children: [_temperature(s, ds), _storage(s, ds)]),
           gap,
           StatRow(
-            children: [
-              percent(HardwarePart.gpu, Reading.gpu, s.gpu),
-              _temperature(s, ds, chart),
-            ],
+            children: [_gpu(s, ds), networkTile ?? const SizedBox.shrink()],
           ),
+          if (display != null || motionTile != null) ...[
+            gap,
+            StatRow(
+              children: [
+                display ?? const SizedBox.shrink(),
+                motionTile ?? const SizedBox.shrink(),
+              ],
+            ),
+          ],
           gap,
-          StatRow(
-            children: [
-              _ram(s, ds, chart),
-              percent(HardwarePart.battery, Reading.battery, s.battery),
-            ],
-          ),
-          gap,
-          StatRow(children: [_storage(s, ds), _thermalAndGpu(s, ds)]),
-          ?(display == null ? null : gap),
-          ?display,
+          StatRow(children: [_ram(s, ds), _battery(s, ds)]),
           ?(testsShortcut == null ? null : gap),
           ?testsShortcut,
         ].map(inMargin),
@@ -332,12 +272,129 @@ class _Dashboard extends StatelessWidget {
     );
   }
 
-  /// Where the CPU is on the thermal scale: the card of a cool-to-hot bar
-  /// with a marker, over the GPU's last readings as an equaliser, together
-  /// as tall as the storage cards beside them.
-  Widget _thermalAndGpu(DeviceStrings s, DashboardStrings ds) {
-    final temp = _series(Reading.cpuTemp).current;
+  /// The CPU's load over the period: the reading, its range, and a chip with
+  /// the clock and the cores, over the plot.
+  Widget _cpuCard(BuildContext context, DeviceStrings s, DashboardStrings ds) {
+    final c = context.colors;
+    final r = _series(Reading.cpu);
+    final current = r.current;
+    // Android 8+ gives only an estimate from the cores' speed.
+    final title =
+        (dashboard.cpuUsageSource ?? overview.cpu?.usageSource) ==
+            CpuUsageSource.frequency
+        ? s.cpuLoadChart
+        : s.cpu;
+    final unavailable = dashboard.unavailable.contains(Reading.cpu);
+    final notice = unavailable
+        ? ds.unavailableHere
+        : _collecting([r])
+        ? ds.collecting
+        : null;
+    final spoken = current == null ? s.noReading : '${_whole(current)} %';
+    final count = overview.cpu?.coreCount ?? overview.cpu?.cores.length;
+    final clock = _averageClock(overview.cpu);
+    final chip = [
+      ?clock,
+      if (count != null && count > 0) s.cores(count),
+    ].join(' · ');
+    return AppPlotCard(
+      key: OverviewPage.cpuCardKey,
+      title: '$title · ${DashboardStrings.period(dashboard.period)}',
+      trailing: chip.isEmpty ? null : AppChip(label: chip),
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                _whole(current),
+                style: AppTypography.dashboardHeadline.copyWith(
+                  color: c.textPrimary,
+                ),
+              ),
+              if (current != null) ...[
+                SizedBox(width: AppSpacing.xs),
+                Text(
+                  '%',
+                  style: AppTypography.dashboardUnit.copyWith(
+                    color: c.textMuted,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          Text(
+            ds.range(_withUnit(r.min, '%'), _withUnit(r.max, '%')),
+            style: AppTypography.chartCaption.copyWith(color: c.textMuted),
+          ),
+        ],
+      ),
+      series: [AppChartSeries(points: r.points)],
+      minY: 0,
+      maxY: _percentMax,
+      fill: true,
+      grid: false,
+      height: AppSizes.chartHome,
+      notice: notice,
+      semanticLabel: unavailable
+          ? [title, ds.unavailableHere].join(', ')
+          : ds.chartSemantics(title, spoken, dashboard.period),
+      onTap: () => onOpen(HardwarePart.cpu),
+    );
+  }
+
+  /// `2,1 GHz`: the mean current clock of the online cores, `null` when the
+  /// phone gives none.
+  static String? _averageClock(CpuInfo? cpu) {
+    final cur = [
+      for (final c in cpu?.cores ?? const <CpuCore>[])
+        if (c.online != false) ?c.curKhz,
+    ];
+    if (cur.isEmpty) return null;
+    return formatFrequencyKhz(cur.reduce((a, b) => a + b) / cur.length);
+  }
+
+  /// Where the CPU is on the thermal scale (the battery when the phone
+  /// hides the CPU sensor), with the state and the period's range.
+  Widget _temperature(DeviceStrings s, DashboardStrings ds) {
+    final cpu = _series(Reading.cpuTemp);
+    final battery = _series(Reading.batteryTemp);
+    // Most phones hide the CPU sensor: the headline falls back to the battery's.
+    final fromBattery = cpu.current == null && battery.current != null;
+    final lead = fromBattery ? battery : cpu;
+    final temp = lead.current;
     final status = overview.thermal?.status;
+    return AppMetricTile(
+      key: OverviewPage.thermalCardKey,
+      style: AppMetricTileStyle.dashboard,
+      label: s.temperature,
+      value: _whole(temp),
+      unit: temp == null ? null : _celsius,
+      visual: AppGradientScale(
+        position: temp == null
+            ? null
+            : (temp - HardwarePage.scaleMinC) /
+                  (HardwarePage.scaleMaxC - HardwarePage.scaleMinC),
+      ),
+      caption: [
+        if (temp != null)
+          '${fromBattery ? s.battery : s.cpu} ${_whole(temp)} $_celsius',
+        if (status != null) ThermalPage.statusLabel(s, status),
+      ].join(' · '),
+      semanticLabel: [
+        s.temperature,
+        if (temp == null) s.noReading else '${_whole(temp)} $_celsius',
+      ].join(', '),
+      onTap: () => onOpen(HardwarePart.thermal),
+    );
+  }
+
+  static const _celsius = '°C';
+
+  /// The GPU's use with its last readings as an equaliser.
+  Widget _gpu(DeviceStrings s, DashboardStrings ds) {
     final gpu = _series(Reading.gpu);
     final load = gpu.current;
     final levels = [
@@ -345,49 +402,35 @@ class _Dashboard extends StatelessWidget {
           in gpu.points.reversed.take(_equalizerBars).toList().reversed)
         (p ?? 0) / _percentMax,
     ];
-    return Column(
-      children: [
-        Expanded(
-          child: AppChartCard(
-            key: OverviewPage.thermalCardKey,
-            title: s.thermal,
-            icon: HardwarePart.thermal.icon,
-            value: _whole(temp),
-            unit: temp == null ? null : _celsius,
-            caption: status == null ? null : ThermalPage.statusLabel(s, status),
-            compact: true,
-            body: AppGradientScale(
-              position: temp == null
-                  ? null
-                  : (temp - HardwarePage.scaleMinC) /
-                        (HardwarePage.scaleMaxC - HardwarePage.scaleMinC),
+    final unavailable = dashboard.unavailable.contains(Reading.gpu);
+    final freq = overview.gpu?.frequencyMhz;
+    return AppMetricTile(
+      key: OverviewPage.gpuCardKey,
+      style: AppMetricTileStyle.dashboard,
+      label: s.gpu,
+      value: _whole(load),
+      unit: load == null ? null : '%',
+      // No bars to draw while the phone gives no reading.
+      visual: gpu.points.every((p) => p == null)
+          ? null
+          : AppEqualizer(
+              levels: levels,
+              accent: AppAccent.sky,
+              height: AppSizes.equalizerHome,
             ),
-            semanticLabel: [
-              s.thermal,
-              if (temp == null) s.noReading else '${_whole(temp)} $_celsius',
-            ].join(', '),
-            onTap: () => onOpen(HardwarePart.thermal),
-          ),
-        ),
-        SizedBox(height: AppSpacing.mdPlus),
-        Expanded(
-          child: AppChartCard(
-            key: OverviewPage.gpuCardKey,
-            title: s.gpuUsageChart,
-            icon: HardwarePart.gpu.icon,
-            value: _whole(load),
-            unit: load == null ? null : '%',
-            caption: overview.gpu?.renderer,
-            compact: true,
-            body: AppEqualizer(levels: levels, accent: AppAccent.sky),
-            semanticLabel: [
-              s.gpuUsageChart,
-              if (load == null) s.noReading else '${_whole(load)} %',
-            ].join(', '),
-            onTap: () => onOpen(HardwarePart.gpu),
-          ),
-        ),
-      ],
+      caption: unavailable
+          ? [?overview.gpu?.renderer, ds.unavailableHere].join(' · ')
+          : [
+              ?overview.gpu?.renderer,
+              if (freq != null) DeviceFormat.frequencyMhz(freq),
+              if (gpu.min != null || gpu.max != null)
+                ds.range(_withUnit(gpu.min, '%'), _withUnit(gpu.max, '%')),
+            ].join(' · '),
+      semanticLabel: [
+        s.gpu,
+        if (load == null) s.noReading else '${_whole(load)} %',
+      ].join(', '),
+      onTap: () => onOpen(HardwarePart.gpu),
     );
   }
 
@@ -404,40 +447,43 @@ class _Dashboard extends StatelessWidget {
     final (w, h) = (d.widthPx, d.heightPx);
     return AppMetricTile(
       key: OverviewPage.displayTileKey,
+      style: AppMetricTileStyle.dashboard,
       label: s.display,
       value: rate == null ? DeviceStrings.unavailable : _whole(rate),
       unit: rate == null ? null : 'Hz',
       accent: AppAccent.amber,
-      visual: brightness == null
-          ? null
-          : AppSegmentBar(
-              total: _percentMax,
-              segments: [
-                AppSegment(value: brightness, accent: AppAccent.amber),
-              ],
-            ),
+      visual: AppSegmentBar(
+        total: brightness == null ? null : _percentMax,
+        segments: [
+          if (brightness != null)
+            AppSegment(value: brightness, accent: AppAccent.amber),
+        ],
+      ),
       caption: [
-        if (d.diagonalInches case final inches?) '${formatDecimal(inches)}"',
         if (w != null && h != null) '$w × $h',
+        if (brightness != null) '${_whole(brightness)}%',
       ].join(' · '),
       onTap: () => onOpen(HardwarePart.display),
     );
   }
 
-  /// RAM is stored as the percent in use; the card shows it in bytes of
-  /// the phone's total: `5,2 GB`, `mín. 5,1 · máx. 5,5 GB`.
-  Widget _ram(DeviceStrings s, DashboardStrings ds, _ChartBuilder chart) {
+  /// RAM is stored as the percent in use; the tile shows it in bytes of
+  /// the phone's total: `5,2 GB`, `mín. 5,1 · máx. 5,5 GB`, over its history.
+  Widget _ram(DeviceStrings s, DashboardStrings ds) {
     final r = _series(Reading.ram);
     final total = overview.memory?.totalBytes;
     Quantity? bytes(double? pct) =>
         pct == null || total == null ? null : splitBytes(pct / 100 * total);
     final current = bytes(r.current);
     final (min, max) = (bytes(r.min), bytes(r.max));
-    return chart(
-      part: HardwarePart.memory,
-      title: s.ramLabel,
+    return AppMetricTile(
+      key: OverviewPage.ramTileKey,
+      style: AppMetricTileStyle.dashboard,
+      label: s.ramLabel,
       value: current?.$1 ?? DeviceStrings.unavailable,
       unit: current?.$2,
+      accent: AppAccent.indigo,
+      visual: _history(r, AppAccent.indigo, minY: 0, maxY: _percentMax),
       caption: ds.range(
         // The unit once, at the end, unless the two differ.
         min == null
@@ -447,151 +493,159 @@ class _Dashboard extends StatelessWidget {
             : '${min.$1} ${min.$2}',
         max == null ? DeviceStrings.unavailable : '${max.$1} ${max.$2}',
       ),
-      readings: [r],
-      series: [AppChartSeries(points: r.points)],
-      minY: 0,
-      maxY: _percentMax,
+      onTap: () => onOpen(HardwarePart.memory),
     );
   }
 
-  /// The CPU's temperature (the battery's when the phone hides it), with the
-  /// battery's as a second line.
-  Widget _temperature(
-    DeviceStrings s,
-    DashboardStrings ds,
-    _ChartBuilder chart,
-  ) {
-    final cpu = _series(Reading.cpuTemp);
-    final battery = _series(Reading.batteryTemp);
-    // Most phones hide the CPU sensor: the headline falls back to the battery's.
-    final lead = cpu.current == null && battery.current != null ? battery : cpu;
-    final current = lead.current;
-    return chart(
-      part: HardwarePart.thermal,
-      title: s.temperature,
-      value: _whole(current),
-      unit: current == null ? null : _celsius,
-      caption: ds.range(
-        _withUnit(lead.min, _celsius),
-        _withUnit(lead.max, _celsius),
-      ),
-      readings: [cpu, battery],
-      series: [
-        AppChartSeries(points: cpu.points, legend: s.cpu),
-        AppChartSeries(
-          points: battery.points,
-          shade: AppChartShade.secondary,
-          legend: s.battery,
-        ),
-      ],
+  Widget _battery(DeviceStrings s, DashboardStrings ds) {
+    final r = _series(Reading.battery);
+    final level = r.current;
+    return AppMetricTile(
+      key: OverviewPage.batteryTileKey,
+      style: AppMetricTileStyle.dashboard,
+      label: s.battery,
+      value: _whole(level),
+      unit: level == null ? null : '%',
+      accent: AppAccent.emerald,
+      visual: _history(r, AppAccent.emerald, minY: 0, maxY: _percentMax),
+      caption: ds.range(_withUnit(r.min, '%'), _withUnit(r.max, '%')),
+      onTap: () => onOpen(HardwarePart.battery),
     );
   }
 
-  static const _celsius = '°C';
+  /// The period's readings as a line the width of the tile; a bare track of
+  /// the same height while there are too few to draw.
+  Widget _history(
+    ReadingSeries r,
+    AppAccent accent, {
+    double? minY,
+    double? maxY,
+  }) => r.collecting
+      ? SizedBox(height: AppSizes.sparkline)
+      : AppSparkline(
+          points: r.points,
+          accent: accent,
+          minY: minY,
+          maxY: maxY,
+          width: double.infinity,
+          curved: true,
+        );
 
-  /// Storage does not move by the minute: two half-height cards whose
-  /// plot is a used / free bar — the internal storage over the SD card —
-  /// together as tall as the temperature beside them.
+  /// Storage does not move by the minute: the internal storage as a used /
+  /// free bar and, under it, the SD card the same way.
   Widget _storage(DeviceStrings s, DashboardStrings ds) {
     final storage = overview.storage;
-    return Column(
-      children: [
-        Expanded(
-          child: _storageCard(
-            key: OverviewPage.internalCardKey,
-            s: s,
-            title: ds.internalStorage,
-            icon: HardwarePart.storage.icon,
-            used: storage?.usedBytes,
-            total: storage?.totalBytes,
-            free: storage?.freeBytes,
-            missing: null,
-            ds: ds,
-            bar: OverviewPage.storageBarKey,
-          ),
-        ),
-        SizedBox(height: AppSpacing.mdPlus),
-        Expanded(
-          child: _storageCard(
-            key: OverviewPage.sdCardKey,
-            s: s,
-            title: s.sdCard,
-            icon: Icons.sd_card,
-            used: storage?.sdUsedBytes,
-            total: storage?.sdTotalBytes,
-            free: storage?.sdFreeBytes,
-            // A size the phone could not read is a dash; no card says so.
-            missing: storage?.sdTotalBytes == null && storage?.hasSdCard != true
-                ? ds.noSdCard
-                : null,
-            ds: ds,
-            bar: OverviewPage.sdBarKey,
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// One compact storage card: `142 GB`, `de 256 GB · 114 GB livres`, or
-  /// [missing] under a dash and an empty bar.
-  Widget _storageCard({
-    required Key key,
-    required DeviceStrings s,
-    required DashboardStrings ds,
-    required String title,
-    required IconData icon,
-    required int? used,
-    required int? total,
-    required int? free,
-    required String? missing,
-    required Key bar,
-  }) {
-    final reading = missing == null && used != null ? splitBytes(used) : null;
-    final caption =
-        missing ??
-        (total == null || free == null
-            ? null
-            : ds.storageCaption(formatMarketedBytes(total), formatBytes(free)));
-    return AppChartCard(
-      key: key,
-      title: title,
-      icon: icon,
+    final reading = storage?.usedBytes == null
+        ? null
+        : splitBytes(storage!.usedBytes!);
+    final (total, free) = (storage?.totalBytes, storage?.freeBytes);
+    final caption = total == null || free == null
+        ? null
+        : ds.storageCaption(formatMarketedBytes(total), formatBytes(free));
+    return AppMetricTile(
+      key: OverviewPage.internalCardKey,
+      style: AppMetricTileStyle.dashboard,
+      label: s.storage,
       value: reading?.$1 ?? DeviceStrings.unavailable,
       unit: reading?.$2,
-      caption: caption,
-      compact: true,
-      body: AppSegmentBar(
-        key: bar,
-        total: missing == null ? total?.toDouble() : null,
-        segments: [
-          if (missing == null && used != null)
-            AppSegment(value: used.toDouble(), accent: AppAccent.blue),
+      accent: AppAccent.slate,
+      visual: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _storageBar(
+            key: OverviewPage.storageBarKey,
+            used: storage?.usedBytes,
+            total: total,
+          ),
+          if (caption != null) ...[
+            SizedBox(height: AppSpacing.sm),
+            _Caption(caption),
+          ],
+          SizedBox(height: AppSpacing.md),
+          _sdCard(s, ds, storage),
         ],
       ),
       semanticLabel: [
-        title,
-        if (missing == null)
-          reading == null ? s.noReading : '${reading.$1} ${reading.$2}',
+        s.storage,
+        reading == null ? s.noReading : '${reading.$1} ${reading.$2}',
         ?caption,
       ].join(', '),
       onTap: () => onOpen(HardwarePart.storage),
     );
   }
+
+  Widget _storageBar({required Key key, int? used, int? total}) =>
+      AppSegmentBar(
+        key: key,
+        total: total?.toDouble(),
+        segments: [
+          if (used != null)
+            AppSegment(value: used.toDouble(), accent: AppAccent.blue),
+        ],
+      );
+
+  /// The SD card under the internal storage: its name, its bar and what is
+  /// used, or that there is none.
+  Widget _sdCard(DeviceStrings s, DashboardStrings ds, StorageInfo? storage) {
+    final used = storage?.sdUsedBytes;
+    final total = storage?.sdTotalBytes;
+    final free = storage?.sdFreeBytes;
+    // A size the phone could not read is a dash; no card says so.
+    final missing = total == null && storage?.hasSdCard != true;
+    final caption = missing
+        ? ds.noSdCard
+        : total == null || free == null
+        ? null
+        : ds.storageCaption(formatMarketedBytes(total), formatBytes(free));
+    return Column(
+      key: OverviewPage.sdCardKey,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SubLabel(s.sdCard),
+        SizedBox(height: AppSpacing.xs),
+        _storageBar(
+          key: OverviewPage.sdBarKey,
+          used: missing ? null : used,
+          total: missing ? null : total,
+        ),
+        if (caption != null) ...[
+          SizedBox(height: AppSpacing.xs),
+          _Caption(caption),
+        ],
+      ],
+    );
+  }
 }
 
-typedef _ChartBuilder = AppChartCard Function({
-  required HardwarePart part,
-  required String title,
-  required String value,
-  required String? unit,
-  required String caption,
-  required List<ReadingSeries> readings,
-  required List<AppChartSeries> series,
-  double? minY,
-  double? maxY,
-  bool unavailable,
-  AppChartSize size,
-});
+/// A muted caption line in a tile's body.
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    maxLines: 2,
+    overflow: TextOverflow.ellipsis,
+    style: AppTypography.chartCaption.copyWith(color: context.colors.textMuted),
+  );
+}
+
+/// The small caps name of the SD card inside the storage tile.
+class _SubLabel extends StatelessWidget {
+  const _SubLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text.toUpperCase(),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: AppTypography.tileLabel.copyWith(color: context.colors.textMuted),
+  );
+}
 
 /// "Spectra", the subtitle under it and the round gear at the top right.
 class _Header extends StatelessWidget {

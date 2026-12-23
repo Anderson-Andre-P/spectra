@@ -27,6 +27,7 @@ class AppPlotCard extends StatelessWidget {
     this.minY,
     this.maxY,
     this.fill = false,
+    this.grid = true,
     this.notice,
     this.height,
     this.startLabel,
@@ -49,6 +50,9 @@ class AppPlotCard extends StatelessWidget {
   final double? minY;
   final double? maxY;
   final bool fill;
+
+  /// The three hairlines behind the lines; the Home's CPU card has none.
+  final bool grid;
   final String? notice;
 
   /// Height of the plot; defaults to [AppSizes.chartTall].
@@ -89,7 +93,7 @@ class AppPlotCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _Grid(key: gridKey, middle: notice == null),
+          if (grid) _Grid(key: gridKey, middle: notice == null),
           if (notice case final text?)
             Center(
               child: Text(

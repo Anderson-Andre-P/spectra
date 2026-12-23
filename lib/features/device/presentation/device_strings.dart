@@ -298,6 +298,9 @@ abstract class DeviceStrings {
   /// The LIVE pill of a hero card.
   String get live;
 
+  /// Title of the Home's accelerometer tile.
+  String get motion;
+
   /// The short label of a temperature in a box ("TEMP").
   String get tempShort;
 

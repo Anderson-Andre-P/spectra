@@ -40,6 +40,8 @@ import '../../features/device/presentation/pages/gpu_page.dart';
 import '../../features/device/presentation/pages/hardware_page.dart';
 import '../../features/device/presentation/pages/memory_page.dart';
 import '../../features/device/presentation/pages/overview_page.dart';
+import '../../features/device/presentation/widgets/dashboard_motion_tile.dart';
+import '../../features/device/presentation/widgets/dashboard_network_tile.dart';
 import '../../features/device/presentation/pages/sensors_page.dart';
 import '../../features/device/presentation/pages/storage_page.dart';
 import '../../features/device/presentation/pages/system_page.dart';
@@ -152,6 +154,26 @@ abstract final class AppRouter {
                   OverviewPage(
                     onOpenSettings: () => context.push(AppRoutes.settings),
                     onOpen: (part) => context.push(_hardwareRoute(part)),
+                    networkTile: BlocProvider(
+                      create: (_) =>
+                          sl<SectionBloc<NetworkInfo>>()
+                            ..add(const SectionStarted()),
+                      child: DashboardNetworkTile(
+                        onTap: () {
+                          context.read<TabBloc>().add(
+                            TabSelected(SystemTab.network.index),
+                          );
+                          context.go(AppRoutes.system);
+                        },
+                      ),
+                    ),
+                    motionTile: BlocProvider(
+                      create: (_) =>
+                          sl<SensorsBloc>()..add(const SensorsStarted()),
+                      child: DashboardMotionTile(
+                        onTap: () => context.go(AppRoutes.sensors),
+                      ),
+                    ),
                     testsShortcut: TestsShortcutCard(
                       onTap: () {
                         context.read<TabBloc>().add(

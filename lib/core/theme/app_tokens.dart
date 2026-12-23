@@ -440,8 +440,19 @@ abstract final class AppSizes {
   /// Line charts of the redesign: the tall plot, the dashed threshold.
   static double get chartTall => 96.r;
 
+  /// The plot of the battery current bars.
+  static double get chartDelta => 88.r;
+
   /// The plot of several lines (the load of each cluster).
   static double get chartPlotLanes => 84.r;
+
+  /// The CPU load plot of the Home and the equaliser of its GPU tile.
+  static double get chartHome => 68.r;
+  static double get equalizerHome => 32.r;
+
+  /// A bar of the Home's motion tile and the width of its axis name.
+  static double get motionBar => 6.r;
+  static double get axisName => 20.w;
   static double get chartHeroPlot => 120.r;
   static double get thresholdDash => 4.r;
   static double get thresholdGap => 3.r;

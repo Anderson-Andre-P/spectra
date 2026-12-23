@@ -154,7 +154,12 @@ abstract final class AppTypography {
   // Home dashboard, on the frame's line heights like the chart card.
 
   /// "Spectra" at the top of the Home ([display] on a 31 line).
-  static TextStyle get homeTitle => display.copyWith(height: 31 / 26);
+  static TextStyle get homeTitle =>
+      display.copyWith(fontSize: 29.sp, height: 34 / 29);
+
+  /// The reading of the Home's CPU card.
+  static TextStyle get dashboardHeadline =>
+      dashboardValue.copyWith(fontSize: 34.sp, letterSpacing: -1.2);
 
   /// The Home's subtitle and the hero card's detail line ([body] on 16).
   static TextStyle get homeLine => body.copyWith(height: 16 / 13.5);

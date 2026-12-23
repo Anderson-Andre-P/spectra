@@ -544,6 +544,9 @@ final class DeviceStringsEs extends DeviceStrings {
   @override
   String get live => 'EN VIVO';
   @override
+  String get motion => 'Movimiento';
+
+  @override
   String get tempShort => 'Temp';
 
   @override
