@@ -513,6 +513,10 @@ abstract final class AppSizes {
   static double get radioIcon => 36.r;
   static double get radioDot => 11.r;
 
+  /// The donut of the Apps tab.
+  static double get donutApps => 150.r;
+  static double get donutAppsStroke => 20.r;
+
   /// The megapixel badge of a camera lens and the tint square of a sensor.
   static double get lensBadge => 56.r;
   static double get sensorIcon => 40.r;
