@@ -77,7 +77,7 @@ class GpuPage extends StatelessWidget {
               trailing: mhz == null
                   ? null
                   : Text(
-                      '${formatDecimal(mhz, digits: 0)} MHz',
+                      DeviceFormat.frequencyMhz(mhz),
                       maxLines: 1,
                       style: AppTypography.rowTitle.copyWith(
                         color: context.colors.textPrimary,
