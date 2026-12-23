@@ -20,9 +20,10 @@ formats units (GB, MHz, °C) and copy.
   unknown section is a `PlatformException(code: 'unknown_section')`.
 - Reads must be cheap (< 50 ms) except `apps`, `camera` and `gpu`, which Dart
   calls once and caches. Run them off the main thread where the API allows.
-- No runtime permission prompts, except `RECORD_AUDIO`, asked by Dart through
-  permission_handler. Permissions go in the manifest; a value that needs a
-  permission the user has not granted is `null`.
+- No runtime permission prompts from native code: Dart asks (see
+  "Permissions" below). Permissions go in the manifest; a value that needs a
+  permission the user has not granted is `null`, and native code checks
+  `checkSelfPermission` instead of relying on a `SecurityException`.
 
 ## Sections
 
@@ -406,3 +407,29 @@ exported, subtype property "device health monitoring charts".
 
 Not implemented: the channel is absent and Dart shows an "unavailable on
 this system" state.
+
+## Permissions
+
+Dart asks through `permission_handler`, always after the app's own dialog
+(`AppPermissionDialog`); "Not now" is remembered (`perm.declined.<name>`), a
+permanent refusal offers "Open settings", and coming back from the settings
+re-checks. Native only reads and answers `permission` when one is missing.
+
+| Feature | Permission (API) | Asked | Without it |
+|---|---|---|---|
+| Home | `POST_NOTIFICATIONS` (33+) | on opening the Home | history service runs, notification hidden |
+| Network tab | `ACCESS_FINE_LOCATION` | on opening the tab | Wi-Fi name "—" |
+| Network tab | `READ_PHONE_STATE` (technology needs it on 30+) | after the location prompt | mobile technology "—" |
+| Sensors tab | `ACTIVITY_RECOGNITION` (29+, only if a step counter exists) | on opening the tab | steps "—" |
+| Wi-Fi, GPS tests | `ACCESS_FINE_LOCATION` | before the test runs | blocked state with the action |
+| SIM test | `READ_PHONE_STATE` | before the test runs | blocked state with the action |
+| Microphone test | `RECORD_AUDIO` | on "Gravar" | blocked state with the action |
+| Bluetooth tile and test | none: `BluetoothAdapter.isEnabled` needs no permission on any API, and the app opens the system settings to turn it on | | |
+| Camera test | none: `ACTION_IMAGE_CAPTURE` runs in the camera app | | |
+| Torch, vibration, fingerprint, NFC, Apps list | normal permissions only (`VIBRATE`, `USE_BIOMETRIC`, `NFC`; the launcher `<queries>` entry lists apps) | | |
+
+`BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` and `NEARBY_WIFI_DEVICES` are not
+declared: nothing reads the adapter name, bonded devices or scans Bluetooth,
+and the Wi-Fi name and scan results are already covered by the location
+permission (declaring them would add a prompt with no extra data). Add
+`BLUETOOTH_CONNECT` the day the app reads the adapter name or bonded devices.
