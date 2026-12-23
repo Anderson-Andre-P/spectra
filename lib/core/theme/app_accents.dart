@@ -156,4 +156,14 @@ abstract final class AppHeroInk {
 
   /// The dot of the LIVE pill.
   static const Color live = Color(0xFF34D399);
+
+  /// The empty part of a ring drawn on the gradient.
+  static const Color ringTrack = Color(0x33FFFFFF);
+
+  /// The light arcs of the rings on the Home's gradient (blue 300, emerald
+  /// 300, amber 300 and red 300 of the palette), the same in both themes.
+  static const Color ringBlue = Color(0xFF93C5FD);
+  static const Color ringMint = Color(0xFF6EE7B7);
+  static const Color ringAmber = Color(0xFFFCD34D);
+  static const Color ringRed = Color(0xFFFCA5A5);
 }

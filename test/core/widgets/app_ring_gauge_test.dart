@@ -33,6 +33,29 @@ void main() {
     expect(p.track, colors.track);
   });
 
+  testBothThemes('colours given for a coloured surface replace the accent, the '
+      'track and the reading', (tester, dark) async {
+    const arc = Color(0xFF93C5FD);
+    const track = Color(0x33FFFFFF);
+    const label = Color(0xFFFFFFFF);
+    await pumpApp(
+      tester,
+      const AppRingGauge(
+        value: .5,
+        label: '50%',
+        accent: AppAccent.violet,
+        color: arc,
+        trackColor: track,
+        labelColor: label,
+      ),
+      dark: dark,
+    );
+    final p = _painter(tester);
+    expect(p.color, arc);
+    expect(p.track, track);
+    expect(tester.widget<Text>(find.text('50%')).style!.color, label);
+  });
+
   testWidgets('clamps the value and a null value is the empty track', (
     tester,
   ) async {

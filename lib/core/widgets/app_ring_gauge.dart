@@ -21,6 +21,9 @@ class AppRingGauge extends StatelessWidget {
     this.size,
     this.strokeWidth,
     this.semanticLabel,
+    this.color,
+    this.trackColor,
+    this.labelColor,
   });
 
   final double? value;
@@ -35,13 +38,20 @@ class AppRingGauge extends StatelessWidget {
   final double? strokeWidth;
   final String? semanticLabel;
 
+  /// Colours for a ring on a coloured surface (the Home's gradient): the
+  /// arc, the track and the reading. They replace the accent and the
+  /// theme's.
+  final Color? color;
+  final Color? trackColor;
+  final Color? labelColor;
+
   static const paintKey = ValueKey('app-ring-gauge-paint');
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final accent = this.accent;
-    final color = accent == null ? c.primary : c.accent(accent);
+    final color = this.color ?? (accent == null ? c.primary : c.accent(accent));
     final dimension = size ?? AppSizes.ringGauge;
     final stroke = strokeWidth ?? AppSizes.ringGaugeStroke;
     final label = this.label;
@@ -61,7 +71,7 @@ class AppRingGauge extends StatelessWidget {
             painter: RingGaugePainter(
               fraction: fraction,
               color: color,
-              track: c.track,
+              track: trackColor ?? c.track,
               strokeWidth: stroke,
             ),
             child: Center(
@@ -77,7 +87,7 @@ class AppRingGauge extends StatelessWidget {
                           label,
                           maxLines: 1,
                           style: AppTypography.gaugeValue.copyWith(
-                            color: c.textPrimary,
+                            color: labelColor ?? c.textPrimary,
                           ),
                         ),
                       if (caption != null)
