@@ -49,5 +49,35 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_back));
       expect(back, 1);
     });
+
+    testWidgets('circleBack: the arrow in a bordered round card, still '
+        'tappable ($mode)', (tester) async {
+      var back = 0;
+      await _pump(
+        tester,
+        AppTopBar(
+          title: 'CPU',
+          showBack: true,
+          circleBack: true,
+          onBack: () => back++,
+        ),
+        dark: dark,
+      );
+      final circle = tester.widget<DecoratedBox>(
+        find
+            .ancestor(
+              of: find.byIcon(Icons.arrow_back),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final look = circle.decoration as BoxDecoration;
+      expect(look.shape, BoxShape.circle);
+      expect(look.color, c.card);
+      expect((look.border! as Border).top.color, c.border);
+      expect(tester.widget<Text>(find.text('CPU')).style!.color, c.textPrimary);
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      expect(back, 1);
+    });
   }
 }

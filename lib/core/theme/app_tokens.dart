@@ -470,6 +470,9 @@ abstract final class AppSizes {
   static double get iconChip => 15.r;
   static double get iconField => 17.r;
   static double get iconTopBar => 20.r;
+
+  /// The round back button of a detail screen.
+  static double get backCircle => 38.r;
   static double get icon => 22.r;
 }
 

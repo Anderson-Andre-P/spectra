@@ -27,7 +27,12 @@ class DetailPage<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppTopBar(title: title, showBack: true, onBack: onBack),
+    appBar: AppTopBar(
+      title: title,
+      showBack: true,
+      onBack: onBack,
+      circleBack: true,
+    ),
     body: SectionView<T>(
       builder: (context, data, history) {
         final cards = builder(context, data, history);
