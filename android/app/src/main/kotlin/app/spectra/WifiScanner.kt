@@ -10,6 +10,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import app.spectra.device.granted
 import app.spectra.device.safe
 import io.flutter.plugin.common.MethodChannel
 
@@ -32,6 +33,11 @@ class WifiScanner(context: Context) {
 
     fun scan(result: MethodChannel.Result) {
         cancel()
+        // Scan results are location data: without the permission (or with the
+        // location services off on API 28+) the system hands back nothing.
+        if (!app.granted(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
+            return result.error("permission", "ACCESS_FINE_LOCATION is not granted", null)
+        }
         val manager = wifi
         if (manager == null || !manager.isWifiEnabled) {
             return result.error("unavailable", "Wi-Fi is off", null)

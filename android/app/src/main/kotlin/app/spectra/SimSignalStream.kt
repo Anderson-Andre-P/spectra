@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import app.spectra.device.granted
 import app.spectra.device.safe
 import io.flutter.plugin.common.EventChannel
 
@@ -45,6 +46,12 @@ class SimSignalStream(context: Context) : EventChannel.StreamHandler {
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         release()
+        if (events == null) return
+        if (!app.granted(android.Manifest.permission.READ_PHONE_STATE)) {
+            events.error("permission", "READ_PHONE_STATE is not granted", null)
+            events.endOfStream()
+            return
+        }
         sink = events
         main.post(ticker)
     }

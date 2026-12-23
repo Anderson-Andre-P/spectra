@@ -83,7 +83,10 @@ class NetworkCollector(private val context: Context) {
             "carrier" to safe { tm?.networkOperatorName?.takeIf { it.isNotBlank() } },
             // dataNetworkType needs READ_PHONE_STATE on API 30+; null when denied.
             "technology" to safe {
-                when (tm?.dataNetworkType) {
+                // API 30+ throws without READ_PHONE_STATE: say nothing instead.
+                val allowed = Build.VERSION.SDK_INT < 30 ||
+                    context.granted(android.Manifest.permission.READ_PHONE_STATE)
+                when (if (allowed) tm?.dataNetworkType else null) {
                     TelephonyManager.NETWORK_TYPE_GPRS, TelephonyManager.NETWORK_TYPE_EDGE,
                     TelephonyManager.NETWORK_TYPE_CDMA, TelephonyManager.NETWORK_TYPE_1xRTT,
                     TelephonyManager.NETWORK_TYPE_IDEN -> "2g"

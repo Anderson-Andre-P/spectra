@@ -8,6 +8,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Handler
 import android.os.Looper
+import app.spectra.device.granted
 import app.spectra.device.safe
 import io.flutter.plugin.common.EventChannel
 
@@ -19,7 +20,8 @@ import io.flutter.plugin.common.EventChannel
  * `docs/native-contract.md`. Main thread only.
  */
 class GpsStream(context: Context) : EventChannel.StreamHandler {
-    private val manager = context.applicationContext
+    private val app = context.applicationContext
+    private val manager = app
         .getSystemService(Context.LOCATION_SERVICE) as? LocationManager
     private val main = Handler(Looper.getMainLooper())
 
@@ -60,6 +62,11 @@ class GpsStream(context: Context) : EventChannel.StreamHandler {
         release()
         val lm = manager
         if (events == null) return
+        if (!app.granted(android.Manifest.permission.ACCESS_FINE_LOCATION)) {
+            events.error("permission", "ACCESS_FINE_LOCATION is not granted", null)
+            events.endOfStream()
+            return
+        }
         if (lm == null || !lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             events.error("unavailable", "GPS is off", null)
             events.endOfStream()
