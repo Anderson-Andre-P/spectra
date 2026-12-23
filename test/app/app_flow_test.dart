@@ -242,11 +242,11 @@ void main() {
     await _leaveSplash(tester);
     expect(find.byType(AppSegmentedControl<DashboardPeriod>), findsOneWidget);
     // The battery reading reached the dashboard and its chart.
-    final battery = tester.widget<AppChartCard>(
-      find.byWidgetPredicate(
-        (w) => w is AppChartCard && w.title == const DeviceStringsPt().battery,
-      ),
+    final batteryCard = find.byWidgetPredicate(
+      (w) => w is AppChartCard && w.title == const DeviceStringsPt().battery,
     );
+    await tester.scrollUntilVisible(batteryCard, 200);
+    final battery = tester.widget<AppChartCard>(batteryCard);
     expect(battery.value, '82');
     expect(battery.unit, '%');
     expect(battery.collectingLabel, const DashboardStringsPt().collecting);
@@ -336,10 +336,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bottom-nav-tab-1')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(const DeviceStringsPt().cpu));
+    await tester.tap(find.text(const DeviceStringsPt().cpu.toUpperCase()));
     await tester.pumpAndSettle();
     expect(find.byType(CpuPage), findsOneWidget);
-    expect(find.text('Tensor G3'), findsWidgets);
+    expect(find.text('TENSOR G3'), findsWidgets);
 
     await tester.tap(find.byTooltip('Voltar'));
     await tester.pumpAndSettle();
