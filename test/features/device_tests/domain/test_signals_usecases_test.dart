@@ -37,6 +37,9 @@ class _Signals implements TestSignalsRepository {
 
   @override
   Stream<List<SimSignal>> simSignals() => const Stream.empty();
+
+  @override
+  Stream<List<NearbyBluetoothDevice>> bluetoothScan() => const Stream.empty();
 }
 
 class _Actions implements TestActionsRepository {

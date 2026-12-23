@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/widgets/app_permission_dialog.dart';
+import 'package:spectra/features/device_tests/application/bluetooth_bloc.dart';
+import 'package:spectra/features/device_tests/application/bluetooth_scan_bloc.dart';
 import 'package:spectra/features/device_tests/application/gps_bloc.dart';
 import 'package:spectra/features/device_tests/application/sim_signal_bloc.dart';
 import 'package:spectra/features/device_tests/application/wifi_scan_bloc.dart';
@@ -8,14 +10,20 @@ import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
 import 'package:spectra/features/device_tests/domain/entities/signal_readings.dart';
 import 'package:spectra/features/device_tests/domain/entities/test_access.dart';
 import 'package:spectra/features/device_tests/domain/entities/test_run.dart';
+import 'package:spectra/features/device_tests/domain/entities/hardware_readings.dart';
+import 'package:spectra/features/device_tests/domain/usecases/read_bluetooth.dart';
+import 'package:spectra/features/device_tests/domain/usecases/run_output.dart';
 import 'package:spectra/features/device_tests/domain/usecases/scan_wifi.dart';
 import 'package:spectra/features/device_tests/domain/usecases/watch_signals.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
+import 'package:spectra/features/device_tests/presentation/pages/bluetooth_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/gps_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/sim_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/wifi_test_page.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_actions.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_result_view.dart';
 
+import '../../application/hardware_fakes.dart';
 import '../../application/signal_fakes.dart';
 import 'test_page_harness.dart';
 
@@ -211,11 +219,50 @@ void main() {
       satellitesUsed: 9,
     );
 
-    test('one blip per satellite, the used ones lit', () {
-      final dots = GpsTestPage.dotsOf(5, 3);
+    test('without positions the blips are spread, the used ones lit', () {
+      final dots = GpsTestPage.dotsOf(
+        const GpsReading(satellitesVisible: 5, satellitesUsed: 3),
+      );
       expect(dots, hasLength(5));
       expect(dots.where((d) => d.used), hasLength(3));
-      expect(GpsTestPage.dotsOf(0, 0), isEmpty);
+      expect(GpsTestPage.dotsOf(null), isEmpty);
+    });
+
+    test('with positions a blip sits at its azimuth and elevation', () {
+      final dots = GpsTestPage.dotsOf(
+        const GpsReading(
+          satellitesVisible: 2,
+          satellites: [
+            GpsSatellite(azimuthDeg: 90, elevationDeg: 0, used: true),
+            GpsSatellite(azimuthDeg: 270, elevationDeg: 90, used: false),
+          ],
+        ),
+      );
+      expect(dots[0].angle, 90);
+      // On the horizon: the rim.
+      expect(dots[0].radius, 1);
+      expect(dots[0].used, isTrue);
+      // Overhead: the centre.
+      expect(dots[1].radius, 0);
+      expect(dots[1].used, isFalse);
+    });
+
+    testWidgets('a fix with no satellite flagged in use hides "0 em uso"', (
+      tester,
+    ) async {
+      await pump(tester);
+      await _tick(tester);
+      signals.gpsController.add(
+        const GpsReading(
+          latitude: 1,
+          longitude: 2,
+          satellitesVisible: 6,
+          satellitesUsed: 0,
+        ),
+      );
+      await _tick(tester);
+      expect(find.text(_s.gpsSatellitesUsed(0)), findsNothing);
+      expect(find.text(_s.gpsFixed(6)), findsOneWidget);
     });
 
     for (final dark in [false, true]) {
@@ -439,5 +486,176 @@ void main() {
       await _tick(tester);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('bluetooth', () {
+    late FakeHardware hw;
+    setUp(() => hw = FakeHardware());
+
+    Future<(FakeTestResults, TestPageCalls)> pump(
+      WidgetTester tester, {
+      bool dark = false,
+      double textScale = 1,
+    }) => pumpTestPage(
+      tester,
+      test: DeviceTest.bluetooth,
+      dark: dark,
+      textScale: textScale,
+      providers: [
+        BlocProvider<BluetoothBloc>(
+          create: (_) => BluetoothBloc(
+            ReadBluetooth(hw),
+            RunOutput(hw),
+            interval: const Duration(milliseconds: 5),
+          )..add(const BluetoothStarted()),
+        ),
+        BlocProvider<BluetoothScanBloc>(
+          create: (_) => BluetoothScanBloc(
+            gateOf(signals, TestPermission.nearbyDevices),
+            WatchBluetoothScan(signals),
+          )..add(const BluetoothScanStarted()),
+        ),
+      ],
+      page: (calls) => BluetoothTestPage(
+        onLeave: calls.left.add,
+        onClose: () => calls.closed++,
+      ),
+    );
+
+    const buds = NearbyBluetoothDevice(
+      name: 'Pixel Buds',
+      address: '••:••:••:DD:EE:FF',
+      rssiDbm: -46,
+      kind: BluetoothKind.audio,
+    );
+    const unnamed = NearbyBluetoothDevice(
+      address: '••:••:••:01:02:03',
+      rssiDbm: -90,
+      kind: BluetoothKind.lowEnergy,
+    );
+
+    test('a device sits nearer the centre the stronger its signal', () {
+      final dots = BluetoothTestPage.dotsOf(const [
+        buds,
+        unnamed,
+        NearbyBluetoothDevice(address: '••:••:••:09:09:09'),
+      ]);
+      expect(dots[0].radius, lessThan(dots[1].radius));
+      // No reading is the rim.
+      expect(dots[2].radius, 1);
+      expect(
+        BluetoothTestPage.dotsOf(const [buds]).single.angle,
+        dots[0].angle,
+      );
+    });
+
+    for (final dark in [false, true]) {
+      testWidgets('lists what the scan sees (${dark ? 'dark' : 'light'})', (
+        tester,
+      ) async {
+        await pump(tester, dark: dark);
+        await _tick(tester);
+        await _tick(tester);
+        expect(find.text(_s.bluetoothScanning), findsOneWidget);
+        signals.bluetoothController.add(const [buds, unnamed]);
+        await _tick(tester);
+        expect(find.text(_s.bluetoothScanningCount(2)), findsOneWidget);
+        expect(find.text('Pixel Buds'), findsOneWidget);
+        expect(
+          find.text('${_s.bluetoothKind(BluetoothKind.audio)} · −46 dBm'),
+          findsOneWidget,
+        );
+        // A device with no name is listed by its masked address.
+        expect(find.text('••:••:••:01:02:03'), findsOneWidget);
+        expect(find.text(_s.bluetoothNearby), findsNWidgets(2));
+        await signals.bluetoothController.close();
+        await _tick(tester);
+        expect(find.text(_s.bluetoothFound(2)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('"Escanear de novo" scans again once the scan ended', (
+      tester,
+    ) async {
+      await pump(tester);
+      await _tick(tester);
+      await _tick(tester);
+      final button = find.byKey(BluetoothTestPage.scanKey);
+      expect(find.text(_s.bluetoothScanAgain), findsOneWidget);
+      expect(tester.widget<TestActionButton>(button).onPressed, isNull);
+      await signals.bluetoothController.close();
+      await _tick(tester);
+      expect(find.text(_s.bluetoothNone), findsOneWidget);
+      await _tap(tester, button);
+      await _tick(tester);
+      expect(signals.bluetoothScans, 2);
+    });
+
+    testWidgets('"Passou" and "Falhou" are the person\'s verdict', (
+      tester,
+    ) async {
+      final (results, _) = await pump(tester);
+      await _tick(tester);
+      await _tick(tester);
+      expect(find.text(_s.question(DeviceTest.bluetooth)), findsOneWidget);
+      await _tap(tester, find.text(_s.failed));
+      await _tick(tester);
+      expect(results.runs[DeviceTest.bluetooth]?.result, TestResult.failed);
+    });
+
+    testWidgets('a denied permission shows the app dialog, then scans', (
+      tester,
+    ) async {
+      signals.current = TestAccess.denied;
+      await pump(tester);
+      await _tick(tester);
+      await _tick(tester);
+      expect(find.byType(AppPermissionDialog), findsOneWidget);
+      expect(find.text(_s.nearbyPermissionTitle), findsOneWidget);
+      await tester.tap(_inDialog(_s.permissionAllow));
+      await _tick(tester);
+      await _tick(tester);
+      expect(find.byType(AppPermissionDialog), findsNothing);
+      expect(signals.bluetoothScans, 1);
+      expect(find.text(_s.bluetoothScanning), findsOneWidget);
+    });
+
+    testWidgets('a permission refused for good offers the settings', (
+      tester,
+    ) async {
+      signals.current = TestAccess.blocked;
+      await pump(tester);
+      await _tick(tester);
+      await _tick(tester);
+      expect(find.text(_s.permissionBlockedBody), findsOneWidget);
+      await _tap(tester, find.text(_s.permissionOpenSettings));
+      await _tick(tester);
+      expect(signals.settingsOpened, 1);
+    });
+
+    for (final dark in [false, true]) {
+      testWidgets(
+        'an adapter that is off offers to enable it (${dark ? 'dark' : 'light'})',
+        (tester) async {
+          hw.bluetooth = false;
+          await pump(tester, dark: dark);
+          await _tick(tester);
+          await tester.pump(const Duration(milliseconds: 10));
+          expect(find.text(_s.bluetoothOff), findsOneWidget);
+          expect(find.text(_s.bluetoothOffBody), findsOneWidget);
+          await _tap(tester, find.byKey(BluetoothTestPage.enableKey));
+          await _tick(tester);
+          expect(hw.commands, [const BluetoothSettingsOpened()]);
+          expect(tester.takeException(), isNull);
+          // Turn it on so the polling loop ends with the test.
+          hw.bluetooth = true;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pumpAndSettle();
+        },
+      );
+    }
   });
 }

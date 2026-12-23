@@ -10,6 +10,7 @@ import '../../application/gps_bloc.dart';
 import '../../application/signal_access.dart';
 import '../../application/test_session_bloc.dart';
 import '../../domain/entities/device_test.dart';
+import '../../domain/entities/signal_readings.dart';
 import '../../domain/entities/test_run.dart';
 import '../device_tests_strings.dart';
 import '../widgets/test_actions.dart';
@@ -23,8 +24,10 @@ import '../widgets/visuals/radar_visual.dart';
 /// busca" and "Passou" / "Falhou". The location permission is asked with the
 /// app's own dialog first.
 ///
-/// The phone reports how many satellites it sees, not where they are, so
-/// the blips are spread evenly: their number is real, their place is not.
+/// Each blip sits where its satellite is in the sky (azimuth round the
+/// radar, elevation from the rim at the horizon to the centre overhead). A
+/// phone that reports only counts gets blips spread evenly: their number is
+/// real, their place is not.
 ///
 /// Reads the [TestSessionBloc] and [GpsBloc] above it.
 class GpsTestPage extends StatelessWidget {
@@ -36,8 +39,29 @@ class GpsTestPage extends StatelessWidget {
   final void Function(DeviceTest? next) onLeave;
   final VoidCallback onClose;
 
+  /// One blip per satellite of [reading], at its place in the sky; the
+  /// counts alone give [spreadDots].
+  static List<RadarDot> dotsOf(GpsReading? reading) {
+    final sats = reading?.satellites ?? const <GpsSatellite>[];
+    if (sats.isEmpty) {
+      return spreadDots(
+        reading?.satellitesVisible ?? 0,
+        reading?.satellitesUsed ?? 0,
+      );
+    }
+    return [
+      for (final sat in sats)
+        RadarDot(
+          angle: sat.azimuthDeg,
+          // 0 on the horizon (the rim), 90 overhead (the centre).
+          radius: 1 - (sat.elevationDeg / 90).clamp(0.0, 1.0),
+          used: sat.used,
+        ),
+    ];
+  }
+
   /// [count] blips spread over the rings; the first [used] are lit.
-  static List<RadarDot> dotsOf(int count, int used) => [
+  static List<RadarDot> spreadDots(int count, int used) => [
     for (var i = 0; i < count; i++)
       RadarDot(
         // The golden angle spreads the blips without lining them up.
@@ -96,7 +120,7 @@ class GpsTestPage extends StatelessWidget {
             children: [
               TestStageCard(
                 visual: RadarVisual(
-                  dots: dotsOf(visible ?? 0, used ?? 0),
+                  dots: dotsOf(reading),
                   semanticsLabel: title,
                 ),
                 visualHeight: AppTestSizes.visualGps,
@@ -122,7 +146,10 @@ class GpsTestPage extends StatelessWidget {
                         label: '± ${accuracy.round()} m',
                         accent: AppAccent.emerald,
                       ),
-                    if (used != null) AppChip(label: s.gpsSatellitesUsed(used)),
+                    // A fix needs satellites: "0 in use" next to a position
+                    // is a phone that does not flag them, not a number.
+                    if (used != null && used > 0)
+                      AppChip(label: s.gpsSatellitesUsed(used)),
                   ],
                 ),
               ],

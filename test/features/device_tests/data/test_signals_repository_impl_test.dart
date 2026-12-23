@@ -20,6 +20,8 @@ class _Channel implements SignalTestChannel {
   Stream<Map<String, Object?>> gpsStream = const Stream.empty();
   Stream<List<Map<String, Object?>>> simStream = const Stream.empty();
   Stream<String> powerStream = const Stream.empty();
+  Stream<List<Map<String, Object?>>> bluetoothStream = const Stream.empty();
+  var needsLocation = false;
 
   @override
   Future<List<Map<String, Object?>>> wifiScan() async => wifi;
@@ -36,6 +38,10 @@ class _Channel implements SignalTestChannel {
   @override
   Stream<List<Map<String, Object?>>> sim() => simStream;
   @override
+  Stream<List<Map<String, Object?>>> bluetooth() => bluetoothStream;
+  @override
+  Future<bool> bluetoothNeedsLocation() async => needsLocation;
+  @override
   Stream<String> power() => powerStream;
 }
 
@@ -43,11 +49,20 @@ class _Gateway implements TestPermissionGateway {
   ph.PermissionStatus status_ = ph.PermissionStatus.denied;
   ph.PermissionStatus requested = ph.PermissionStatus.granted;
   var opened = false;
+  final asked = <TestPermission>[];
 
   @override
-  Future<ph.PermissionStatus> status(TestPermission p) async => status_;
+  Future<ph.PermissionStatus> status(TestPermission p) async {
+    asked.add(p);
+    return status_;
+  }
+
   @override
-  Future<ph.PermissionStatus> request(TestPermission p) async => requested;
+  Future<ph.PermissionStatus> request(TestPermission p) async {
+    asked.add(p);
+    return requested;
+  }
+
   @override
   Future<void> openAppSettings() async => opened = true;
 }
@@ -121,6 +136,10 @@ void main() {
         'accuracyM': 4.5,
         'satellitesVisible': 20,
         'satellitesUsed': 11,
+        'satellites': [
+          {'azimuth': 90, 'elevation': 30.5, 'used': true},
+          {'azimuth': 'x', 'elevation': 10},
+        ],
       });
       channel.simStream = Stream.value([
         {
@@ -141,6 +160,9 @@ void main() {
           accuracyM: 4.5,
           satellitesVisible: 20,
           satellitesUsed: 11,
+          satellites: [
+            GpsSatellite(azimuthDeg: 90, elevationDeg: 30.5, used: true),
+          ],
         ),
       );
       expect(await repo.simSignals().single, const [
@@ -153,6 +175,42 @@ void main() {
           esim: true,
         ),
         SimSignal(slot: 0),
+      ]);
+    });
+  });
+
+  group('Bluetooth scan', () {
+    late TestSignalsRepositoryImpl repo;
+    setUp(() => repo = TestSignalsRepositoryImpl(channel, gateway));
+
+    test('maps the devices and masks the address', () async {
+      channel.bluetoothStream = Stream.value([
+        {
+          'name': 'Buds',
+          'address': 'AA:BB:CC:DD:EE:FF',
+          'rssi': -46,
+          'kind': 'audio',
+        },
+        {'address': 'oops', 'kind': 'toaster'},
+      ]);
+      expect(await repo.bluetoothScan().single, const [
+        NearbyBluetoothDevice(
+          name: 'Buds',
+          address: '••:••:••:DD:EE:FF',
+          rssiDbm: -46,
+          kind: BluetoothKind.audio,
+        ),
+        NearbyBluetoothDevice(address: '••:••:••:••:••:••'),
+      ]);
+    });
+
+    test('asks BLUETOOTH_SCAN, or the location before Android 12', () async {
+      await repo.access(TestPermission.nearbyDevices);
+      channel.needsLocation = true;
+      await repo.request(TestPermission.nearbyDevices);
+      expect(gateway.asked, [
+        TestPermission.nearbyDevices,
+        TestPermission.location,
       ]);
     });
   });

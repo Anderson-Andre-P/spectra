@@ -20,3 +20,13 @@ final class WatchSimSignals {
 
   Stream<List<SimSignal>> call() => _repository.simSignals();
 }
+
+/// The Bluetooth devices around while a scan runs, strongest first. Needs
+/// the nearby-devices permission. Stream errors are the caller's to handle.
+final class WatchBluetoothScan {
+  const WatchBluetoothScan(this._repository);
+
+  final TestSignalsRepository _repository;
+
+  Stream<List<NearbyBluetoothDevice>> call() => _repository.bluetoothScan();
+}

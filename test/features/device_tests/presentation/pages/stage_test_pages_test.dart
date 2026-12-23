@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:spectra/features/device_tests/application/bluetooth_bloc.dart';
 import 'package:spectra/features/device_tests/application/charging_bloc.dart';
 import 'package:spectra/features/device_tests/application/fingerprint_bloc.dart';
 import 'package:spectra/features/device_tests/application/microphone_bloc.dart';
@@ -16,7 +15,6 @@ import 'package:spectra/features/device_tests/domain/entities/test_access.dart';
 import 'package:spectra/features/device_tests/domain/entities/test_run.dart';
 import 'package:spectra/features/device_tests/domain/usecases/authenticate_fingerprint.dart';
 import 'package:spectra/features/device_tests/domain/usecases/play_recording.dart';
-import 'package:spectra/features/device_tests/domain/usecases/read_bluetooth.dart';
 import 'package:spectra/features/device_tests/domain/usecases/read_charging.dart';
 import 'package:spectra/features/device_tests/domain/usecases/record_audio.dart';
 import 'package:spectra/features/device_tests/domain/usecases/run_output.dart';
@@ -25,7 +23,6 @@ import 'package:spectra/features/device_tests/domain/usecases/watch_test_sensors
 import 'package:spectra/features/device_tests/domain/usecases/watch_volume_keys.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/pages/accelerometer_test_page.dart';
-import 'package:spectra/features/device_tests/presentation/pages/bluetooth_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/charging_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/fingerprint_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/flashlight_test_page.dart';
@@ -556,62 +553,6 @@ void main() {
         await tester.pump(const Duration(milliseconds: 10));
         expect(tester.takeException(), isNull);
       });
-    }
-  });
-
-  group('bluetooth', () {
-    Future<(FakeTestResults, TestPageCalls)> pump(
-      WidgetTester tester, {
-      bool dark = false,
-    }) => pumpTestPage(
-      tester,
-      test: DeviceTest.bluetooth,
-      dark: dark,
-      providers: [
-        BlocProvider<BluetoothBloc>(
-          create: (_) => BluetoothBloc(
-            ReadBluetooth(hw),
-            uc.run,
-            interval: const Duration(milliseconds: 5),
-          )..add(const BluetoothStarted()),
-        ),
-      ],
-      page: (calls) => BluetoothTestPage(
-        onLeave: calls.left.add,
-        onClose: () => calls.closed++,
-      ),
-    );
-
-    testWidgets('an adapter that is on passes', (tester) async {
-      final (results, _) = await pump(tester);
-      await _tick(tester);
-      await _tick(tester);
-      await tester.pumpAndSettle();
-      expect(results.runs[DeviceTest.bluetooth]?.result, TestResult.passed);
-    });
-
-    for (final dark in [false, true]) {
-      testWidgets(
-        'an adapter that is off offers to enable it (${dark ? 'dark' : 'light'})',
-        (tester) async {
-          hw.bluetooth = false;
-          await pump(tester, dark: dark);
-          await _tick(tester);
-          await tester.pump(const Duration(milliseconds: 10));
-          expect(find.text(_s.bluetoothOff), findsOneWidget);
-          expect(find.text(_s.bluetoothOffBody), findsOneWidget);
-          await _tap(tester, find.byKey(BluetoothTestPage.enableKey));
-          await _tick(tester);
-          expect(hw.commands, [const BluetoothSettingsOpened()]);
-          expect(tester.takeException(), isNull);
-          // Turn it on so the polling loop ends with the test.
-          hw.bluetooth = true;
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
-          );
-          await tester.pumpAndSettle();
-        },
-      );
     }
   });
 

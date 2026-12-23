@@ -12,6 +12,7 @@ import 'application/orientation_bloc.dart';
 import 'application/power_button_bloc.dart';
 import 'application/signal_access.dart';
 import 'application/sim_signal_bloc.dart';
+import 'application/bluetooth_scan_bloc.dart';
 import 'application/wifi_scan_bloc.dart';
 import 'data/test_actions_repository_impl.dart';
 import 'data/test_motion_repository_impl.dart';
@@ -96,6 +97,7 @@ void registerDeviceTestsFeature(GetIt sl) {
     ..registerLazySingleton(() => OpenTestSettings(sl()))
     ..registerLazySingleton(() => ScanWifi(sl()))
     ..registerLazySingleton(() => WatchGps(sl()))
+    ..registerLazySingleton(() => WatchBluetoothScan(sl()))
     ..registerLazySingleton(() => WatchSimSignals(sl()))
     ..registerLazySingleton(() => WatchCompass(sl()))
     ..registerLazySingleton(() => WatchGyroscope(sl()))
@@ -109,6 +111,9 @@ void registerDeviceTestsFeature(GetIt sl) {
       () => WifiScanBloc(_gate(sl, TestPermission.location), sl()),
     )
     ..registerFactory(() => GpsBloc(_gate(sl, TestPermission.location), sl()))
+    ..registerFactory(
+      () => BluetoothScanBloc(_gate(sl, TestPermission.nearbyDevices), sl()),
+    )
     ..registerFactory(
       () => SimSignalBloc(_gate(sl, TestPermission.phone), sl()),
     )

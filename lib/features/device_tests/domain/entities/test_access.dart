@@ -8,6 +8,10 @@ enum TestPermission {
 
   /// The microphone test's recording.
   microphone,
+
+  /// The Bluetooth test's scan: `BLUETOOTH_SCAN` on Android 12+, the
+  /// location permission before it.
+  nearbyDevices,
 }
 
 /// Where a [TestPermission] stands.

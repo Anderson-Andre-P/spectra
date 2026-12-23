@@ -25,7 +25,7 @@ abstract final class AppTestSizes {
   static double get visualVolume => 96.r;
   static double get visualAccelerometer => 170.r;
   static double get visualCharging => 124.r;
-  static double get visualBluetooth => 150.r;
+  static double get visualBluetooth => 200.r;
   static double get visualWifi => 90.r;
   static double get visualGps => 200.r;
   static double get visualSim => 80.r;

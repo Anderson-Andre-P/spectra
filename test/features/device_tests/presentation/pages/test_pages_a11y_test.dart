@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/features/device_tests/application/bluetooth_bloc.dart';
+import 'package:spectra/features/device_tests/application/bluetooth_scan_bloc.dart';
 import 'package:spectra/features/device_tests/application/charging_bloc.dart';
 import 'package:spectra/features/device_tests/application/display_test_bloc.dart';
 import 'package:spectra/features/device_tests/application/fingerprint_bloc.dart';
@@ -19,6 +20,7 @@ import 'package:spectra/features/device_tests/domain/entities/test_capabilities.
 import 'package:spectra/features/device_tests/domain/usecases/authenticate_fingerprint.dart';
 import 'package:spectra/features/device_tests/domain/usecases/play_recording.dart';
 import 'package:spectra/features/device_tests/domain/usecases/read_bluetooth.dart';
+import 'package:spectra/features/device_tests/domain/usecases/watch_signals.dart';
 import 'package:spectra/features/device_tests/domain/usecases/read_charging.dart';
 import 'package:spectra/features/device_tests/domain/usecases/read_tests_overview.dart';
 import 'package:spectra/features/device_tests/domain/usecases/record_audio.dart';
@@ -154,6 +156,12 @@ void main() {
         run,
         interval: const Duration(milliseconds: 5),
       )..add(const BluetoothStarted()),
+    ),
+    BlocProvider<BluetoothScanBloc>(
+      create: (_) => BluetoothScanBloc(
+        gateOf(signals, TestPermission.nearbyDevices),
+        WatchBluetoothScan(signals),
+      )..add(const BluetoothScanStarted()),
     ),
   ], (c) => BluetoothTestPage(onLeave: c.left.add, onClose: () {}));
   pages['fingerprint'] = (t, d) => pump(t, d, DeviceTest.fingerprint, [

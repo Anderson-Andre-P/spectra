@@ -26,7 +26,40 @@ GpsReading gpsReadingFromMap(Map<String, Object?> m) => GpsReading(
   accuracyM: _double(m['accuracyM']),
   satellitesVisible: _int(m['satellitesVisible']),
   satellitesUsed: _int(m['satellitesUsed']),
+  satellites: [
+    if (m['satellites'] case final List<Object?> list)
+      for (final e in list)
+        if (e is Map) ?_satelliteFrom(e),
+  ],
 );
+
+GpsSatellite? _satelliteFrom(Map<Object?, Object?> m) {
+  final azimuth = _double(m['azimuth']);
+  final elevation = _double(m['elevation']);
+  if (azimuth == null || elevation == null) return null;
+  return GpsSatellite(
+    azimuthDeg: azimuth,
+    elevationDeg: elevation,
+    used: m['used'] == true,
+  );
+}
+
+/// Keeps the last three bytes of a Bluetooth address (`AA:BB:CC:DD:EE:FF`
+/// becomes `••:••:••:DD:EE:FF`); anything else is masked whole.
+String maskBluetoothAddress(String address) {
+  final parts = address.split(':');
+  if (parts.length != 6) return '••:••:••:••:••:••';
+  return ['••', '••', '••', ...parts.sublist(3)].join(':');
+}
+
+/// A device from the native Bluetooth scan list.
+NearbyBluetoothDevice nearbyBluetoothFromMap(Map<String, Object?> m) =>
+    NearbyBluetoothDevice(
+      address: maskBluetoothAddress(_string(m['address']) ?? ''),
+      name: _string(m['name']),
+      rssiDbm: _int(m['rssi']),
+      kind: BluetoothKind.values.asNameMap()[m['kind']] ?? BluetoothKind.other,
+    );
 
 /// A SIM from the native `sim` stream. A slot that is missing reads as 0.
 SimSignal simSignalFromMap(Map<String, Object?> m) => SimSignal(

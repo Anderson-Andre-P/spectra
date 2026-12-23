@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/injection_container.dart';
 import '../../features/device_tests/application/bluetooth_bloc.dart';
+import '../../features/device_tests/application/bluetooth_scan_bloc.dart';
 import '../../features/device_tests/application/camera_test_bloc.dart';
 import '../../features/device_tests/application/charging_bloc.dart';
 import '../../features/device_tests/application/compass_bloc.dart';
@@ -168,6 +169,13 @@ deviceTestPages = {
     BlocProvider<BluetoothBloc>(
       create: (_) => BluetoothBloc(sl(), sl())..add(const BluetoothStarted()),
     ),
+    // The scan: needs the nearby-devices permission, asked by the page.
+    others: [
+      BlocProvider<BluetoothScanBloc>(
+        create: (_) =>
+            sl<BluetoothScanBloc>()..add(const BluetoothScanStarted()),
+      ),
+    ],
     (context) => BluetoothTestPage(
       onLeave: (next) => leaveTest(context, next),
       onClose: () => closeTest(context),
@@ -292,6 +300,7 @@ Widget _session(
   BlocProvider provider,
   Widget Function(BuildContext context) page, {
   List<DeviceTest>? tests,
+  List<BlocProvider> others = const [],
 }) => MultiBlocProvider(
   providers: [
     BlocProvider<TestSessionBloc>(
@@ -300,6 +309,7 @@ Widget _session(
             ..add(const TestSessionStarted()),
     ),
     provider,
+    ...others,
   ],
   child: Builder(builder: page),
 );

@@ -22,6 +22,9 @@ class FakeSignals implements TestSignalsRepository {
   List<WifiNetwork> networks = const [];
   final gpsController = StreamController<GpsReading>();
   final simController = StreamController<List<SimSignal>>();
+  final bluetoothController =
+      StreamController<List<NearbyBluetoothDevice>>.broadcast();
+  var bluetoothScans = 0;
 
   @override
   Future<TestAccess> access(TestPermission permission) async =>
@@ -47,6 +50,12 @@ class FakeSignals implements TestSignalsRepository {
 
   @override
   Stream<List<SimSignal>> simSignals() => simController.stream;
+
+  @override
+  Stream<List<NearbyBluetoothDevice>> bluetoothScan() {
+    bluetoothScans++;
+    return bluetoothController.stream;
+  }
 }
 
 SignalAccessGate gateOf(FakeSignals r, TestPermission p) => SignalAccessGate(

@@ -22,6 +22,15 @@ abstract interface class SignalTestChannel {
   /// `{latitude, longitude, accuracyM, satellitesVisible, satellitesUsed}`.
   Stream<Map<String, Object?>> gps();
 
+  /// Whether a Bluetooth scan needs the location permission (before Android
+  /// 12) instead of `BLUETOOTH_SCAN`.
+  Future<bool> bluetoothNeedsLocation();
+
+  /// While listened, the devices around as `{name, address, rssi, kind}`,
+  /// strongest first, on each change; closes when the scan ends. The address
+  /// arrives masked.
+  Stream<List<Map<String, Object?>>> bluetooth();
+
   /// One `{slot, carrier, technology, dbm, roaming, esim}` per SIM, on each
   /// change.
   Stream<List<Map<String, Object?>>> sim();
@@ -37,6 +46,7 @@ final class PlatformSignalTestChannel implements SignalTestChannel {
     this.tests = const MethodChannel('app.spectra/tests'),
     this.gpsChannel = const EventChannel('app.spectra/gps'),
     this.simChannel = const EventChannel('app.spectra/sim'),
+    this.bluetoothChannel = const EventChannel('app.spectra/bluetooth'),
     this.powerChannel = const EventChannel('app.spectra/power'),
   });
 
@@ -44,6 +54,7 @@ final class PlatformSignalTestChannel implements SignalTestChannel {
   final MethodChannel tests;
   final EventChannel gpsChannel;
   final EventChannel simChannel;
+  final EventChannel bluetoothChannel;
   final EventChannel powerChannel;
 
   Future<T?> _call<T>(
@@ -92,6 +103,18 @@ final class PlatformSignalTestChannel implements SignalTestChannel {
   @override
   Stream<Map<String, Object?>> gps() =>
       _stream(gpsChannel, (e) => Map<String, Object?>.from(e! as Map));
+
+  @override
+  Future<bool> bluetoothNeedsLocation() async =>
+      await _call<bool>(method, 'bluetoothNeedsLocation') ?? false;
+
+  @override
+  Stream<List<Map<String, Object?>>> bluetooth() => _stream(
+    bluetoothChannel,
+    (e) => [
+      for (final device in e! as List) Map<String, Object?>.from(device as Map),
+    ],
+  );
 
   @override
   Stream<List<Map<String, Object?>>> sim() => _stream(

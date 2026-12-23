@@ -18,6 +18,10 @@ abstract interface class TestSignalsRepository {
   /// Position and satellites while listened; closes when cancelled.
   Stream<GpsReading> gps();
 
+  /// The Bluetooth devices around, strongest first: a list on each change
+  /// while a scan runs, closing when the scan ends or is cancelled.
+  Stream<List<NearbyBluetoothDevice>> bluetoothScan();
+
   /// Every SIM slot with a SIM, now and on each change.
   Stream<List<SimSignal>> simSignals();
 }

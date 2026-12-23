@@ -11,6 +11,7 @@ void main() {
   const gps = EventChannel('app.spectra/gps');
   const sim = EventChannel('app.spectra/sim');
   const power = EventChannel('app.spectra/power');
+  const bluetooth = EventChannel('app.spectra/bluetooth');
   const channel = PlatformSignalTestChannel();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -21,6 +22,7 @@ void main() {
     messenger.setMockStreamHandler(gps, null);
     messenger.setMockStreamHandler(sim, null);
     messenger.setMockStreamHandler(power, null);
+    messenger.setMockStreamHandler(bluetooth, null);
   });
 
   test('wifiScan returns the networks', () async {
@@ -93,11 +95,15 @@ void main() {
       {'slot': 0},
     ]);
     listen(power, 'screenOff');
+    listen(bluetooth, [
+      {'name': 'Buds', 'address': '••:••:••:DD:EE:FF', 'rssi': -46},
+    ]);
     final seen = <Object>[];
     final subs = [
       channel.gps().listen(seen.add),
       channel.sim().listen(seen.add),
       channel.power().listen(seen.add),
+      channel.bluetooth().listen(seen.add),
     ];
     await Future<void>.delayed(Duration.zero);
     expect(seen, [
@@ -106,11 +112,24 @@ void main() {
         {'slot': 0},
       ],
       'screenOff',
+      [
+        {'name': 'Buds', 'address': '••:••:••:DD:EE:FF', 'rssi': -46},
+      ],
     ]);
     for (final s in subs) {
       await s.cancel();
     }
-    expect(cancelled, 3);
+    expect(cancelled, 4);
+  });
+
+  test('bluetoothNeedsLocation asks native, no answer is false', () async {
+    messenger.setMockMethodCallHandler(signals, (call) async {
+      expect(call.method, 'bluetoothNeedsLocation');
+      return true;
+    });
+    expect(await channel.bluetoothNeedsLocation(), isTrue);
+    messenger.setMockMethodCallHandler(signals, (call) async => null);
+    expect(await channel.bluetoothNeedsLocation(), isFalse);
   });
 
   test('a native stream error is unavailable', () async {

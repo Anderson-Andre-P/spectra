@@ -14,7 +14,7 @@ import '../device_tests_strings.dart';
 import 'test_actions.dart';
 
 /// Which permission a signal test asks for, to pick the dialog's copy.
-enum SignalPermissionKind { location, phone }
+enum SignalPermissionKind { location, phone, nearbyDevices }
 
 /// True when [access] means the test cannot run until the person acts.
 bool signalNeedsPermission(SignalAccess access) =>
@@ -35,15 +35,21 @@ Future<void> askSignalPermission(
   final s = DeviceTestsStrings.of(context);
   final allowed = await showAppPermissionDialog(
     context,
-    icon: kind == SignalPermissionKind.location
-        ? Icons.location_on
-        : Icons.phone,
-    title: kind == SignalPermissionKind.location
-        ? s.locationPermissionTitle
-        : s.phonePermissionTitle,
-    body: kind == SignalPermissionKind.location
-        ? s.locationPermissionBody
-        : s.phonePermissionBody,
+    icon: switch (kind) {
+      SignalPermissionKind.location => Icons.location_on,
+      SignalPermissionKind.phone => Icons.phone,
+      SignalPermissionKind.nearbyDevices => Icons.bluetooth_searching,
+    },
+    title: switch (kind) {
+      SignalPermissionKind.location => s.locationPermissionTitle,
+      SignalPermissionKind.phone => s.phonePermissionTitle,
+      SignalPermissionKind.nearbyDevices => s.nearbyPermissionTitle,
+    },
+    body: switch (kind) {
+      SignalPermissionKind.location => s.locationPermissionBody,
+      SignalPermissionKind.phone => s.phonePermissionBody,
+      SignalPermissionKind.nearbyDevices => s.nearbyPermissionBody,
+    },
     allowLabel: s.permissionAllow,
     notNowLabel: s.permissionNotNow,
   );

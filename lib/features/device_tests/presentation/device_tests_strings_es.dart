@@ -1,6 +1,7 @@
 import '../domain/entities/action_outcomes.dart';
 import '../domain/entities/device_test.dart';
 import '../domain/entities/motion_readings.dart';
+import '../domain/entities/signal_readings.dart';
 import '../domain/entities/test_run.dart';
 import 'device_tests_strings.dart';
 
@@ -132,8 +133,7 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
       'Inclina el teléfono hacia todos los lados y haz rodar la bola.',
     DeviceTest.charging => 'Usa el cargador y el cable del dispositivo.',
     DeviceTest.bluetooth =>
-      'La prueba se supera cuando el Bluetooth está '
-          'activado.',
+      'Mantén un dispositivo Bluetooth cerca. Debe aparecer en la lista.',
     DeviceTest.flashlight =>
       'Mira la parte trasera del teléfono, cerca de la cámara.',
     DeviceTest.fingerprint => 'Usa un dedo ya registrado en el dispositivo.',
@@ -177,6 +177,7 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
     DeviceTest.compass => '¿La aguja apunta al norte?',
     DeviceTest.gyroscope => '¿Reaccionaron los anillos al giro?',
     DeviceTest.wifi => '¿El teléfono encontró las redes correctas?',
+    DeviceTest.bluetooth => '¿El teléfono encontró los dispositivos Bluetooth?',
     DeviceTest.gps => '¿Se fijó la posición?',
     DeviceTest.sim => '¿La SIM muestra el operador y la señal?',
     DeviceTest.rearCamera => '¿La foto salió nítida y con el color correcto?',
@@ -378,10 +379,45 @@ class DeviceTestsStringsEs extends DeviceTestsStrings {
   String get bluetoothOn => 'Bluetooth encendido';
   @override
   String get bluetoothOffBody =>
-      'Activa el Bluetooth para terminar la prueba. Spectra solo comprueba '
-      'que el adaptador se enciende.';
+      'Activa el Bluetooth para buscar dispositivos cercanos.';
   @override
   String get bluetoothEnable => 'Activar';
+  @override
+  String get bluetoothScanning => 'Buscando dispositivos…';
+  @override
+  String get bluetoothNone => 'Ningún dispositivo encontrado';
+  @override
+  String get bluetoothFailed => 'No se pudo escanear. Activa el Bluetooth.';
+  @override
+  String get bluetoothResults => 'Resultados';
+  @override
+  String get bluetoothNearby => 'Cerca';
+  @override
+  String get bluetoothScanAgain => 'Escanear de nuevo';
+  @override
+  String get nearbyPermissionTitle => 'Permitir dispositivos cercanos';
+  @override
+  String get nearbyPermissionBody =>
+      'Android exige el permiso de dispositivos cercanos (ubicación en versiones antiguas) para buscar dispositivos Bluetooth. Spectra solo lista lo que hay alrededor y no guarda ni envía nada.';
+  @override
+  String bluetoothFound(int count) => count == 1
+      ? '1 dispositivo encontrado'
+      : '$count dispositivos encontrados';
+  @override
+  String bluetoothScanningCount(int count) =>
+      'Buscando… ${count == 1 ? '1 dispositivo' : '$count dispositivos'}';
+  @override
+  String bluetoothKind(BluetoothKind kind) => switch (kind) {
+    BluetoothKind.audio => 'Audio',
+    BluetoothKind.speaker => 'Altavoz',
+    BluetoothKind.wearable => 'Vestible',
+    BluetoothKind.phone => 'Teléfono',
+    BluetoothKind.computer => 'Ordenador',
+    BluetoothKind.peripheral => 'Periférico',
+    BluetoothKind.health => 'Salud',
+    BluetoothKind.lowEnergy => 'Bluetooth LE',
+    BluetoothKind.other => 'Dispositivo',
+  };
 
   @override
   String get fingerprintPromptTitle => 'Spectra';

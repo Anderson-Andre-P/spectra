@@ -4,6 +4,7 @@ import '../../../core/l10n/app_language.dart';
 import '../domain/entities/action_outcomes.dart';
 import '../domain/entities/device_test.dart';
 import '../domain/entities/motion_readings.dart';
+import '../domain/entities/signal_readings.dart';
 import '../domain/entities/test_run.dart';
 import 'device_tests_strings_en.dart';
 import 'device_tests_strings_es.dart';
@@ -232,6 +233,21 @@ abstract class DeviceTestsStrings {
   String get bluetoothOn;
   String get bluetoothOffBody;
   String get bluetoothEnable;
+  String get bluetoothScanning;
+  String get bluetoothNone;
+  String get bluetoothFailed;
+  String get bluetoothResults;
+
+  /// The pill of a device the scan saw.
+  String get bluetoothNearby;
+  String get bluetoothScanAgain;
+  String bluetoothFound(int count);
+
+  /// "Procurando… 3 aparelhos": the title while the scan runs.
+  String bluetoothScanningCount(int count);
+
+  /// What a device is, from its class of device.
+  String bluetoothKind(BluetoothKind kind);
 
   // ---- Fingerprint ----------------------------------------------------
 
@@ -382,6 +398,8 @@ abstract class DeviceTestsStrings {
   String get locationPermissionBody;
   String get phonePermissionTitle;
   String get phonePermissionBody;
+  String get nearbyPermissionTitle;
+  String get nearbyPermissionBody;
   String get permissionBlockedBody;
 
   // ---- Wi-Fi ------------------------------------------------------------

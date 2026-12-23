@@ -15,6 +15,7 @@ class TestPermissionGateway {
     TestPermission.location => ph.Permission.locationWhenInUse,
     TestPermission.phone => ph.Permission.phone,
     TestPermission.microphone => ph.Permission.microphone,
+    TestPermission.nearbyDevices => ph.Permission.bluetoothScan,
   };
 
   Future<ph.PermissionStatus> status(TestPermission p) => _of(p).status;
@@ -40,13 +41,21 @@ final class TestSignalsRepositoryImpl implements TestSignalsRepository {
     ph.PermissionStatus.provisional => TestAccess.denied,
   };
 
+  /// Before Android 12 a Bluetooth scan is a location permission; the
+  /// plugin reads `BLUETOOTH_SCAN` as granted there.
+  Future<TestPermission> _effective(TestPermission permission) async =>
+      permission == TestPermission.nearbyDevices &&
+          await _channel.bluetoothNeedsLocation()
+      ? TestPermission.location
+      : permission;
+
   @override
   Future<TestAccess> access(TestPermission permission) async =>
-      _access(await _gateway.status(permission));
+      _access(await _gateway.status(await _effective(permission)));
 
   @override
   Future<TestAccess> request(TestPermission permission) async =>
-      _access(await _gateway.request(permission));
+      _access(await _gateway.request(await _effective(permission)));
 
   @override
   Future<void> openAppSettings() => _gateway.openAppSettings();
@@ -58,6 +67,11 @@ final class TestSignalsRepositoryImpl implements TestSignalsRepository {
 
   @override
   Stream<GpsReading> gps() => _channel.gps().map(gpsReadingFromMap);
+
+  @override
+  Stream<List<NearbyBluetoothDevice>> bluetoothScan() => _channel
+      .bluetooth()
+      .map((list) => [for (final m in list) nearbyBluetoothFromMap(m)]);
 
   @override
   Stream<List<SimSignal>> simSignals() =>
