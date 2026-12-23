@@ -23,7 +23,6 @@ import 'package:spectra/features/home/presentation/pages/home_shell.dart';
 import 'package:spectra/features/device/domain/entities/app_permission.dart';
 import 'package:spectra/features/device/domain/entities/dashboard_period.dart';
 import 'package:spectra/features/device/domain/repositories/permission_repository.dart';
-import 'package:spectra/features/device/presentation/dashboard_strings_pt.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/home/presentation/home_strings_es.dart';
 import 'package:spectra/features/home/presentation/home_strings_pt.dart';
