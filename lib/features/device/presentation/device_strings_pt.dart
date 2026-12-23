@@ -544,6 +544,12 @@ final class DeviceStringsPt extends DeviceStrings {
   @override
   String get live => 'AO VIVO';
   @override
+  String get tempShort => 'Temp';
+
+  @override
+  String get loadAndClock => 'carga % · GHz';
+
+  @override
   String get coresLive => 'Núcleos · ao vivo';
   @override
   String get loadByCluster => 'Carga por cluster';

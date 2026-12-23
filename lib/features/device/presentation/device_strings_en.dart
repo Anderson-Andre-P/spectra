@@ -538,6 +538,12 @@ final class DeviceStringsEn extends DeviceStrings {
   @override
   String get live => 'LIVE';
   @override
+  String get tempShort => 'Temp';
+
+  @override
+  String get loadAndClock => 'load % · GHz';
+
+  @override
   String get coresLive => 'Cores · live';
   @override
   String get loadByCluster => 'Load by cluster';

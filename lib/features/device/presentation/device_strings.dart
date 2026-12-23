@@ -298,6 +298,12 @@ abstract class DeviceStrings {
   /// The LIVE pill of a hero card.
   String get live;
 
+  /// The short label of a temperature in a box ("TEMP").
+  String get tempShort;
+
+  /// What the figures of the per-core bars are (end of the card's title).
+  String get loadAndClock;
+
   /// Title of the per-core live bars card.
   String get coresLive;
 

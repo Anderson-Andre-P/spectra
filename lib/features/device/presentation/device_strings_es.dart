@@ -544,6 +544,12 @@ final class DeviceStringsEs extends DeviceStrings {
   @override
   String get live => 'EN VIVO';
   @override
+  String get tempShort => 'Temp';
+
+  @override
+  String get loadAndClock => 'carga % · GHz';
+
+  @override
   String get coresLive => 'Núcleos · en vivo';
   @override
   String get loadByCluster => 'Carga por clúster';
