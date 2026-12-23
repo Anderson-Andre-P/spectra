@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
-import 'package:spectra/core/widgets/app_range_bar.dart';
+import 'package:spectra/core/widgets/app_level_slider.dart';
 import 'package:spectra/features/device/domain/entities/display_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
@@ -70,14 +70,16 @@ void main() {
     expect(find.text('2992 px'), findsOneWidget);
     expect(find.text('489 dpi · xxxhdpi'), findsOneWidget);
     // The title of the card and the spec tile.
-    expect(find.text('60 – 120 Hz'), findsNWidgets(2));
+    expect(find.text('60 – 120 Hz'), findsOneWidget);
+    expect(find.text('60–120 Hz'), findsOneWidget);
     expect(find.text('HDR10+'), findsOneWidget);
     expect(find.text('Dolby Vision'), findsOneWidget);
     expect(find.text(s.wideGamut), findsOneWidget);
-    expect(find.text('6,7 polegadas'), findsNWidgets(2));
+    expect(find.text('6,7 polegadas'), findsOneWidget);
+    expect(find.text('6,7″'), findsOneWidget);
     expect(find.text('20:9'), findsOneWidget);
     expect(find.text('68%'), findsOneWidget);
-    expect(find.byKey(AppRangeBar.markerKey), findsOneWidget);
+    expect(find.byKey(AppLevelSlider.knobKey), findsOneWidget);
     expect(find.text('30 s'), findsOneWidget);
   });
 
@@ -114,8 +116,32 @@ void main() {
     );
     expect(find.byType(PhonePreview), findsNothing);
     expect(find.byType(RatePills), findsNothing);
-    expect(find.byType(AppRangeBar), findsNothing);
-    expect(find.text(const DeviceStringsPt().noHdr), findsOneWidget);
+    expect(find.byType(AppLevelSlider), findsNothing);
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
   });
+
+  testBothThemes(
+    'display shows the density, the peak and adaptive brightness',
+    (tester, dark) async {
+      await pumpSection<DisplayInfo>(
+        tester,
+        const DisplayInfo(
+          widthPx: 1000,
+          heightPx: 2000,
+          xdpi: 400,
+          ydpi: 400,
+          brightnessPercent: 50,
+          adaptiveBrightness: true,
+          peakLuminanceNits: 2400,
+        ),
+        DisplayPage(onBack: () {}),
+        dark: dark,
+      );
+      const s = DeviceStringsPt();
+      expect(find.text(s.pixelsPerInch('400')), findsOneWidget);
+      expect(find.text(s.peakNits('2.400')), findsOneWidget);
+      expect(find.text(s.adaptiveBrightness), findsOneWidget);
+      expect(find.text(s.on), findsOneWidget);
+    },
+  );
 }

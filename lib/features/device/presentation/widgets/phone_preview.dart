@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_accents.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -47,7 +48,7 @@ class PhonePreview extends StatelessWidget {
     final c = context.colors;
     final size = frameSize(widthPx, heightPx);
     final label = this.label;
-    final caption = AppTypography.chartCaption.copyWith(color: c.textMuted);
+    final caption = AppTypography.phoneLabel.copyWith(color: c.textMuted);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -55,12 +56,12 @@ class PhonePreview extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(widthLabel, style: caption),
-            SizedBox(height: AppSpacing.xs),
+            SizedBox(height: AppSpacing.sm),
             DecoratedBox(
               key: frameKey,
               decoration: BoxDecoration(
                 color: c.textPrimary,
-                borderRadius: AppRadius.brX3l,
+                borderRadius: AppRadius.brPhone,
               ),
               child: SizedBox(
                 width: size.width,
@@ -69,15 +70,12 @@ class PhonePreview extends StatelessWidget {
                   padding: EdgeInsets.all(AppSizes.phoneBezel),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [
-                          c.accent(AppAccent.indigo),
-                          c.accent(AppAccent.violet),
-                        ],
+                        colors: [AppPhoneInk.top, AppPhoneInk.bottom],
                       ),
-                      borderRadius: AppRadius.brXl,
+                      borderRadius: AppRadius.brSpec,
                     ),
                     child: Center(
                       child: label == null
@@ -86,6 +84,7 @@ class PhonePreview extends StatelessWidget {
                               label,
                               style: AppTypography.labelMedium.copyWith(
                                 color: AppHeroInk.strong,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                     ),
@@ -125,39 +124,41 @@ class RatePills extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final sorted = [...rates]..sort();
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+    return Row(
       children: [
-        for (final rate in sorted)
-          Builder(
-            builder: (context) {
-              final on = current != null && (rate - current!).abs() < 0.5;
-              return DecoratedBox(
-                key: on ? selectedKey : null,
-                decoration: BoxDecoration(
-                  color: on ? c.accent(AppAccent.amber) : c.track,
-                  borderRadius: AppRadius.brFull,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: AppSizes.sectionTab),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Text(
-                      format(rate),
-                      textAlign: TextAlign.center,
-                      style: AppTypography.labelMedium.copyWith(
-                        color: on ? AppHeroInk.strong : c.textSecondary,
+        for (final (i, rate) in sorted.indexed) ...[
+          if (i > 0) SizedBox(width: AppSpacing.xsPlus),
+          Expanded(
+            child: Builder(
+              builder: (context) {
+                final on = current != null && (rate - current!).abs() < 0.5;
+                return DecoratedBox(
+                  key: on ? selectedKey : null,
+                  decoration: BoxDecoration(
+                    color: on ? c.accent(AppAccent.amber) : c.track,
+                    borderRadius: AppRadius.brFull,
+                  ),
+                  child: SizedBox(
+                    height: AppSizes.sectionTab,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          format(rate),
+                          maxLines: 1,
+                          style: AppTypography.labelMedium.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: on ? AppHeroInk.strong : c.textSecondary,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
+        ],
       ],
     );
   }

@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_chip.dart';
-import '../../../../core/widgets/app_range_bar.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_level_slider.dart';
 import '../../../../core/widgets/app_section_card.dart';
 import '../../domain/entities/display_info.dart';
 import '../device_format.dart';
@@ -51,12 +55,17 @@ class DisplayPage extends StatelessWidget {
         final rate = d.refreshRateHz;
         final rates = {...d.supportedRefreshRatesHz, ?rate}.toList();
         final gamut = d.isWideColorGamut;
+        final ppi = d.pixelsPerInch;
+        final nits = d.peakLuminanceNits;
+        final lowRate = rates.isEmpty ? null : rates.reduce(math.min);
+        final highRate = rates.isEmpty ? null : rates.reduce(math.max);
+        final adaptive = d.adaptiveBrightness;
         return [
           AppSectionCard(
-            title: s.display,
+            title: s.panel,
             trailing: diagonal == null
                 ? null
-                : s.inches(formatDecimal(diagonal)),
+                : s.diagonal(formatDecimal(diagonal)),
             children: [
               if (w != null && h != null)
                 PhonePreview(
@@ -68,24 +77,73 @@ class DisplayPage extends StatelessWidget {
                       ? null
                       : '${formatDecimal(rate, digits: 0)} Hz',
                 ),
+              if (ppi != null ||
+                  d.hdrTypes.isNotEmpty ||
+                  nits != null ||
+                  (lowRate != null && highRate != null && lowRate < highRate))
+                AppChipWrap(
+                  chips: [
+                    if (ppi != null)
+                      AppChip(
+                        label: s.pixelsPerInch(formatDecimal(ppi, digits: 0)),
+                      ),
+                    for (final type in d.hdrTypes)
+                      AppChip(label: hdrLabel(type)),
+                    if (nits != null)
+                      AppChip(
+                        label: s.peakNits(formatDecimal(nits, digits: 0)),
+                      ),
+                    if (lowRate != null &&
+                        highRate != null &&
+                        lowRate < highRate)
+                      AppChip(
+                        label: s.refreshRange(
+                          formatDecimal(lowRate, digits: 0),
+                          formatDecimal(highRate, digits: 0),
+                        ),
+                      ),
+                  ],
+                ),
             ],
           ),
           if (brightness != null)
             AppSectionCard(
               title: s.brightness,
               trailing: DeviceFormat.percent(brightness),
+              strongTrailing: true,
               children: [
-                AppRangeBar(
+                AppLevelSlider(
                   value: brightness / 100,
-                  accent: AppAccent.amber,
-                  marker: true,
+                  semanticLabel:
+                      '${s.brightness} ${DeviceFormat.percent(brightness)}',
                 ),
+                if (adaptive != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          s.adaptiveBrightness,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.legendText.copyWith(
+                            fontSize: AppTypography.labelMedium.fontSize,
+                            color: context.colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      AppChip(
+                        label: adaptive ? s.on : s.off,
+                        accent: adaptive ? AppAccent.emerald : AppAccent.slate,
+                      ),
+                    ],
+                  ),
               ],
             ),
           if (rates.isNotEmpty)
             AppSectionCard(
               title: s.refreshRate,
-              trailing: refreshLabel(d),
+              trailing: 'Hz',
               children: [
                 RatePills(
                   rates: rates,
@@ -94,25 +152,20 @@ class DisplayPage extends StatelessWidget {
                 ),
               ],
             ),
-          AppSectionCard(
-            title: s.colorGamut,
-            children: [
-              AppChipWrap(
-                chips: [
-                  if (gamut != null)
+          if (gamut != null)
+            AppSectionCard(
+              title: s.colorGamut,
+              children: [
+                AppChipWrap(
+                  chips: [
                     AppChip(
                       label: gamut ? s.wideGamut : s.standardGamut,
                       accent: AppAccent.violet,
                     ),
-                  if (d.hdrTypes.isEmpty)
-                    AppChip(label: s.noHdr)
-                  else
-                    for (final type in d.hdrTypes)
-                      AppChip(label: hdrLabel(type), accent: AppAccent.sky),
-                ],
-              ),
-            ],
-          ),
+                  ],
+                ),
+              ],
+            ),
           AppSpecGrid(
             specs: [
               (
