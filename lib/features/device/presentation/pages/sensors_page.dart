@@ -46,12 +46,19 @@ class SensorsPage extends StatelessWidget {
 
   /// `0,02 · 0,12 · 9,81 m/s²`.
   static String reading(List<double>? values, String unit, int digits) {
-    if (values == null || values.isEmpty) return DeviceStrings.unavailable;
+    if (values == null || values.isEmpty || !plausible(values)) {
+      return DeviceStrings.unavailable;
+    }
     final text = values
         .map((v) => formatDecimal(v, digits: digits))
         .join(' · ');
     return unit.isEmpty ? text : '$text $unit';
   }
+
+  /// No sensor reads past a million of its unit: emulators and some drivers
+  /// send a huge sentinel (`-1e30`) for a sensor that has no data.
+  static bool plausible(List<double> values) =>
+      values.every((v) => v.isFinite && v.abs() < 1e6);
 
   /// The sensors the phone has, in the order the page lists them.
   static List<({String key, String label})> available(
@@ -142,7 +149,10 @@ class SensorsPage extends StatelessWidget {
                                   digits,
                                 ),
                                 accent: accent,
-                                history: state.history[key] ?? const [],
+                                history: switch (state.history[key]) {
+                                  final h? when plausible(h) => h,
+                                  _ => const [],
+                                },
                               ),
                             ],
                           ],

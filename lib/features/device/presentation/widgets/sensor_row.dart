@@ -90,8 +90,9 @@ class SensorRow extends StatelessWidget {
           ),
         ],
         SizedBox(width: AppSpacing.smPlus),
-        ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: AppSizes.sensorReading),
+        // A fixed column, so every sparkline ends at the same place.
+        SizedBox(
+          width: AppSizes.sensorReading,
           child: Text(
             reading,
             maxLines: 2,
