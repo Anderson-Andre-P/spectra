@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/app_tabs.dart';
+import '../../../../core/widgets/app_section_tabs.dart';
 import '../../application/tab_bloc.dart';
 import '../device_strings.dart';
 import 'apps_tab.dart';
@@ -46,7 +46,7 @@ enum SystemTab {
 }
 
 /// System tab: the phone's software, identity, connectivity, apps and
-/// capability checks, one underlined tab each. Needs a [TabBloc]; the
+/// capability checks, one pill tab each. Needs a [TabBloc]; the
 /// reading of each tab comes from the bloc [provide] puts around it, so only
 /// the tab on screen reads (and polls). The tests tab shows [testsTab].
 class SystemPage extends StatelessWidget {
@@ -85,14 +85,17 @@ class SystemPage extends StatelessWidget {
               builder: (context, selected) => Expanded(
                 child: Column(
                   children: [
-                    AppTabs(
-                      tabs: [
-                        for (final t in SystemTab.values)
-                          AppTab(label: t.label(s)),
-                      ],
-                      selected: selected,
-                      onChanged: (i) =>
-                          context.read<TabBloc>().add(TabSelected(i)),
+                    Padding(
+                      padding: AppSpacing.screen,
+                      child: AppSectionTabs(
+                        tabs: [
+                          for (final t in SystemTab.values)
+                            AppTab(label: t.label(s)),
+                        ],
+                        selected: selected,
+                        onChanged: (i) =>
+                            context.read<TabBloc>().add(TabSelected(i)),
+                      ),
                     ),
                     Expanded(
                       child: KeyedSubtree(

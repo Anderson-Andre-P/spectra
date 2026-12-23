@@ -1,12 +1,22 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_accents.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_info_rows.dart';
+import '../../../../core/widgets/app_hero_card.dart';
+import '../../../../core/widgets/app_metric_tile.dart';
+import '../../../../core/widgets/app_section_card.dart';
+import '../../../../core/widgets/app_status_pill.dart';
+import '../../../../core/widgets/app_tone.dart';
 import '../../domain/entities/system_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
+import '../system_format.dart';
+import '../system_strings.dart';
 import '../widgets/section_view.dart';
 import '../widgets/tab_list.dart';
-
-import 'package:material_ui/material_ui.dart';
 
 /// Android and the state of the system.
 class SystemInfoTab extends StatelessWidget {
@@ -24,51 +34,146 @@ class SystemInfoTab extends StatelessWidget {
     _ => DeviceStrings.unavailable,
   };
 
+  static String verifiedBoot(SystemStrings s, String? v) => switch (v) {
+    'green' => s.bootGreen,
+    'yellow' => s.bootYellow,
+    'orange' => s.bootOrange,
+    'red' => s.bootRed,
+    _ => DeviceStrings.unavailable,
+  };
+
+  static AppTone verifiedBootTone(String? v) => switch (v) {
+    'green' => AppTone.success,
+    'yellow' || 'orange' => AppTone.alert,
+    'red' => AppTone.danger,
+    _ => AppTone.neutral,
+  };
+
+  static String encryption(SystemStrings s, String? v) => switch (v) {
+    'file' => s.encryptionFile,
+    'block' => s.encryptionBlock,
+    'none' => s.encryptionNone,
+    _ => DeviceStrings.unavailable,
+  };
+
+  static AppTone encryptionTone(String? v) => switch (v) {
+    'file' || 'block' => AppTone.success,
+    'none' => AppTone.danger,
+    _ => AppTone.neutral,
+  };
+
+  static AppTone selinuxTone(String? v) => switch (v) {
+    'enforcing' => AppTone.success,
+    'permissive' => AppTone.alert,
+    _ => AppTone.neutral,
+  };
+
+  static AppTone rootTone(bool? rooted) => switch (rooted) {
+    false => AppTone.success,
+    true => AppTone.danger,
+    null => AppTone.neutral,
+  };
+
   @override
   Widget build(BuildContext context) {
     final s = DeviceStrings.of(context);
+    final t = SystemStrings.of(context);
     return SectionView<SystemInfo>(
       builder: (context, info, _) {
         final uptime = info.uptime;
+        final api = info.apiLevel;
         return TabList([
-          AppInfoRows(
-            rows: [
-              AppInfoRow(
-                s.androidLabel,
-                DeviceFormat.text(info.androidVersion),
+          AppHeroCard(
+            overline: s.androidLabel,
+            value: DeviceFormat.text(info.androidVersion),
+            detail: api == null
+                ? null
+                : t.apiLine(api, SystemFormat.androidName(api)),
+            tone: AppHeroTone.deepTeal,
+            trailing: AppHeroStatBox(
+              label: s.securityPatch,
+              value: SystemFormat.patch(t, info.securityPatch),
+            ),
+          ),
+          AppMetricTile(
+            label: s.uptime,
+            value: uptime == null
+                ? DeviceStrings.unavailable
+                : formatUptime(uptime),
+            accent: AppAccent.emerald,
+            style: AppMetricTileStyle.list,
+          ),
+          AppSectionCard(
+            title: t.securityTitle,
+            children: [
+              _SecurityRow(
+                label: t.verifiedBoot,
+                value: verifiedBoot(t, info.verifiedBoot),
+                tone: verifiedBootTone(info.verifiedBoot),
               ),
-              AppInfoRow(
-                s.apiLevel,
-                info.apiLevel?.toString() ?? DeviceStrings.unavailable,
+              _SecurityRow(
+                label: t.encryption,
+                value: encryption(t, info.encryption),
+                tone: encryptionTone(info.encryption),
               ),
-              AppInfoRow(
-                s.securityPatch,
-                DeviceFormat.text(info.securityPatch),
+              _SecurityRow(
+                label: s.selinux,
+                value: selinux(s, info.selinux),
+                tone: selinuxTone(info.selinux),
               ),
-              AppInfoRow(s.kernel, DeviceFormat.text(info.kernel)),
-              AppInfoRow(s.build, DeviceFormat.text(info.buildId)),
-              AppInfoRow(s.bootloader, bootloader(s, info.bootloader)),
-              AppInfoRow(s.root, switch (info.isRooted) {
-                true => s.detected,
-                false => s.notDetected,
-                null => DeviceStrings.unavailable,
-              }),
-              AppInfoRow(s.selinux, selinux(s, info.selinux)),
-              AppInfoRow(
-                s.playServices,
-                DeviceFormat.text(info.playServicesVersion),
+              _SecurityRow(
+                label: s.root,
+                value: switch (info.isRooted) {
+                  true => s.detected,
+                  false => s.notDetected,
+                  null => DeviceStrings.unavailable,
+                },
+                tone: rootTone(info.isRooted),
               ),
-              AppInfoRow(s.webView, DeviceFormat.text(info.webViewVersion)),
-              AppInfoRow(
-                s.uptime,
-                uptime == null
-                    ? DeviceStrings.unavailable
-                    : formatUptime(uptime),
-              ),
+            ],
+          ),
+          AppSpecGrid(
+            specs: [
+              (s.kernel, DeviceFormat.text(info.kernel)),
+              (s.build, DeviceFormat.text(info.buildId)),
+              (s.bootloader, bootloader(s, info.bootloader)),
+              (s.playServices, DeviceFormat.text(info.playServicesVersion)),
+              (s.webView, DeviceFormat.text(info.webViewVersion)),
+              (s.apiLevel, api?.toString() ?? DeviceStrings.unavailable),
             ],
           ),
         ]);
       },
     );
   }
+}
+
+/// A label on the left, its state as a status pill on the right.
+class _SecurityRow extends StatelessWidget {
+  const _SecurityRow({
+    required this.label,
+    required this.value,
+    required this.tone,
+  });
+
+  final String label;
+  final String value;
+  final AppTone tone;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Flexible(
+        child: Text(
+          label,
+          style: AppTypography.rowTitle.copyWith(
+            color: context.colors.textPrimary,
+          ),
+        ),
+      ),
+      SizedBox(width: AppSpacing.md),
+      AppStatusPill(label: value, tone: tone),
+    ],
+  );
 }
