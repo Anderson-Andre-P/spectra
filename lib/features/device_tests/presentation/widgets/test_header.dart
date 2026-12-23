@@ -5,6 +5,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_interactive.dart';
 
+/// Android's own minimum for a touch target, a little over the app's 44.
+const _androidTarget = Size.square(48);
+
 /// Top of a test screen (component "Cabeçalho de teste"): a round back
 /// button (an arrow), the test's name and the "Pular" pill. A `null` [onSkip] hides
 /// the pill, as the result frames (53, 54) do.
@@ -48,20 +51,23 @@ class TestHeader extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: closeLabel,
-                    child: AppInteractive(
-                      onTap: onClose,
-                      borderRadius: AppRadius.brFull,
-                      surface: (state) => (
-                        color: state.pressed ? c.sunken : c.card,
-                        border: c.border,
-                        shadows: const <BoxShadow>[],
-                      ),
-                      builder: (context, _) => SizedBox.square(
-                        dimension: AppSizes.testHeaderButton,
-                        child: Icon(
-                          Icons.arrow_back,
-                          size: AppSizes.iconTopBar,
-                          color: c.textPrimary,
+                    child: AppTapTarget(
+                      minSize: _androidTarget,
+                      child: AppInteractive(
+                        onTap: onClose,
+                        borderRadius: AppRadius.brFull,
+                        surface: (state) => (
+                          color: state.pressed ? c.sunken : c.card,
+                          border: c.border,
+                          shadows: const <BoxShadow>[],
+                        ),
+                        builder: (context, _) => SizedBox.square(
+                          dimension: AppSizes.testHeaderButton,
+                          child: Icon(
+                            Icons.arrow_back,
+                            size: AppSizes.iconTopBar,
+                            color: c.textPrimary,
+                          ),
                         ),
                       ),
                     ),
@@ -85,37 +91,40 @@ class TestHeader extends StatelessWidget {
                 MergeSemantics(
                   child: Semantics(
                     button: true,
-                    child: AppInteractive(
-                      onTap: onSkip,
-                      borderRadius: AppRadius.brFull,
-                      surface: (state) => (
-                        color: state.pressed
-                            ? Color.alphaBlend(
-                                c.primary.withValues(
-                                  alpha: AppOpacity.pressedTint,
-                                ),
-                                c.primarySubtle,
-                              )
-                            : c.primarySubtle,
-                        border: null,
-                        shadows: const <BoxShadow>[],
-                      ),
-                      builder: (context, _) => ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: AppSizes.testHeaderButton,
+                    child: AppTapTarget(
+                      minSize: _androidTarget,
+                      child: AppInteractive(
+                        onTap: onSkip,
+                        borderRadius: AppRadius.brFull,
+                        surface: (state) => (
+                          color: state.pressed
+                              ? Color.alphaBlend(
+                                  c.primary.withValues(
+                                    alpha: AppOpacity.pressedTint,
+                                  ),
+                                  c.primarySubtle,
+                                )
+                              : c.primarySubtle,
+                          border: null,
+                          shadows: const <BoxShadow>[],
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.mdPlus,
+                        builder: (context, _) => ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: AppSizes.testHeaderButton,
                           ),
-                          child: Center(
-                            widthFactor: 1,
-                            heightFactor: 1,
-                            child: Text(
-                              skipLabel,
-                              maxLines: 1,
-                              style: AppTypography.rowTitle.copyWith(
-                                color: c.primaryForeground,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.mdPlus,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(
+                                skipLabel,
+                                maxLines: 1,
+                                style: AppTypography.rowTitle.copyWith(
+                                  color: c.primaryForeground,
+                                ),
                               ),
                             ),
                           ),
