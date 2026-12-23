@@ -167,3 +167,11 @@ abstract final class AppHeroInk {
   static const Color ringAmber = Color(0xFFFCD34D);
   static const Color ringRed = Color(0xFFFCA5A5);
 }
+
+/// The cool-to-hot stops of a temperature scale: the same bright colours in
+/// both themes (the dark palette's green, amber and red).
+abstract final class AppScaleInk {
+  static const Color cool = Color(0xFF34D399);
+  static const Color warm = Color(0xFFFBBF24);
+  static const Color hot = Color(0xFFF87171);
+}

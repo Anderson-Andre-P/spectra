@@ -5,21 +5,30 @@ import '../theme/app_tokens.dart';
 import '../theme/theme_context.dart';
 
 /// Horizontal gradient bar with a round marker at [position] (0 to 1,
-/// clamped), like the temperature scale. [accents] are the gradient stops
-/// from start to end (at least two); the default runs green, amber, red. A `null`
+/// clamped), like the temperature scale. By default the bar runs the
+/// design's mint, amber, coral in both themes; [accents] replace those
+/// stops from start to end (at least two). A `null`
 /// [position] shows the bar without a marker. A screen reader hears
 /// [semanticLabel] only.
 class AppGradientScale extends StatelessWidget {
   const AppGradientScale({
     super.key,
     required this.position,
-    this.accents = const [AppAccent.green, AppAccent.amber, AppAccent.red],
+    this.accents,
     this.semanticLabel,
   });
 
   final double? position;
-  final List<AppAccent> accents;
+  final List<AppAccent>? accents;
   final String? semanticLabel;
+
+  /// The default stops, and where the middle one sits (the design's 0.55).
+  static const defaultColors = [
+    AppScaleInk.cool,
+    AppScaleInk.warm,
+    AppScaleInk.hot,
+  ];
+  static const defaultStops = [0.0, .55, 1.0];
 
   static const markerKey = ValueKey('app-gradient-scale-marker');
   static const barKey = ValueKey('app-gradient-scale-bar');
@@ -28,6 +37,7 @@ class AppGradientScale extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final marker = AppSizes.gradientMarker;
+    final accents = this.accents;
     final at = position?.clamp(0, 1).toDouble();
     return Semantics(
       label: semanticLabel,
@@ -43,9 +53,14 @@ class AppGradientScale extends StatelessWidget {
                 key: barKey,
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.brFull,
-                  gradient: LinearGradient(
-                    colors: [for (final a in accents) c.accent(a)],
-                  ),
+                  gradient: accents == null
+                      ? const LinearGradient(
+                          colors: defaultColors,
+                          stops: defaultStops,
+                        )
+                      : LinearGradient(
+                          colors: [for (final a in accents) c.accent(a)],
+                        ),
                 ),
                 child: SizedBox(
                   height: AppSizes.gradientScale,

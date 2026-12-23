@@ -6,10 +6,41 @@ import 'package:spectra/core/widgets/app_gradient_scale.dart';
 import '../../helpers/pump_app.dart';
 
 void main() {
-  testBothThemes('the bar runs through the accents', (tester, dark) async {
+  testBothThemes('the bar runs mint, amber, coral by default', (
+    tester,
+    dark,
+  ) async {
     await pumpApp(
       tester,
       const SizedBox(width: 200, child: AppGradientScale(position: .5)),
+      dark: dark,
+    );
+    final bar = tester.widget<DecoratedBox>(
+      find.byKey(AppGradientScale.barKey),
+    );
+    final gradient =
+        (bar.decoration as BoxDecoration).gradient! as LinearGradient;
+    expect(gradient.colors, [
+      AppScaleInk.cool,
+      AppScaleInk.warm,
+      AppScaleInk.hot,
+    ]);
+    expect(gradient.stops, AppGradientScale.defaultStops);
+  });
+
+  testBothThemes('given accents, the bar runs through them', (
+    tester,
+    dark,
+  ) async {
+    await pumpApp(
+      tester,
+      const SizedBox(
+        width: 200,
+        child: AppGradientScale(
+          position: .5,
+          accents: [AppAccent.green, AppAccent.amber, AppAccent.red],
+        ),
+      ),
       dark: dark,
     );
     final colors = dark ? AppColors.dark : AppColors.light;
