@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:spectra/features/device/domain/entities/camera_info.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/camera_page.dart';
+import 'package:spectra/features/device/presentation/widgets/lens_card.dart';
 
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
@@ -28,37 +29,77 @@ void main() {
     );
   });
 
-  testBothThemes('camera lists the lenses and the system support', (
+  test('details what a lens shoots with', () {
+    expect(
+      CameraPage.lensDetail(
+        const DeviceStringsPt(),
+        const CameraLens(id: '0', aperture: 1.68, focalLengthMm: 6.9),
+      ),
+      'f/1,68 · 6,9 mm',
+    );
+    expect(
+      CameraPage.lensDetail(const DeviceStringsPt(), const CameraLens(id: '0')),
+      isEmpty,
+    );
+  });
+
+  const info = CameraInfo(
+    cameras: [
+      CameraLens(
+        id: '0',
+        facing: 'back',
+        megapixels: 50,
+        aperture: 1.68,
+        hasOis: true,
+        hasFlash: true,
+        hasRaw: true,
+        maxVideo: '8K a 30 fps',
+        hardwareLevel: 'level_3',
+      ),
+      CameraLens(id: '2', facing: 'back', megapixels: 48),
+      CameraLens(id: '1', facing: 'front', megapixels: 10.5),
+    ],
+  );
+
+  testBothThemes('camera has one card per lens and the system support', (
+    tester,
+    dark,
+  ) async {
+    const s = DeviceStringsPt();
+    await pumpSection<CameraInfo>(
+      tester,
+      info,
+      CameraPage(onBack: () {}),
+      dark: dark,
+    );
+    expect(find.byType(LensCard), findsNWidgets(3));
+    expect(find.text(s.main), findsOneWidget);
+    expect(find.text(s.back(2)), findsOneWidget);
+    expect(find.text(s.front), findsOneWidget);
+    // The badge of each lens.
+    expect(find.text('50'), findsOneWidget);
+    expect(find.text('48'), findsOneWidget);
+    expect(find.text('10,5'), findsOneWidget);
+    expect(find.text('f/1,68'), findsOneWidget);
+    // The main lens' chips and the camera system's chips.
+    expect(find.text(s.ois), findsOneWidget);
+    expect(find.text('8K a 30 fps'), findsOneWidget);
+    expect(find.text(s.hardwareLevel(s.level3)), findsOneWidget);
+    expect(find.textContaining(s.maxVideo), findsOneWidget);
+    expect(find.textContaining(s.raw), findsNWidgets(2));
+    expect(find.textContaining(s.frontCameras(1)), findsOneWidget);
+  });
+
+  testBothThemes('camera shows no lens card without cameras', (
     tester,
     dark,
   ) async {
     await pumpSection<CameraInfo>(
       tester,
-      const CameraInfo(
-        cameras: [
-          CameraLens(
-            id: '0',
-            facing: 'back',
-            megapixels: 50,
-            aperture: 1.68,
-            hasOis: true,
-            hasFlash: true,
-            hasRaw: true,
-            maxVideo: '8K a 30 fps',
-            hardwareLevel: 'level_3',
-          ),
-          CameraLens(id: '2', facing: 'back', megapixels: 48),
-          CameraLens(id: '1', facing: 'front', megapixels: 10.5),
-        ],
-      ),
+      const CameraInfo(),
       CameraPage(onBack: () {}),
       dark: dark,
     );
-    expect(find.text(const DeviceStringsPt().main), findsOneWidget);
-    expect(find.text('50 MP · f/1,68 · OIS'), findsOneWidget);
-    expect(find.text(const DeviceStringsPt().back(2)), findsOneWidget);
-    expect(find.text(const DeviceStringsPt().front), findsOneWidget);
-    expect(find.text('8K a 30 fps'), findsOneWidget);
-    expect(find.text(const DeviceStringsPt().level3), findsOneWidget);
+    expect(find.byType(LensCard), findsNothing);
   });
 }

@@ -19,6 +19,9 @@ abstract class DeviceStrings {
 
   // Shared
   static const unavailable = '—';
+
+  /// The unit of a camera's resolution; the same in every language.
+  static const megapixels = 'MP';
   String get yes;
   String get no;
   String get supported;
