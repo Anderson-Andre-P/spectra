@@ -718,7 +718,7 @@ void main() {
           semanticLabel: 'cpu',
           plotHeight: AppSizes.chartTall,
           series: [
-            AppChartSeries(points: [1, 2]),
+            const AppChartSeries(points: [1, 2]),
           ],
         ),
       );
