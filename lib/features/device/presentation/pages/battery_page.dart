@@ -1,16 +1,25 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_info_rows.dart';
-import '../../../../core/widgets/app_stat_card.dart';
-import '../../../../core/widgets/app_tone.dart';
+import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/widgets/app_delta_bars.dart';
+import '../../../../core/widgets/app_hero_card.dart';
+import '../../../../core/widgets/app_ring_gauge.dart';
+import '../../../../core/widgets/app_section_card.dart';
+import '../../application/section_bloc.dart';
 import '../../domain/entities/battery_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
+import '../widgets/battery_glyph.dart';
 import '../widgets/detail_page.dart';
-import '../widgets/stat_row.dart';
 
-/// Battery: level, temperature, health and electrical readings.
+/// Battery: the level, the current it draws or takes, its health and the
+/// electrical readings.
 class BatteryPage extends StatelessWidget {
   const BatteryPage({super.key, required this.onBack});
 
@@ -37,6 +46,37 @@ class BatteryPage extends StatelessWidget {
         _ => s.unknown,
       };
 
+  static String pluggedLabel(DeviceStrings s, String? plugged) =>
+      switch (plugged) {
+        'ac' => s.pluggedAc,
+        'usb' => s.pluggedUsb,
+        'wireless' => s.pluggedWireless,
+        'none' => s.notPlugged,
+        _ => DeviceStrings.unavailable,
+      };
+
+  /// Time to empty (discharging) or to full (charging), from the charge
+  /// left and the current now; `null` when the phone gives neither, the
+  /// current is nil or it is idle. Nothing past a day is believable.
+  static Duration? timeLeft(BatteryInfo b) {
+    final (counter, current) = (b.chargeCounterUah, b.currentUa);
+    if (counter == null || current == null || current == 0) return null;
+    final microamps = current.abs();
+    final double hours;
+    switch (b.status) {
+      case 'discharging':
+        hours = counter / microamps;
+      case 'charging':
+        final full = b.chargeFullUah;
+        if (full == null || full <= counter) return null;
+        hours = (full - counter) / microamps;
+      default:
+        return null;
+    }
+    if (!hours.isFinite || hours <= 0 || hours > 24) return null;
+    return Duration(minutes: (hours * 60).round());
+  }
+
   static String _milliamps(int? microamps) => microamps == null
       ? DeviceStrings.unavailable
       : '${formatDecimal(microamps / 1000, digits: 0)} mA';
@@ -44,6 +84,9 @@ class BatteryPage extends StatelessWidget {
   static String _milliampHours(int? mah) => mah == null
       ? DeviceStrings.unavailable
       : '${formatDecimal(mah, digits: 0)} mAh';
+
+  static bool _hasPlot(List<double?> lane) =>
+      lane.length > 1 && lane.any((v) => v != null);
 
   @override
   Widget build(BuildContext context) {
@@ -53,75 +96,157 @@ class BatteryPage extends StatelessWidget {
       onBack: onBack,
       builder: (context, b, history) {
         final level = b.levelPercent;
-        final temp = b.temperatureC;
+        final power = b.powerWatts;
+        final left = timeLeft(b);
         final healthPercent = b.healthPercent;
         final voltage = b.voltageMv;
-        final power = b.powerWatts;
+        final temp = b.temperatureC;
+        final lanes = context.select(
+          (SectionBloc<BatteryInfo> bloc) => bloc.state.lanes,
+        );
+        final current = lanes.isEmpty ? const <double?>[] : lanes.first;
         return [
-          StatRow(
+          AppHeroCard(
+            overline: s.battery,
+            value: level == null
+                ? DeviceStrings.unavailable
+                : formatDecimal(level, digits: 0),
+            unit: level == null ? null : '%',
+            detail: [
+              [
+                statusLabel(s, b.status),
+                if (power != null) '${formatDecimal(power)} W',
+              ].join(' · '),
+              if (left != null)
+                b.status == 'charging'
+                    ? s.timeToFull(formatUptime(left))
+                    : s.timeRemaining(formatUptime(left)),
+            ].join('\n'),
+            tone: AppHeroTone.emerald,
+            trailing: BatteryGlyph(level: level),
+          ),
+          if (_hasPlot(current))
+            AppSectionCard(
+              title: s.current,
+              trailing: _milliamps(b.currentUa),
+              children: [
+                AppDeltaBars(
+                  values: current,
+                  semanticLabel: '${s.current} ${_milliamps(b.currentUa)}',
+                ),
+                AppChipWrap(
+                  chips: [
+                    AppChip(label: s.discharging, accent: AppAccent.amber),
+                    AppChip(label: s.charging, accent: AppAccent.green),
+                  ],
+                ),
+              ],
+            ),
+          AppSectionCard(
+            title: s.health,
+            trailing: s.healthValue(
+              healthLabel(s, b.health),
+              healthPercent == null
+                  ? null
+                  : DeviceFormat.percent(healthPercent),
+            ),
             children: [
-              AppStatCard(
-                label: s.level,
-                value: level == null
-                    ? DeviceStrings.unavailable
-                    : formatDecimal(level, digits: 0),
-                unit: level == null ? null : '%',
-                caption: statusLabel(s, b.status),
-                progress: level == null ? null : level / 100,
-                tone: AppTone.success,
-              ),
-              AppStatCard(
-                label: s.temperature,
-                value: temp == null
-                    ? DeviceStrings.unavailable
-                    : formatDecimal(temp),
-                unit: temp == null ? null : '°C',
-                caption: healthLabel(s, b.health),
-                progress: temp == null
-                    ? null
-                    : (temp / 60).clamp(0, 1).toDouble(),
-                tone: AppTone.alert,
+              Row(
+                children: [
+                  if (healthPercent != null) ...[
+                    AppRingGauge(
+                      value: healthPercent / 100,
+                      label: DeviceFormat.percent(healthPercent),
+                      accent: AppAccent.green,
+                    ),
+                    SizedBox(width: AppSpacing.lg),
+                  ],
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            _Mini(
+                              s.currentCapacity,
+                              _milliampHours(b.currentCapacityMah),
+                            ),
+                            _Mini(
+                              s.designCapacity,
+                              _milliampHours(b.designCapacityMah),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            _Mini(
+                              s.cycles,
+                              b.cycleCount?.toString() ??
+                                  DeviceStrings.unavailable,
+                            ),
+                            _Mini(
+                              s.voltage,
+                              voltage == null
+                                  ? DeviceStrings.unavailable
+                                  : '${formatDecimal(voltage / 1000, digits: 2)} V',
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          AppInfoRows(
-            rows: [
-              AppInfoRow(
-                s.health,
-                s.healthValue(
-                  healthLabel(s, b.health),
-                  healthPercent == null
-                      ? null
-                      : DeviceFormat.percent(healthPercent),
-                ),
-              ),
-              AppInfoRow(
-                s.voltage,
-                voltage == null
-                    ? DeviceStrings.unavailable
-                    : '${formatDecimal(voltage / 1000, digits: 2)} V',
-              ),
-              AppInfoRow(s.current, _milliamps(b.currentUa)),
-              AppInfoRow(
+          AppSpecGrid(
+            specs: [
+              (s.technology, DeviceFormat.text(b.technology)),
+              (s.temperature, DeviceFormat.celsius(temp, digits: 1)),
+              (s.charger, pluggedLabel(s, b.plugged)),
+              (
                 s.power,
                 power == null
                     ? DeviceStrings.unavailable
                     : '${formatDecimal(power)} W',
               ),
-              AppInfoRow(
-                s.currentCapacity,
-                _milliampHours(b.currentCapacityMah),
-              ),
-              AppInfoRow(s.designCapacity, _milliampHours(b.designCapacityMah)),
-              AppInfoRow(s.technology, DeviceFormat.text(b.technology)),
-              AppInfoRow(
-                s.cycles,
-                b.cycleCount?.toString() ?? DeviceStrings.unavailable,
-              ),
             ],
           ),
         ];
       },
+    );
+  }
+}
+
+/// A small labelled figure of the health card.
+class _Mini extends StatelessWidget {
+  const _Mini(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.chartMicro.copyWith(color: c.textMuted),
+          ),
+          SizedBox(height: AppSpacing.xxs),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+          ),
+        ],
+      ),
     );
   }
 }

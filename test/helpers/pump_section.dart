@@ -27,6 +27,7 @@ Future<void> pumpSection<T>(
   Locale locale = const Locale('pt', 'BR'),
   double? Function(T)? sample,
   List<double? Function(T)> lanes = const [],
+  Duration? interval,
 }) async {
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
@@ -40,9 +41,12 @@ Future<void> pumpSection<T>(
       supportedLocales: AppLanguage.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: BlocProvider(
-        create: (_) =>
-            SectionBloc<T>(_Fixed(data), sample: sample, lanes: lanes)
-              ..add(const SectionStarted()),
+        create: (_) => SectionBloc<T>(
+          _Fixed(data),
+          sample: sample,
+          lanes: lanes,
+          interval: interval,
+        )..add(const SectionStarted()),
         child: page,
       ),
     ),
