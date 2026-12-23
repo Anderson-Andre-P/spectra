@@ -18,7 +18,6 @@ class BatteryGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final fraction = ((level ?? 0) / 100).clamp(0, 1).toDouble();
     final wall = AppSizes.batteryWall;
-    final radius = BorderRadius.circular(AppSizes.batteryWidth / 3);
     return Semantics(
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
@@ -39,7 +38,7 @@ class BatteryGlyph extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               color: AppHeroInk.pill,
-              borderRadius: radius,
+              borderRadius: AppRadius.brXl,
               border: Border.all(color: AppHeroInk.muted, width: wall),
             ),
             child: SizedBox(
@@ -56,9 +55,7 @@ class BatteryGlyph extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: AppHeroInk.strong,
-                        borderRadius: BorderRadius.circular(
-                          AppSizes.batteryWidth / 4,
-                        ),
+                        borderRadius: AppRadius.brLg,
                       ),
                     ),
                   ),
