@@ -54,6 +54,9 @@ const _rare = Duration(seconds: 30);
 /// chart reads every 5 s and keeps ten minutes.
 const _minute = 30;
 
+/// Readings the battery keeps: its current, every few seconds.
+const _batteryPoints = 48;
+
 /// Clusters of cores whose load the CPU screen plots.
 const _maxClusters = 3;
 const _tenMinutes = 120;
@@ -120,7 +123,20 @@ void registerDeviceFeature(GetIt sl) {
     limit: _minute,
   );
   _live<StorageInfo>(sl, (r) => ReadSection(r.storage));
-  _live<BatteryInfo>(sl, (r) => ReadSection(r.battery), interval: _slow);
+  _live<BatteryInfo>(
+    sl,
+    (r) => ReadSection(r.battery),
+    interval: _slow,
+    sample: (b) => b.levelPercent,
+    // The current in mA (negative: discharging), for the charge bars.
+    lanes: [
+      (b) => switch (b.currentUa) {
+        final ua? => ua / 1000,
+        null => null,
+      },
+    ],
+    limit: _batteryPoints,
+  );
   _live<DisplayInfo>(sl, (r) => ReadSection(r.display));
   _live<CameraInfo>(sl, (r) => ReadSection(r.camera));
   _live<ThermalInfo>(
