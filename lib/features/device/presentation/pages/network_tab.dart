@@ -177,7 +177,7 @@ class NetworkTab extends StatelessWidget {
                 ),
               Text(
                 dbm == null
-                    ? '${s.signal} ${DeviceStrings.unavailable}'
+                    ? '${s.signal} ${s.notAvailable.toLowerCase()}'
                     : t.signalDbm(dbm),
                 style: AppTypography.chartCaption.copyWith(color: c.textMuted),
               ),
