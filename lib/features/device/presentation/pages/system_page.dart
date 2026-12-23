@@ -33,6 +33,11 @@ enum SystemTab {
     tests => s.tabTests,
   };
 
+  /// The page heading: the tab's name, except [tests], which keeps "System"
+  /// (the design shows the Tests pill under the System heading).
+  String title(DeviceStrings s) =>
+      this == tests ? s.tabSystemInfo : label(s);
+
   /// What the tab shows; null for [tests], whose content the caller gives
   /// ([SystemPage.testsTab]).
   Widget? get content => switch (this) {
@@ -81,7 +86,7 @@ class SystemPage extends StatelessWidget {
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          SystemTab.values[selected].label(s),
+                          SystemTab.values[selected].title(s),
                           style: AppTypography.heading.copyWith(
                             color: context.colors.textPrimary,
                           ),
