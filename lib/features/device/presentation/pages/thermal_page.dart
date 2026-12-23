@@ -7,7 +7,6 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_gradient_scale.dart';
 import '../../../../core/widgets/app_hero_card.dart';
-import '../../../../core/widgets/app_metric_tile.dart';
 import '../../../../core/widgets/app_section_card.dart';
 import '../../../../core/widgets/app_chart_card.dart';
 import '../../domain/entities/thermal_info.dart';
@@ -104,22 +103,25 @@ class ThermalPage extends StatelessWidget {
         return [
           AppHeroCard(
             overline: s.cpu,
+            liveLabel: s.live,
             value: cpu == null
                 ? DeviceStrings.unavailable
                 : formatDecimal(cpu, digits: 0),
             unit: cpu == null ? null : '°C',
             detail: [
               if (t.status != null) statusLabel(s, t.status),
-              if (throttling ?? false) s.throttling,
+              if (throttling == true) s.throttling,
+              if (throttling == false) s.noThrottling,
             ].join(' · '),
             tone: AppHeroTone.orange,
             trailing: count == null
                 ? null
-                : AppHeroStatBox(label: s.monitoredZones, value: '$count'),
+                : AppHeroStatBox(label: s.zonesShort, value: '$count'),
           ),
           if (zones.isNotEmpty)
             AppSectionCard(
-              title: s.monitoredZones,
+              title: s.zonesShort,
+              gap: AppSpacing.mdPlus,
               trailing:
                   '${formatDecimal(scaleMin, digits: 0)} – '
                   '${DeviceFormat.celsius(scaleMax)}',
@@ -135,34 +137,28 @@ class ThermalPage extends StatelessWidget {
               unit: '°C',
               history: history,
               window: DetailChartWindow.tenMinutes,
+              minY: scaleMin,
+              maxY: scaleMax,
               accent: AppAccent.orange,
               fill: AppChartFill.all,
             ),
-          Row(
-            children: [
-              Expanded(
-                child: AppMetricTile(
-                  label: s.thermalStatus,
-                  value: statusLabel(s, t.status),
-                  accent: accentFor(cpu),
-                ),
+          AppSpecGrid(
+            specs: [
+              (
+                s.throttling,
+                switch (throttling) {
+                  true => s.active,
+                  false => s.inactive,
+                  null => DeviceStrings.unavailable,
+                },
               ),
-              SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: AppMetricTile(
-                  label: s.throttling,
-                  value: switch (throttling) {
-                    true => s.active,
-                    false => s.inactive,
-                    null => DeviceStrings.unavailable,
-                  },
-                  accent: switch (throttling) {
-                    true => AppAccent.red,
-                    false => AppAccent.green,
-                    null => AppAccent.slate,
-                  },
+              (s.thermalStatus, statusLabel(s, t.status)),
+              if (t.headroom case final headroom?)
+                (
+                  s.heatLoad,
+                  s.heatLoadValue(DeviceFormat.percent(headroom * 100)),
                 ),
-              ),
+              if (count != null) (s.zonesShort, '$count'),
             ],
           ),
         ];
@@ -196,17 +192,18 @@ class _ZoneRow extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+                style: AppTypography.zoneLabel.copyWith(color: c.textPrimary),
               ),
             ),
             Text(
               text,
-              style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+              style: AppTypography.zoneLabel.copyWith(color: c.textPrimary),
             ),
           ],
         ),
-        SizedBox(height: AppSpacing.xs),
+        SizedBox(height: AppSpacing.sm),
         AppGradientScale(
+          overflow: true,
           position: ThermalPage.scalePosition(celsius),
           semanticLabel: '$name $text',
         ),

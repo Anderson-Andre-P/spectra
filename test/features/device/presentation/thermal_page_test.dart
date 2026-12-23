@@ -92,9 +92,10 @@ void main() {
       findsOneWidget,
     );
     // The state shows in the hero and in its tile; no threshold is drawn.
-    expect(find.text(s.thermalNone), findsNWidgets(2));
+    expect(find.text(s.thermalNone), findsOneWidget);
+    expect(find.textContaining(s.noThrottling), findsOneWidget);
     expect(find.text(s.inactive), findsOneWidget);
-    expect(find.text('27'), findsOneWidget);
+    expect(find.text('27'), findsNWidgets(2));
   });
 
   testBothThemes('thermal says when the system is throttling', (
@@ -111,5 +112,20 @@ void main() {
     expect(find.text(s.active), findsOneWidget);
     expect(find.byType(AppGradientScale), findsNothing);
     expect(find.textContaining(s.thermalSevere), findsWidgets);
+  });
+
+  testBothThemes('thermal shows how close it is to the throttling limit', (
+    tester,
+    dark,
+  ) async {
+    await pumpSection<ThermalInfo>(
+      tester,
+      const ThermalInfo(status: 'none', headroom: .62),
+      ThermalPage(onBack: () {}),
+      dark: dark,
+    );
+    const s = DeviceStringsPt();
+    expect(find.text(s.heatLoad.toUpperCase()), findsOneWidget);
+    expect(find.text(s.heatLoadValue('62%')), findsOneWidget);
   });
 }
