@@ -447,6 +447,22 @@ abstract final class AppSizes {
   /// Dot before a metric tile's label.
   static double get tileDot => 8.r;
 
+  /// The battery drawing of the Battery hero: body, terminal and wall.
+  static double get batteryWidth => 56.r;
+  static double get batteryHeight => 104.r;
+  static double get batteryTerminalWidth => 22.r;
+  static double get batteryTerminalHeight => 6.r;
+  static double get batteryWall => 3.r;
+
+  /// The phone drawn on the Display page: its width and tallest height.
+  static double get phoneWidth => 96.r;
+  static double get phoneMaxHeight => 200.r;
+  static double get phoneBezel => 6.r;
+
+  /// The megapixel badge of a camera lens and the tint square of a sensor.
+  static double get lensBadge => 56.r;
+  static double get sensorIcon => 40.r;
+
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;
   static double get iconField => 17.r;
