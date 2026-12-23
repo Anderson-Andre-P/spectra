@@ -454,7 +454,8 @@ class _Dashboard extends StatelessWidget {
     );
   }
 
-  /// The CPU's temperature, with the battery's as a second line.
+  /// The CPU's temperature (the battery's when the phone hides it), with the
+  /// battery's as a second line.
   Widget _temperature(
     DeviceStrings s,
     DashboardStrings ds,
@@ -462,15 +463,17 @@ class _Dashboard extends StatelessWidget {
   ) {
     final cpu = _series(Reading.cpuTemp);
     final battery = _series(Reading.batteryTemp);
-    final current = cpu.current;
+    // Most phones hide the CPU sensor: the headline falls back to the battery's.
+    final lead = cpu.current == null && battery.current != null ? battery : cpu;
+    final current = lead.current;
     return chart(
       part: HardwarePart.thermal,
       title: s.temperature,
       value: _whole(current),
       unit: current == null ? null : _celsius,
       caption: ds.range(
-        _withUnit(cpu.min, _celsius),
-        _withUnit(cpu.max, _celsius),
+        _withUnit(lead.min, _celsius),
+        _withUnit(lead.max, _celsius),
       ),
       readings: [cpu, battery],
       series: [

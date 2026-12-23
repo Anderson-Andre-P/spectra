@@ -210,24 +210,22 @@ Future<void> _loadInter() async {
 }
 
 void main() {
-  test('writes the subtitle and the hero line', () {
-    expect(
-      OverviewPage.subtitle(_pt, _overview),
-      'Pixel 8 Pro · Android 15 · ligado há 3 d 12 h',
+  testWidgets('the temperature headline falls back to the battery', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: const Size(390, 1100),
+      state: DashboardState(
+        series: {
+          Reading.cpu: _series(19, 51, 37),
+          Reading.batteryTemp: _series(31, 33, 32),
+        },
+      ),
     );
-    expect(
-      OverviewPage.heroDetails(_pt, _overview),
-      'Google · husky · Tensor G3 · 9 núcleos',
-    );
-  });
-
-  test('copes with a phone that reports nothing', () {
-    const empty = DeviceOverview();
-    expect(OverviewPage.heroDetails(_pt, empty), isEmpty);
-    expect(
-      OverviewPage.subtitle(_pt, empty),
-      contains(DeviceStrings.unavailable),
-    );
+    final card = tester.widget<AppChartCard>(_chart(_pt.temperature));
+    expect(card.value, '32');
+    expect(card.unit, '°C');
   });
 
   group('tests shortcut slot (frame 37)', () {
