@@ -28,11 +28,14 @@ void main() {
       dark: dark,
     );
     expect(find.byType(AppDonutChart), findsOneWidget);
-    // The donut centre and the legend row both give the used figure.
-    expect(find.text('126 GB'), findsNWidgets(2));
-    expect(find.text('de 256 GB'), findsOneWidget);
+    // The donut centre gives the figure and its unit, the legend the shares.
+    expect(find.text('126'), findsOneWidget);
+    expect(find.text(strings.usedUnit('GB')), findsOneWidget);
+    expect(find.text('126 GB'), findsOneWidget);
+    expect(find.text('256 GB'), findsOneWidget);
     expect(find.text('114 GB'), findsOneWidget);
-    expect(find.text('48% disponível'), findsOneWidget);
+    expect(find.text('48%'), findsOneWidget);
+    expect(find.text('53%'), findsOneWidget);
     expect(find.text('f2fs'), findsOneWidget);
     expect(find.text(strings.notAvailable), findsOneWidget);
     // No SD card data: no SD card card.

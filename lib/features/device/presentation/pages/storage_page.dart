@@ -41,11 +41,14 @@ class StoragePage extends StatelessWidget {
         );
         return [
           AppSectionCard(
-            title: s.internal,
+            title: s.storage,
             trailing: marketed,
+            gap: AppSpacing.mdPlus,
             children: [
               Center(
                 child: AppDonutChart(
+                  size: AppSizes.donutLarge,
+                  strokeWidth: AppSizes.donutLargeStroke,
                   total: total?.toDouble(),
                   segments: [
                     if (used != null)
@@ -59,15 +62,18 @@ class StoragePage extends StatelessWidget {
                       : '${s.used} ${DeviceFormat.percent(ratio * 100)}',
                   center: _DonutCenter(
                     value: usedParts?.$1 ?? DeviceStrings.unavailable,
-                    unit: usedParts?.$2,
-                    caption: s.used,
+                    caption: usedParts == null
+                        ? s.used
+                        : s.usedUnit(usedParts.$2),
                   ),
                 ),
               ),
               AppLegendRow(
                 name: s.used,
                 value: DeviceFormat.bytes(used),
-                detail: marketed == null ? null : s.ofTotal(marketed),
+                detail: ratio == null
+                    ? null
+                    : DeviceFormat.percent(ratio * 100),
                 accent: AppAccent.blue,
               ),
               AppLegendRow(
@@ -75,10 +81,8 @@ class StoragePage extends StatelessWidget {
                 value: DeviceFormat.bytes(free),
                 detail: ratio == null
                     ? null
-                    : s.percentAvailable(
-                        DeviceFormat.percent((1 - ratio) * 100),
-                      ),
-                accent: AppAccent.slate,
+                    : DeviceFormat.percent((1 - ratio) * 100),
+                accent: AppAccent.gray,
               ),
             ],
           ),
@@ -127,31 +131,28 @@ class StoragePage extends StatelessWidget {
   }
 }
 
-/// The figure in the middle of the storage donut.
+/// The figure in the middle of the storage donut: the amount used over
+/// its unit ("GB used").
 class _DonutCenter extends StatelessWidget {
-  const _DonutCenter({required this.value, this.unit, required this.caption});
+  const _DonutCenter({required this.value, required this.caption});
 
   final String value;
-  final String? unit;
   final String caption;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final unit = this.unit;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            unit == null ? value : '$value $unit',
-            style: AppTypography.tileValue.copyWith(color: c.textPrimary),
-          ),
+        Text(
+          value,
+          maxLines: 1,
+          style: AppTypography.donutValue.copyWith(color: c.textPrimary),
         ),
-        SizedBox(height: AppSpacing.xxs),
         Text(
           caption,
+          maxLines: 1,
           style: AppTypography.chartCaption.copyWith(color: c.textMuted),
         ),
       ],
