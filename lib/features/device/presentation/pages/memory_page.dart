@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
@@ -119,18 +120,25 @@ class MemoryPage extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${DeviceFormat.bytes(mem.swapUsedBytes)} '
-                      '${s.used.toLowerCase()}',
-                      style: AppTypography.labelMedium.copyWith(
-                        color: context.colors.textPrimary,
+                    Flexible(
+                      child: Text(
+                        '${DeviceFormat.bytes(mem.swapUsedBytes)} '
+                        '${s.used.toLowerCase()}',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: context.colors.textPrimary,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${DeviceFormat.bytes(mem.swapFreeBytes)} '
-                      '${s.free.toLowerCase()}',
-                      style: AppTypography.chartCaption.copyWith(
-                        color: context.colors.textMuted,
+                    SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        '${DeviceFormat.bytes(mem.swapFreeBytes)} '
+                        '${s.free.toLowerCase()}',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.chartCaption.copyWith(
+                          color: context.colors.textMuted,
+                        ),
                       ),
                     ),
                   ],
