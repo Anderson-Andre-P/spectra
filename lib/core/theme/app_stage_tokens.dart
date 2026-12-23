@@ -18,6 +18,11 @@ abstract final class AppStageSizes {
   static const double designFrameWidth = 300;
   static const double designFrameHeight = 190;
 
+  /// Corner radii on the viewfinder's design-unit canvas.
+  static const double designFrameRadius = 18;
+  static const double designZoomRadius = 13;
+  static const double designFocusRadius = 6;
+
   static double get radar => 200.r;
   static double get compass => 200.r;
   static double get gyro => 170.r;
@@ -67,6 +72,7 @@ abstract final class AppStageSizes {
   static double get hapticHeight => 40.r;
   static double get hapticPadding => 14.r;
   static double get hapticGap => 8.r;
+  static double get hapticRadius => 20.r;
 }
 
 /// Text on the stage illustrations.
