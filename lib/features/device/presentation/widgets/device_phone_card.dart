@@ -80,11 +80,16 @@ class DevicePhoneCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: AppSpacing.sm),
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.display.copyWith(color: c.textPrimary),
+                // One line that shrinks to fit: a long model name such as
+                // `sdk_gphone64_arm64` has no place to break.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    style: AppTypography.display.copyWith(color: c.textPrimary),
+                  ),
                 ),
                 SizedBox(height: AppSpacing.sm),
                 Text(

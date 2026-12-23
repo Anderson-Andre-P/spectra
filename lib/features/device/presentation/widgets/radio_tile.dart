@@ -45,33 +45,35 @@ class RadioTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.accentTint(accent),
-                      borderRadius: AppRadius.brMdPlus,
-                    ),
-                    child: SizedBox.square(
-                      dimension: AppSizes.radioIcon,
-                      child: Center(
-                        child: Icon(
-                          icon,
-                          key: iconKey,
-                          size: AppSizes.radioGlyph,
-                          color: c.accent(accent),
-                        ),
+            // The pill always shares the icon's row; a long one shrinks.
+            Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.accentTint(accent),
+                    borderRadius: AppRadius.brMdPlus,
+                  ),
+                  child: SizedBox.square(
+                    dimension: AppSizes.radioIcon,
+                    child: Center(
+                      child: Icon(
+                        icon,
+                        key: iconKey,
+                        size: AppSizes.radioGlyph,
+                        color: c.accent(accent),
                       ),
                     ),
                   ),
-                  AppStatusPill(label: state, tone: tone),
-                ],
-              ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AppStatusPill(label: state, tone: tone),
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: AppSpacing.sm),
             Text(
