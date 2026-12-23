@@ -68,6 +68,47 @@ void main() {
     }
   });
 
+  test('every language has the copy of the stage screens', () {
+    for (final s in all) {
+      for (final text in [
+        s.torchTurnOn,
+        s.torchTurnOff,
+        s.toneIdle,
+        s.tonePlay,
+        s.toneStop,
+        s.vibrationIdle,
+        s.vibrate,
+        s.vibrationLength,
+        s.micIdle,
+        s.micRecord,
+        s.micDone,
+        s.lightDark,
+        s.lightBright,
+        s.lightScaleMax,
+        s.lightDone,
+        s.proximityCover,
+        s.proximityDone,
+        s.accelTilt,
+        s.accelDone,
+        s.axesTitle,
+        s.chargerConnected,
+        s.chargerRemoved,
+        s.chargingDone,
+        s.fingerprintIdle,
+        s.fingerprintScanning,
+        s.fingerprintRecognized,
+        s.fingerprintRejected,
+        s.fingerprintScan,
+        s.volumePress,
+        s.volumeWaiting,
+        s.volumeUpGlyph,
+        s.volumeDownGlyph,
+      ]) {
+        expect(text, isNotEmpty);
+      }
+    }
+  });
+
   test('tests list error and shortcut description', () {
     expect(pt.shortcutDescription, 'Tela, som, sensores, botões e mais');
     expect(pt.listErrorTitle, 'Não foi possível ler os testes');

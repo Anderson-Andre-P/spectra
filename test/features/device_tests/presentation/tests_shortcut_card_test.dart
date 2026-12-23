@@ -3,7 +3,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/l10n/app_language.dart';
-import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/features/device_tests/application/tests_list_bloc.dart';

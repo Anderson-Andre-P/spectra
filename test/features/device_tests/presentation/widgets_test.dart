@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +5,6 @@ import 'package:spectra/core/theme/app_colors.dart';
 import 'package:spectra/core/theme/app_theme.dart';
 import 'package:spectra/core/theme/app_test_tokens.dart';
 import 'package:spectra/core/theme/app_tokens.dart';
-import 'package:spectra/features/device_tests/domain/entities/device_test.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_actions.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_header.dart';
@@ -440,11 +438,13 @@ void main() {
       );
     });
 
-    testWidgets('a disabled button cannot be tapped', (tester) async {
-      var taps = 0;
+    testWidgets('a disabled button is disabled to a screen reader', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
       await _pump(
         tester,
-        Column(
+        const Column(
           children: [
             TestActionButton(
               label: 'Tocar',
@@ -454,8 +454,16 @@ void main() {
           ],
         ),
       );
-      await tester.tap(find.text('Tocar'), warnIfMissed: false);
-      expect(taps, 0);
+      expect(
+        tester.getSemantics(find.byType(TestActionButton)),
+        matchesSemantics(
+          label: 'Tocar',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+      );
+      handle.dispose();
     });
   });
 

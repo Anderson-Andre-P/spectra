@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device_tests/application/microphone_bloc.dart';
 import 'package:spectra/features/device_tests/application/sensor_blocs.dart';

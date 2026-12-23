@@ -55,6 +55,7 @@ Future<(FakeTestResults, TestPageCalls)> pumpTestPage(
   double textScale = 1,
   Size size = AppScreen.designSize,
   FakeTestResults? results,
+  List<DeviceTest>? tests,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -85,7 +86,7 @@ Future<(FakeTestResults, TestPageCalls)> pumpTestPage(
               providers: [
                 BlocProvider(
                   create: (_) => TestSessionBloc(
-                    [test],
+                    tests ?? [test],
                     read,
                     SaveTestResult(stored),
                     now: () => testPageAt,

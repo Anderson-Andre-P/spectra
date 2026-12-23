@@ -237,6 +237,10 @@ abstract class DeviceTestsStrings {
 
   /// The title of the shared screen ("Volume").
   String get volumeTitle;
+
+  /// The keys as drawn on the volume visual.
+  String get volumeUpGlyph => '+';
+  String get volumeDownGlyph => '−';
   String get volumeUpLabel;
   String get volumeDownLabel;
   String get volumeDetected;
