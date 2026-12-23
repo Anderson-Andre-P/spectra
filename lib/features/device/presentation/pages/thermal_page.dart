@@ -1,17 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_info_rows.dart';
-import '../../../../core/widgets/app_stat_card.dart';
-import '../../../../core/widgets/app_tone.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../../../core/theme/theme_context.dart';
+import '../../../../core/widgets/app_gradient_scale.dart';
+import '../../../../core/widgets/app_hero_card.dart';
+import '../../../../core/widgets/app_metric_tile.dart';
+import '../../../../core/widgets/app_section_card.dart';
+import '../../../../core/widgets/app_chart_card.dart';
 import '../../domain/entities/thermal_info.dart';
+import '../device_format.dart';
 import '../device_strings.dart';
 import '../widgets/detail_chart_card.dart';
 import '../widgets/detail_page.dart';
-import '../widgets/stat_row.dart';
 
-/// Heat: the main temperatures, the CPU's last ten minutes and the
-/// system's thermal state.
+/// Heat: the hottest figure, every zone on a cool-to-hot scale, the CPU's
+/// last ten minutes and the system's thermal state.
 class ThermalPage extends StatelessWidget {
   const ThermalPage({super.key, required this.onBack});
 
@@ -37,19 +43,52 @@ class ThermalPage extends StatelessWidget {
         _ => DeviceStrings.unavailable,
       };
 
-  static Widget _card(String label, double? celsius, String? caption) =>
-      AppStatCard(
-        label: label,
-        value: celsius == null
-            ? DeviceStrings.unavailable
-            : formatDecimal(celsius, digits: 0),
-        unit: celsius == null ? null : '°C',
-        caption: caption,
-        progress: celsius == null
-            ? null
-            : (celsius / 80).clamp(0, 1).toDouble(),
-        tone: toneFor(celsius),
-      );
+  /// The ends of the scale a zone is marked on, in °C.
+  static const scaleMin = 20.0;
+  static const scaleMax = 80.0;
+
+  /// The accent of a temperature: cool green, warm amber, hot red.
+  static AppAccent accentFor(double? celsius) => switch (toneFor(celsius)) {
+    AppTone.success => AppAccent.green,
+    AppTone.alert => AppAccent.amber,
+    AppTone.danger => AppAccent.red,
+    _ => AppAccent.slate,
+  };
+
+  /// How far along the scale a temperature is, 0 to 1.
+  static double scalePosition(double celsius) =>
+      ((celsius - scaleMin) / (scaleMax - scaleMin)).clamp(0, 1).toDouble();
+
+  /// The zones to show, each with its temperature: the processor, graphics,
+  /// battery and surface the phone reports, then the hottest of the other
+  /// kernel zones ([extra] at most).
+  static List<(String, double)> zoneRows(
+    DeviceStrings s,
+    ThermalInfo t, {
+    int extra = 4,
+  }) {
+    const known = [
+      'cpu',
+      'soc',
+      'tsens',
+      'gpu',
+      'skin',
+      'case',
+      'shell',
+      'quiet',
+    ];
+    final others = [
+      for (final z in t.zones)
+        if (!known.any(z.name.toLowerCase().contains)) z,
+    ]..sort((a, b) => b.temperatureC.compareTo(a.temperatureC));
+    return [
+      if (t.cpuTemperatureC case final v?) (s.cpu, v),
+      if (t.gpuTemperatureC case final v?) (s.gpu, v),
+      if (t.batteryTemperatureC case final v?) (s.battery, v),
+      if (t.skinTemperatureC case final v?) (s.surface, v),
+      for (final z in others.take(extra)) (s.zone(z.name), z.temperatureC),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,19 +98,36 @@ class ThermalPage extends StatelessWidget {
       onBack: onBack,
       builder: (context, t, history) {
         final cpu = t.cpuTemperatureC;
+        final zones = zoneRows(s, t);
+        final count = t.zoneCount;
+        final throttling = t.isThrottling;
         return [
-          StatRow(
-            children: [
-              _card(s.cpu, cpu, null),
-              _card(s.gpu, t.gpuTemperatureC, null),
-            ],
+          AppHeroCard(
+            overline: s.cpu,
+            value: cpu == null
+                ? DeviceStrings.unavailable
+                : formatDecimal(cpu, digits: 0),
+            unit: cpu == null ? null : '°C',
+            detail: [
+              if (t.status != null) statusLabel(s, t.status),
+              if (throttling ?? false) s.throttling,
+            ].join(' · '),
+            tone: AppHeroTone.orange,
+            trailing: count == null
+                ? null
+                : AppHeroStatBox(label: s.monitoredZones, value: '$count'),
           ),
-          StatRow(
-            children: [
-              _card(s.battery, t.batteryTemperatureC, null),
-              _card(s.surface, t.skinTemperatureC, null),
-            ],
-          ),
+          if (zones.isNotEmpty)
+            AppSectionCard(
+              title: s.monitoredZones,
+              trailing:
+                  '${formatDecimal(scaleMin, digits: 0)} – '
+                  '${DeviceFormat.celsius(scaleMax)}',
+              children: [
+                for (final (name, celsius) in zones)
+                  _ZoneRow(name: name, celsius: celsius),
+              ],
+            ),
           if (history.isNotEmpty)
             DetailChartCard(
               title: s.cpuTemperatureChart,
@@ -80,23 +136,82 @@ class ThermalPage extends StatelessWidget {
               unit: '°C',
               history: history,
               window: DetailChartWindow.tenMinutes,
+              accent: AppAccent.orange,
+              fill: AppChartFill.all,
             ),
-          AppInfoRows(
-            rows: [
-              AppInfoRow(s.thermalStatus, statusLabel(s, t.status)),
-              AppInfoRow(s.throttling, switch (t.isThrottling) {
-                true => s.active,
-                false => s.inactive,
-                null => DeviceStrings.unavailable,
-              }),
-              AppInfoRow(
-                s.monitoredZones,
-                t.zoneCount?.toString() ?? DeviceStrings.unavailable,
+          Row(
+            children: [
+              Expanded(
+                child: AppMetricTile(
+                  label: s.thermalStatus,
+                  value: statusLabel(s, t.status),
+                  accent: accentFor(cpu),
+                ),
+              ),
+              SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: AppMetricTile(
+                  label: s.throttling,
+                  value: switch (throttling) {
+                    true => s.active,
+                    false => s.inactive,
+                    null => DeviceStrings.unavailable,
+                  },
+                  accent: switch (throttling) {
+                    true => AppAccent.red,
+                    false => AppAccent.green,
+                    null => AppAccent.slate,
+                  },
+                ),
               ),
             ],
           ),
         ];
       },
+    );
+  }
+}
+
+/// A zone's name and temperature over its marker on the cool-to-hot scale.
+class _ZoneRow extends StatelessWidget {
+  const _ZoneRow({required this.name, required this.celsius});
+
+  final String name;
+  final double celsius;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final text = DeviceFormat.celsius(
+      celsius,
+      digits: celsius % 1 == 0 ? 0 : 1,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+              ),
+            ),
+            Text(
+              text,
+              style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.xs),
+        AppGradientScale(
+          position: ThermalPage.scalePosition(celsius),
+          semanticLabel: '$name $text',
+        ),
+      ],
     );
   }
 }
