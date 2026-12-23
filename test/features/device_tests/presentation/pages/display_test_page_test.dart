@@ -8,7 +8,6 @@ import 'package:spectra/features/device_tests/domain/entities/test_run.dart';
 import 'package:spectra/features/device_tests/presentation/device_tests_strings_pt.dart';
 import 'package:spectra/features/device_tests/presentation/pages/display_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/test_result_view.dart';
-import 'package:spectra/features/device_tests/presentation/widgets/test_scaffold.dart';
 import 'package:spectra/features/device_tests/presentation/widgets/visuals/device_visuals.dart';
 
 import 'test_page_harness.dart';
