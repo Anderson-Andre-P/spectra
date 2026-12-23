@@ -31,16 +31,22 @@ class DetailPage<T> extends StatelessWidget {
     body: SectionView<T>(
       builder: (context, data, history) {
         final cards = builder(context, data, history);
-        return ListView.separated(
+        return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.sm,
             AppSpacing.xl,
             AppSpacing.x2l,
           ),
-          itemCount: cards.length,
-          separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, i) => cards[i],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, card) in cards.indexed) ...[
+                if (i > 0) SizedBox(height: AppSpacing.md),
+                card,
+              ],
+            ],
+          ),
         );
       },
     ),
