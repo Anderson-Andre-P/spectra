@@ -114,6 +114,12 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
                     vibrate()
                     result.success(null)
                 }
+                "haptic" -> {
+                    val effect = call.argument<String>("effect")
+                        ?: return unavailable(result, "haptic needs {effect}")
+                    haptic(effect)
+                    result.success(null)
+                }
                 // Replies when playback ends, from MicRecorder.
                 "playRecording" -> mic.play(result)
                 "discardRecording" -> {
@@ -294,6 +300,56 @@ class HardwareTestChannel(private val activity: Activity) : MethodChannel.Method
         } else {
             vibrator.vibrate(PATTERN, -1)
         }
+    }
+
+    /**
+     * One haptic effect: `tick`, `light`, `medium`, `strong` or `double`.
+     * The predefined effects (API 29+) are the ones the phone's maker tuned;
+     * older phones, and `light`, get a short one-shot at an amplitude.
+     */
+    @Suppress("DEPRECATION")
+    private fun haptic(effect: String) {
+        val vibrator = vibrator()
+        check(vibrator.hasVibrator()) { "No vibrator" }
+        vibrating = true
+        val predefined = when (effect) {
+            "tick" -> VibrationEffect.EFFECT_TICK
+            "medium" -> VibrationEffect.EFFECT_CLICK
+            "strong" -> VibrationEffect.EFFECT_HEAVY_CLICK
+            "double" -> VibrationEffect.EFFECT_DOUBLE_CLICK
+            "light" -> null
+            else -> throw IllegalArgumentException("Unknown haptic effect: $effect")
+        }
+        if (predefined != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            vibrator.vibrate(VibrationEffect.createPredefined(predefined))
+            return
+        }
+        val millis = when (effect) {
+            "tick" -> 10L
+            "light" -> 20L
+            "medium" -> 40L
+            else -> 80L
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            if (effect == "double") vibrator.vibrate(longArrayOf(0, 30, 60, 30), -1) else vibrator.vibrate(millis)
+            return
+        }
+        val amplitude = if (vibrator.hasAmplitudeControl()) {
+            when (effect) {
+                "tick", "light" -> 70
+                "medium" -> 150
+                else -> 255
+            }
+        } else {
+            VibrationEffect.DEFAULT_AMPLITUDE
+        }
+        vibrator.vibrate(
+            if (effect == "double") {
+                VibrationEffect.createWaveform(longArrayOf(0, 30, 60, 30), -1)
+            } else {
+                VibrationEffect.createOneShot(millis, amplitude)
+            },
+        )
     }
 
     private companion object {
