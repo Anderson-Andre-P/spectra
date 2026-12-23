@@ -168,8 +168,7 @@ Widget _placeholderTest(BuildContext context, DeviceTest test) => BlocProvider(
   child: Builder(
     builder: (context) => TestScaffold(
       test: test,
-      instruction: 'placeholder ${test.slug}',
-      live: const SizedBox.shrink(),
+      body: Text('placeholder ${test.slug}'),
       actions: const SizedBox.shrink(),
       onLeave: (next) => leaveTest(context, next),
       onClose: () => closeTest(context),
@@ -686,7 +685,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MultitouchTestPage), findsOneWidget);
       // The fake channel reports no touch limit.
-      expect(find.text('Mínimo 2'), findsOneWidget);
+      expect(find.textContaining('Mínimo 2'), findsOneWidget);
 
       await tester.tap(find.text(const DeviceTestsStringsPt().skip));
       await tester.pumpAndSettle();

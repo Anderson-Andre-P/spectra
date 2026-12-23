@@ -3,14 +3,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/injection_container.dart';
+import '../../features/device_tests/application/bluetooth_bloc.dart';
+import '../../features/device_tests/application/charging_bloc.dart';
 import '../../features/device_tests/application/display_test_bloc.dart';
+import '../../features/device_tests/application/fingerprint_bloc.dart';
+import '../../features/device_tests/application/microphone_bloc.dart';
 import '../../features/device_tests/application/multitouch_bloc.dart';
+import '../../features/device_tests/application/sensor_blocs.dart';
+import '../../features/device_tests/application/signal_access.dart';
 import '../../features/device_tests/application/test_session_bloc.dart';
+import '../../features/device_tests/application/tone_bloc.dart';
+import '../../features/device_tests/application/torch_bloc.dart';
 import '../../features/device_tests/application/touch_grid_bloc.dart';
+import '../../features/device_tests/application/vibration_bloc.dart';
+import '../../features/device_tests/application/volume_keys_bloc.dart';
 import '../../features/device_tests/domain/entities/device_test.dart';
+import '../../features/device_tests/domain/entities/hardware_readings.dart';
+import '../../features/device_tests/domain/entities/test_access.dart';
+import '../../features/device_tests/presentation/pages/accelerometer_test_page.dart';
+import '../../features/device_tests/presentation/pages/bluetooth_test_page.dart';
+import '../../features/device_tests/presentation/pages/charging_test_page.dart';
 import '../../features/device_tests/presentation/pages/display_test_page.dart';
+import '../../features/device_tests/presentation/pages/fingerprint_test_page.dart';
+import '../../features/device_tests/presentation/pages/flashlight_test_page.dart';
+import '../../features/device_tests/presentation/pages/light_test_page.dart';
+import '../../features/device_tests/presentation/pages/microphone_test_page.dart';
 import '../../features/device_tests/presentation/pages/multitouch_test_page.dart';
+import '../../features/device_tests/presentation/pages/proximity_test_page.dart';
+import '../../features/device_tests/presentation/pages/tone_test_page.dart';
 import '../../features/device_tests/presentation/pages/touchscreen_test_page.dart';
+import '../../features/device_tests/presentation/pages/vibration_test_page.dart';
+import '../../features/device_tests/presentation/pages/volume_test_page.dart';
 import 'app_routes.dart';
 
 /// The screen of each device test, built for [AppRoutes.deviceTestPattern].
@@ -48,22 +71,149 @@ deviceTestPages = {
       onClose: () => closeTest(context),
     ),
   ),
+  DeviceTest.flashlight: (context, test) => _session(
+    test,
+    BlocProvider<TorchBloc>(create: (_) => TorchBloc(sl())),
+    (context) => FlashlightTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.loudspeaker: (context, test) => _tone(test),
+  DeviceTest.earpiece: (context, test) => _tone(test),
+  DeviceTest.vibration: (context, test) => _session(
+    test,
+    BlocProvider<VibrationBloc>(create: (_) => VibrationBloc(sl())),
+    (context) => VibrationTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.microphone: (context, test) => _session(
+    test,
+    BlocProvider<MicrophoneBloc>(
+      create: (_) => MicrophoneBloc(
+        SignalAccessGate(TestPermission.microphone, sl(), sl(), sl()),
+        sl(),
+        sl(),
+        sl(),
+      )..add(const MicrophoneStarted()),
+    ),
+    (context) => MicrophoneTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.lightSensor: (context, test) => _session(
+    test,
+    BlocProvider<LightBloc>(
+      create: (_) => LightBloc(sl())..add(const SensorTestStarted()),
+    ),
+    (context) => LightTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.proximity: (context, test) => _session(
+    test,
+    BlocProvider<ProximityBloc>(
+      create: (_) => ProximityBloc(sl(), sl())..add(const SensorTestStarted()),
+    ),
+    (context) => ProximityTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.accelerometer: (context, test) => _session(
+    test,
+    BlocProvider<AccelerometerBloc>(
+      create: (_) => AccelerometerBloc(sl())..add(const SensorTestStarted()),
+    ),
+    (context) => AccelerometerTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.charging: (context, test) => _session(
+    test,
+    BlocProvider<ChargingBloc>(
+      create: (_) => ChargingBloc(sl())..add(const ChargingStarted()),
+    ),
+    (context) => ChargingTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.bluetooth: (context, test) => _session(
+    test,
+    BlocProvider<BluetoothBloc>(
+      create: (_) => BluetoothBloc(sl(), sl())..add(const BluetoothStarted()),
+    ),
+    (context) => BluetoothTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.fingerprint: (context, test) => _session(
+    test,
+    BlocProvider<FingerprintBloc>(create: (_) => FingerprintBloc(sl())),
+    (context) => FingerprintTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  // Volume + and − share one screen, and one session for both.
+  DeviceTest.volumeUp: (context, test) => _volume(),
+  DeviceTest.volumeDown: (context, test) => _volume(),
 };
 
 /// [test]'s session and the test's own bloc ([provider]) above its page.
 Widget _session(
   DeviceTest test,
   BlocProvider provider,
-  Widget Function(BuildContext context) page,
-) => MultiBlocProvider(
+  Widget Function(BuildContext context) page, {
+  List<DeviceTest>? tests,
+}) => MultiBlocProvider(
   providers: [
     BlocProvider<TestSessionBloc>(
       create: (_) =>
-          sl<TestSessionBloc>(param1: [test])..add(const TestSessionStarted()),
+          sl<TestSessionBloc>(param1: tests ?? [test])
+            ..add(const TestSessionStarted()),
     ),
     provider,
   ],
   child: Builder(builder: page),
+);
+
+/// The loudspeaker or call-speaker screen: the tone plays on [test]'s
+/// output and the headphones are watched from the start.
+Widget _tone(DeviceTest test) => _session(
+  test,
+  BlocProvider<ToneBloc>(
+    create: (_) => ToneBloc(
+      test == DeviceTest.earpiece ? ToneOutput.earpiece : ToneOutput.speaker,
+      sl(),
+      sl(),
+    )..add(const ToneWatchStarted()),
+  ),
+  (context) => ToneTestPage(
+    test: test,
+    onLeave: (next) => leaveTest(context, next),
+    onClose: () => closeTest(context),
+  ),
+);
+
+/// The volume keys screen, one session for volume + and −.
+Widget _volume() => _session(
+  DeviceTest.volumeUp,
+  BlocProvider<VolumeKeysBloc>(
+    create: (_) => VolumeKeysBloc(sl())..add(const VolumeKeysListened()),
+  ),
+  (context) => VolumeTestPage(
+    onLeave: (next) => leaveTest(context, next),
+    onClose: () => closeTest(context),
+  ),
+  tests: const [DeviceTest.volumeUp, DeviceTest.volumeDown],
 );
 
 /// Opens [test] over the list. The list offers available tests only; a
