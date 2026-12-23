@@ -12,7 +12,7 @@ export 'app_tabs.dart' show AppTab;
 /// The active pill is filled with the primary colour, the others sit on the
 /// track. Scrolls sideways when the tabs do not fit. Use `AppTabs` for the
 /// underlined style.
-class AppSectionTabs extends StatelessWidget {
+class AppSectionTabs extends StatefulWidget {
   const AppSectionTabs({
     super.key,
     required this.tabs,
@@ -27,16 +27,49 @@ class AppSectionTabs extends StatelessWidget {
   static const activeKey = ValueKey('app-section-tabs-active');
 
   @override
+  State<AppSectionTabs> createState() => _AppSectionTabsState();
+}
+
+class _AppSectionTabsState extends State<AppSectionTabs> {
+  final _active = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _showActive();
+  }
+
+  @override
+  void didUpdateWidget(AppSectionTabs old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) _showActive();
+  }
+
+  /// Scrolls the selected pill into view, once the frame has laid it out.
+  void _showActive() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final context = _active.currentContext;
+    if (!mounted || context == null) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: AppDurations.toggle,
+      alignment: .5,
+    );
+  });
+
+  @override
   Widget build(BuildContext context) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
-        for (var i = 0; i < tabs.length; i++) ...[
+        for (var i = 0; i < widget.tabs.length; i++) ...[
           if (i > 0) SizedBox(width: AppSpacing.sm),
-          _Pill(
-            tab: tabs[i],
-            selected: i == selected,
-            onTap: () => onChanged(i),
+          KeyedSubtree(
+            key: i == widget.selected ? _active : null,
+            child: _Pill(
+              tab: widget.tabs[i],
+              selected: i == widget.selected,
+              onTap: () => widget.onChanged(i),
+            ),
           ),
         ],
       ],
@@ -76,7 +109,8 @@ class _Pill extends StatelessWidget {
               child: DecoratedBox(
                 key: selected ? AppSectionTabs.activeKey : null,
                 decoration: BoxDecoration(
-                  color: selected ? c.primary : c.track,
+                  color: selected ? c.primary : c.card,
+                  border: selected ? null : Border.all(color: c.border),
                   borderRadius: AppRadius.brFull,
                 ),
                 child: SizedBox(
