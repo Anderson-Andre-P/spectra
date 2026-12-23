@@ -122,6 +122,11 @@ abstract class DeviceTestsStrings {
   /// "Vermelho · 1 de 5" ([index] from 0).
   String displayColorCaption(int index, int total);
 
+  /// The display test's state before it starts ("Verifique as cores da
+  /// tela") and its main button ("Iniciar teste de cor").
+  String get displayIdle;
+  String get displayStart;
+
   // ---- Touchscreen ----------------------------------------------------
 
   /// "24 de 48 áreas tocadas"; also the grid's semantics label.
@@ -473,4 +478,17 @@ abstract class DeviceTestsStrings {
   String hapticsPlayed(HapticEffect effect);
   String get hapticsPlay;
   String get hapticsFailed;
+
+  // ---- Units ----------------------------------------------------------------
+
+  /// "−52 dBm" (a real minus sign).
+  String dbm(int value) => '${value < 0 ? '−' : ''}${value.abs()} dBm';
+
+  /// "5 GHz" or "2,4 GHz" (the decimal separator of the language).
+  String ghz(double value);
+
+  /// "−23.5505": four decimals, a dot and a real minus sign in every
+  /// language (coordinates are written the same everywhere).
+  String coordinate(double value) =>
+      value.toStringAsFixed(4).replaceAll('-', '−');
 }

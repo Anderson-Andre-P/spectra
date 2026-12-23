@@ -23,7 +23,14 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
     'dez.',
   ];
 
-  static const _colors = ['Vermelho', 'Verde', 'Azul', 'Branco', 'Preto'];
+  static const _colors = [
+    'Vermelho',
+    'Verde',
+    'Azul',
+    'Branco',
+    'Preto',
+    'Gradiente',
+  ];
 
   static String _decimal(double v, [int digits = 1]) =>
       v.toStringAsFixed(digits).replaceFirst('.', ',').replaceFirst('-', '−');
@@ -245,6 +252,12 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   @override
   String displayColorCaption(int index, int total) =>
       '${_colors[index]} · ${index + 1} de $total';
+
+  @override
+  String get displayIdle => 'Verifique as cores da tela';
+
+  @override
+  String get displayStart => 'Iniciar teste de cor';
 
   @override
   String touchProgress(int touched, int total) =>
@@ -674,4 +687,13 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   String get hapticsPlay => 'Tocar efeito';
   @override
   String get hapticsFailed => 'Este celular não vibra com intensidade';
+
+  @override
+  String ghz(double value) =>
+      (value == value.roundToDouble()
+              ? value.round().toString()
+              : value.toString())
+          .replaceAll('.', ',') +
+      ' GHz';
+
 }

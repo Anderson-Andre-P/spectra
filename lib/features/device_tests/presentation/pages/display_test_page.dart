@@ -2,8 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/app_interactive.dart';
+import '../../../../core/theme/app_test_tokens.dart';
 import '../../application/display_test_bloc.dart';
 import '../../application/test_session_bloc.dart';
 import '../../domain/entities/device_test.dart';
@@ -14,10 +13,11 @@ import '../widgets/test_scaffold.dart';
 import '../widgets/test_stage_card.dart';
 import '../widgets/visuals/device_visuals.dart';
 
-/// The display test (frame 38): a large rounded panel in one pure colour,
-/// tapped through red, green, blue, white and black, with the colour dots
-/// and "Vermelho · 1 de 5" under it. The person answers "Viu algum defeito
-/// na tela?" with "Falhou" or "Passou".
+/// The display test: a card with the colour samples, "Iniciar teste de cor"
+/// under it, and the question "A tela parece certa?" with "Passou" and
+/// "Falhou". The button opens a full-screen run: each tap shows the next
+/// pure colour (red, green, blue, white, black, a gradient), and the tap
+/// after the last returns here.
 ///
 /// Reads the [TestSessionBloc] and [DisplayTestBloc] above it.
 class DisplayTestPage extends StatelessWidget {
@@ -27,7 +27,10 @@ class DisplayTestPage extends StatelessWidget {
     required this.onClose,
   });
 
-  /// The colour panel; a tap shows the next colour.
+  /// The button that opens the full-screen run.
+  static const startKey = ValueKey('display-test-start');
+
+  /// The full-screen colour, a tap shows the next one.
   static const panelKey = ValueKey('display-test-panel');
 
   final void Function(DeviceTest? next) onLeave;
@@ -41,9 +44,22 @@ class DisplayTestPage extends StatelessWidget {
         context.read<TestSessionBloc>().add(TestFinished(result));
     return TestScaffold(
       test: test,
-      fillBody: true,
-      body: const _ColorPanel(),
+      body: const _Samples(),
       actions: TestActions.confirm(
+        lead: TestActionButton(
+          key: startKey,
+          label: s.displayStart,
+          style: TestActionStyle.primary,
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              fullscreenDialog: true,
+              builder: (_) => BlocProvider.value(
+                value: context.read<DisplayTestBloc>(),
+                child: const _ColorRun(),
+              ),
+            ),
+          ),
+        ),
         question: s.question(test),
         failedLabel: s.failed,
         passedLabel: s.passed,
@@ -57,53 +73,62 @@ class DisplayTestPage extends StatelessWidget {
   }
 }
 
-/// The stage card of the display test: the colour panel (the pure colour,
-/// tapped through red, green, blue, white and black) over the colour
-/// samples, with the caption as the state and the instruction below.
-class _ColorPanel extends StatelessWidget {
-  const _ColorPanel();
+/// The stage card: the colour samples, the state and the instruction.
+class _Samples extends StatelessWidget {
+  const _Samples();
 
   @override
   Widget build(BuildContext context) {
     final s = DeviceTestsStrings.of(context);
-    const colors = AppColors.testPattern;
     final index = context.select((DisplayTestBloc b) => b.state.index);
-    final caption = s.displayColorCaption(index, colors.length);
     return TestStageCard(
-      decorative: false,
-      title: caption,
+      title: s.displayIdle,
       instruction: s.instruction(DeviceTest.display),
-      visual: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: MergeSemantics(
-              child: Semantics(
-                label: caption,
-                button: true,
-                child: AppInteractive(
-                  key: DisplayTestPage.panelKey,
-                  onTap: () => context.read<DisplayTestBloc>().add(
-                    const DisplayColorTapped(),
-                  ),
-                  borderRadius: AppRadius.brLgPlus,
-                  // The pure colour, pressed or not: a tint would hide the
-                  // very pixels the person is looking at.
-                  surface: (_) => (
-                    color: colors[index],
-                    border: null,
-                    shadows: const <BoxShadow>[],
-                  ),
-                  builder: (_, _) => const SizedBox.expand(),
-                ),
-              ),
-            ),
+      visualHeight: AppTestSizes.visualDisplay,
+      visual: SwatchRow(
+        colors: AppColors.testPattern,
+        gradient: AppTestColors.displayGradient,
+        current: index,
+      ),
+    );
+  }
+}
+
+/// The full-screen run: the pure colour of the step, over the whole screen.
+class _ColorRun extends StatelessWidget {
+  const _ColorRun();
+
+  @override
+  Widget build(BuildContext context) {
+    const colors = AppColors.testPattern;
+    final s = DeviceTestsStrings.of(context);
+    final bloc = context.read<DisplayTestBloc>();
+    final index = context.select((DisplayTestBloc b) => b.state.index);
+    final last = bloc.colorCount - 1;
+    final caption = s.displayColorCaption(index, bloc.colorCount);
+    return Semantics(
+      label: caption,
+      button: true,
+      liveRegion: true,
+      child: GestureDetector(
+        key: DisplayTestPage.panelKey,
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          bloc.add(const DisplayColorTapped());
+          // The tap after the last step ends the run; the bloc wraps to the
+          // first, which the samples show again.
+          if (index == last) Navigator.of(context).pop();
+        },
+        // The pure colour: a tint would hide the very pixels in question.
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: index < colors.length ? colors[index] : null,
+            gradient: index < colors.length
+                ? null
+                : AppTestColors.displayGradient,
           ),
-          SizedBox(height: AppSpacing.md),
-          ExcludeSemantics(
-            child: SwatchRow(colors: colors, current: index),
-          ),
-        ],
+          child: const SizedBox.expand(),
+        ),
       ),
     );
   }

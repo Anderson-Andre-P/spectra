@@ -245,32 +245,55 @@ class TouchDot extends StatelessWidget {
   }
 }
 
-/// The display test's colour samples: [colors] side by side, the shown one
-/// outlined in the primary colour.
+/// The display test's colour samples: [colors] side by side, then the
+/// [gradient] when there is one, the shown one outlined in the primary
+/// colour.
 class SwatchRow extends StatelessWidget {
-  const SwatchRow({super.key, required this.colors, required this.current});
+  const SwatchRow({
+    super.key,
+    required this.colors,
+    required this.current,
+    this.gradient,
+  });
 
   final List<Color> colors;
   final int current;
 
+  /// The last sample, after [colors].
+  final Gradient? gradient;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final gradient = this.gradient;
+    final decorations = [
+      for (final color in colors) (color: color, gradient: null as Gradient?),
+      if (gradient != null) (color: null as Color?, gradient: gradient),
+    ];
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        for (final (i, color) in colors.indexed)
-          Container(
-            width: AppTestSizes.swatchWidth,
-            height: AppTestSizes.swatchHeight,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(AppTestSizes.swatchRadius),
-              border: Border.all(
-                color: i == current ? c.primary : c.border,
-                width: i == current
-                    ? AppTestSizes.swatchStroke
-                    : AppSizes.hairline,
+        // A swatch gives up a pixel or two when the card is narrower than
+        // the six of them.
+        for (final (i, d) in decorations.indexed)
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: AppTestSizes.swatchWidth),
+              child: Container(
+                height: AppTestSizes.swatchHeight,
+                decoration: BoxDecoration(
+                  color: d.color,
+                  gradient: d.gradient,
+                  borderRadius: BorderRadius.circular(
+                    AppTestSizes.swatchRadius,
+                  ),
+                  border: Border.all(
+                    color: i == current ? c.primary : c.border,
+                    width: i == current
+                        ? AppTestSizes.swatchStroke
+                        : AppSizes.hairline,
+                  ),
+                ),
               ),
             ),
           ),

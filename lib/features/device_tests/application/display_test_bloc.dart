@@ -8,7 +8,7 @@ sealed class DisplayTestEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-/// The panel was tapped: show the next colour (after the last, the first).
+/// The run was tapped: show the next step (after the last, the first).
 final class DisplayColorTapped extends DisplayTestEvent {
   const DisplayColorTapped();
 }
@@ -23,11 +23,11 @@ final class DisplayTestState extends Equatable {
   List<Object?> get props => [index];
 }
 
-/// The display test (frame 38): which of its [colorCount] colours the
-/// panel shows. The person ends it with "Falhou" or "Passou".
+/// The display test: which of its [colorCount] steps the full-screen run
+/// shows. The person ends the test with "Falhou" or "Passou".
 class DisplayTestBloc extends Bloc<DisplayTestEvent, DisplayTestState> {
   DisplayTestBloc({this.colorCount = defaultColorCount})
-    : assert(colorCount > 0, 'the panel needs at least one colour'),
+    : assert(colorCount > 0, 'the run needs at least one step'),
       super(const DisplayTestState()) {
     on<DisplayColorTapped>(
       (event, emit) =>
@@ -35,8 +35,8 @@ class DisplayTestBloc extends Bloc<DisplayTestEvent, DisplayTestState> {
     );
   }
 
-  /// Red, green, blue, white and black.
-  static const defaultColorCount = 5;
+  /// Red, green, blue, white, black and a gradient.
+  static const defaultColorCount = 6;
 
   final int colorCount;
 }

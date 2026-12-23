@@ -23,7 +23,7 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
     'Dec',
   ];
 
-  static const _colors = ['Red', 'Green', 'Blue', 'White', 'Black'];
+  static const _colors = ['Red', 'Green', 'Blue', 'White', 'Black', 'Gradient'];
 
   static String _decimal(double v, [int digits = 1]) =>
       v.toStringAsFixed(digits).replaceFirst('-', '−');
@@ -242,6 +242,12 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   @override
   String displayColorCaption(int index, int total) =>
       '${_colors[index]} · ${index + 1} of $total';
+
+  @override
+  String get displayIdle => 'Check the screen colors';
+
+  @override
+  String get displayStart => 'Start color test';
 
   @override
   String touchProgress(int touched, int total) =>
@@ -669,4 +675,13 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   String get hapticsPlay => 'Play effect';
   @override
   String get hapticsFailed => 'This phone cannot vibrate at several strengths';
+
+  @override
+  String ghz(double value) =>
+      (value == value.roundToDouble()
+              ? value.round().toString()
+              : value.toString())
+          .replaceAll('.', '.') +
+      ' GHz';
+
 }

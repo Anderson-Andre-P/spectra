@@ -29,81 +29,113 @@ Future<(FakeTestResults, TestPageCalls)> _pump(
       DisplayTestPage(onLeave: calls.left.add, onClose: () => calls.closed++),
 );
 
-Color? _panelColor(WidgetTester tester) => tester
-    .widget<Material>(
-      find
-          .descendant(
-            of: find.byKey(DisplayTestPage.panelKey),
-            matching: find.byType(Material),
-          )
-          .first,
-    )
-    .color;
+/// Opens the full-screen run from the start button.
+Future<void> _start(WidgetTester tester) async {
+  await tester.tap(find.byKey(DisplayTestPage.startKey));
+  await tester.pumpAndSettle();
+}
+
+Color? _runColor(WidgetTester tester) =>
+    ((tester
+                        .widget<GestureDetector>(
+                          find.byKey(DisplayTestPage.panelKey),
+                        )
+                        .child!
+                    as DecoratedBox)
+                .decoration
+            as BoxDecoration)
+        .color;
 
 void main() {
   for (final dark in [false, true]) {
-    testWidgets('renders frame 38 (${dark ? 'dark' : 'light'})', (
+    testWidgets('renders the design (${dark ? 'dark' : 'light'})', (
       tester,
     ) async {
       await _pump(tester, dark: dark);
       expect(find.text(_s.name(DeviceTest.display)), findsOneWidget);
+      expect(find.text(_s.displayIdle), findsOneWidget);
       expect(find.text(_s.instruction(DeviceTest.display)), findsOneWidget);
-      expect(find.text('Vermelho · 1 de 5'), findsOneWidget);
+      expect(find.text(_s.displayStart), findsOneWidget);
       expect(find.text(_s.question(DeviceTest.display)), findsOneWidget);
       expect(find.text(_s.failed), findsOneWidget);
       expect(find.text(_s.passed), findsOneWidget);
-      expect(_panelColor(tester), AppColors.testPattern.first);
+      expect(find.byKey(DisplayTestPage.panelKey), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('the panel fills the card above the swatches and the caption', (
+  testWidgets('the card holds the six samples, the first outlined', (
     tester,
   ) async {
     await _pump(tester);
-    final body = tester.getRect(find.byKey(TestScaffold.bodyKey));
-    final panel = tester.getRect(find.byKey(DisplayTestPage.panelKey));
-    // 20 from the screen, 20 of card padding and the 1 border.
-    expect(panel.left, 20 + 20);
-    expect(panel.top, greaterThan(body.top));
+    final row = tester.widget<SwatchRow>(find.byType(SwatchRow));
+    expect(row.current, 0);
+    expect(row.colors, AppColors.testPattern);
+    expect(row.gradient, isNotNull);
     final swatches = tester.getRect(find.byType(SwatchRow));
-    expect(swatches.top - panel.bottom, 12);
     expect(swatches.height, 70);
-    final caption = tester.getRect(find.text('Vermelho · 1 de 5'));
-    expect(caption.top, greaterThan(swatches.bottom));
+    // The start button sits under the card, above the question.
+    final start = tester.getRect(find.byKey(DisplayTestPage.startKey));
+    expect(start.top, greaterThan(swatches.bottom));
+    expect(start.height, 52);
+    expect(
+      tester.getTopLeft(find.text(_s.question(DeviceTest.display))).dy,
+      greaterThan(start.bottom),
+    );
   });
 
-  testWidgets('the swatch of the shown colour is outlined in primary', (
+  testWidgets('the start button opens the run in the first colour', (
     tester,
   ) async {
     await _pump(tester);
+    await _start(tester);
+    final screen = tester.getRect(find.byKey(DisplayTestPage.panelKey));
+    expect(screen.size, const Size(390, 844));
+    expect(_runColor(tester), AppColors.testPattern.first);
+  });
+
+  testWidgets('each tap on the run shows the next step; the last ends it', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _start(tester);
+    for (var i = 1; i < AppColors.testPattern.length; i++) {
+      await tester.tap(find.byKey(DisplayTestPage.panelKey));
+      await tester.pump();
+      expect(_runColor(tester), AppColors.testPattern[i]);
+    }
+    // The gradient.
+    await tester.tap(find.byKey(DisplayTestPage.panelKey));
+    await tester.pump();
+    expect(_runColor(tester), isNull);
+    // The tap on the gradient returns to the test, on the first sample.
+    await tester.tap(find.byKey(DisplayTestPage.panelKey));
+    await tester.pumpAndSettle();
+    expect(find.byKey(DisplayTestPage.panelKey), findsNothing);
+    expect(find.text(_s.displayStart), findsOneWidget);
     expect(tester.widget<SwatchRow>(find.byType(SwatchRow)).current, 0);
-    await tester.tap(find.byKey(DisplayTestPage.panelKey));
-    await tester.pump();
-    expect(tester.widget<SwatchRow>(find.byType(SwatchRow)).current, 1);
   });
 
-  testWidgets('a tap on the panel shows the next colour and caption', (
-    tester,
-  ) async {
+  testWidgets('Android back leaves the run for the test', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byKey(DisplayTestPage.panelKey));
-    await tester.pump();
-    expect(find.text('Verde · 2 de 5'), findsOneWidget);
-    expect(_panelColor(tester), AppColors.testPattern[1]);
+    await _start(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(DisplayTestPage.panelKey), findsNothing);
+    expect(find.text(_s.displayStart), findsOneWidget);
   });
 
-  testWidgets('the panel reads its colour to a screen reader', (tester) async {
+  testWidgets('the run reads its step to a screen reader', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester);
+    await _start(tester);
     expect(
       tester.getSemantics(find.byKey(DisplayTestPage.panelKey)),
       matchesSemantics(
-        label: 'Vermelho · 1 de 5',
+        label: 'Vermelho · 1 de 6',
         isButton: true,
         hasTapAction: true,
-        isFocusable: true,
-        hasFocusAction: true,
+        isLiveRegion: true,
       ),
     );
     semantics.dispose();
@@ -134,7 +166,7 @@ void main() {
     ) async {
       await _pump(tester, dark: dark, textScale: 2);
       expect(tester.takeException(), isNull);
-      expect(find.byKey(DisplayTestPage.panelKey), findsOneWidget);
+      expect(find.byKey(DisplayTestPage.startKey), findsOneWidget);
     });
   }
 }
