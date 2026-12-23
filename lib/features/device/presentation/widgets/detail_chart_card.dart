@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_chart_card.dart';
 import '../device_strings.dart';
@@ -24,6 +25,8 @@ class DetailChartCard extends StatelessWidget {
     this.minY,
     this.maxY,
     this.unavailableLabel,
+    this.accent,
+    this.fill = AppChartFill.first,
   });
 
   final String title;
@@ -40,6 +43,12 @@ class DetailChartCard extends StatelessWidget {
   /// In place of the plot when the phone never gives this reading; the
   /// screen reader then hears the title and this label.
   final String? unavailableLabel;
+
+  /// Colours the line from the accent palette instead of the blue.
+  final AppAccent? accent;
+
+  /// Which series fill the area under their line.
+  final AppChartFill fill;
 
   static String _figure(double v, String unit) =>
       '${formatDecimal(v, digits: 0)} $unit';
@@ -69,7 +78,8 @@ class DetailChartCard extends StatelessWidget {
       value: value,
       unit: now == null ? null : unit,
       caption: caption,
-      series: [AppChartSeries(points: history)],
+      series: [AppChartSeries(points: history, accent: accent)],
+      fill: fill,
       semanticLabel: switch (unavailableLabel) {
         final notice? => [title, notice].join(', '),
         null => s.chartSemantics(
