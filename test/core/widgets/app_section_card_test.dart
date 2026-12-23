@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/core/theme/app_colors.dart';
+import 'package:spectra/core/theme/app_tokens.dart';
 import 'package:spectra/core/widgets/app_section_card.dart';
 
 import '../../helpers/pump_app.dart';
@@ -65,5 +66,31 @@ void main() {
       tester.getTopLeft(find.text('A')).dy,
       greaterThan(tester.getTopLeft(find.text('TYPE')).dy),
     );
+  });
+
+  testBothThemes('the section card and the spec tiles are rounded as the '
+      'design draws them', (tester, dark) async {
+    await pumpApp(
+      tester,
+      const Column(
+        children: [
+          AppSectionCard(title: 'T', children: [Text('body')]),
+          AppSpecGrid(specs: [('A', '1')]),
+        ],
+      ),
+      dark: dark,
+    );
+    final radii = [
+      for (final m in tester.widgetList<Material>(
+        find.descendant(
+          of: find.byType(Column).first,
+          matching: find.byType(Material),
+        ),
+      ))
+        if (m.shape is RoundedRectangleBorder)
+          (m.shape! as RoundedRectangleBorder).borderRadius,
+    ];
+    expect(radii.first, AppRadius.brX2l);
+    expect(radii.last, AppRadius.brSpec);
   });
 }

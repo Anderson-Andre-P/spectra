@@ -26,6 +26,7 @@ class AppSectionCard extends StatelessWidget {
     final c = context.colors;
     final trailing = this.trailing;
     return AppCard(
+      radius: AppRadius.brX2l,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -46,7 +47,7 @@ class AppSectionCard extends StatelessWidget {
                 Text(
                   trailing,
                   maxLines: 1,
-                  style: AppTypography.chartCaption.copyWith(
+                  style: AppTypography.tileUnitSmall.copyWith(
                     color: c.textMuted,
                   ),
                 ),
@@ -54,7 +55,7 @@ class AppSectionCard extends StatelessWidget {
             ],
           ),
           for (final child in children) ...[
-            SizedBox(height: AppSpacing.mdPlus),
+            SizedBox(height: AppSpacing.md),
             child,
           ],
         ],
@@ -98,13 +99,13 @@ class AppLegendRow extends StatelessWidget {
             name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+            style: AppTypography.rowTitle.copyWith(color: c.textPrimary),
           ),
         ),
         Text(
           value,
           maxLines: 1,
-          style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+          style: AppTypography.rowTitle.copyWith(color: c.textPrimary),
         ),
         if (detail != null) ...[
           SizedBox(width: AppSpacing.sm),
@@ -130,6 +131,7 @@ class AppSpecGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     Widget tile((String, String) spec) => AppCard(
+      radius: AppRadius.brSpec,
       padding: EdgeInsets.all(AppSpacing.mdPlus),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +148,7 @@ class AppSpecGrid extends StatelessWidget {
             spec.$2,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+            style: AppTypography.specValue.copyWith(color: c.textPrimary),
           ),
         ],
       ),
