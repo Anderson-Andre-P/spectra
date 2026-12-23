@@ -115,6 +115,7 @@ class VolumeTestPage extends StatelessWidget {
                 onRepeat: () =>
                     context.read<VolumeKeysBloc>().add(const VolumeKeysReset()),
               ),
+              const TestSkipButton(),
             ],
           ),
           onLeave: onLeave,

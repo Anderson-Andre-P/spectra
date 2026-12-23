@@ -80,6 +80,7 @@ class ProximityTestPage extends StatelessWidget {
               onRepeat: () =>
                   context.read<ProximityBloc>().add(const SensorTestReset()),
             ),
+            const TestSkipButton(),
           ],
         ),
         onLeave: onLeave,

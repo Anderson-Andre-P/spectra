@@ -52,6 +52,10 @@ abstract class DeviceTestsStrings {
   String get unavailableDetail;
   String get neverTested;
   String get skip;
+
+  /// The outlined "Pular teste" button under the actions of the tests that
+  /// pass by themselves.
+  String get skipTest;
   String get retry;
   String get nextTest;
   String get finish;

@@ -90,6 +90,7 @@ class LightTestPage extends StatelessWidget {
               onRepeat: () =>
                   context.read<LightBloc>().add(const SensorTestReset()),
             ),
+            const TestSkipButton(),
           ],
         ),
         onLeave: onLeave,

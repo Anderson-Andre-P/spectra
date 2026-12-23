@@ -101,6 +101,7 @@ class ChargingTestPage extends StatelessWidget {
               onRepeat: () =>
                   context.read<ChargingBloc>().add(const ChargingReset()),
             ),
+            const TestSkipButton(),
           ],
         ),
         onLeave: onLeave,

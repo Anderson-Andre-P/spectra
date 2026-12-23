@@ -87,6 +87,7 @@ class PowerButtonTestPage extends StatelessWidget {
               onRepeat: () =>
                   context.read<PowerButtonBloc>().add(const PowerButtonReset()),
             ),
+            const TestSkipButton(),
           ],
         ),
         onLeave: onLeave,

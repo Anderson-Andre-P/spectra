@@ -1,9 +1,12 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_test_tokens.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/widgets/app_interactive.dart';
+import '../../application/test_session_bloc.dart';
+import '../device_tests_strings.dart';
 
 /// Look of a button of a test screen (the redesign's "btn").
 enum TestActionStyle {
@@ -206,4 +209,25 @@ class TestActions extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The outlined "Pular teste" button the design puts under the actions of the
+/// tests that pass by themselves (proximity, light, volume, power, charging,
+/// rotation), next to the header's "Pular". Reads the [TestSessionBloc]
+/// above it.
+class TestSkipButton extends StatelessWidget {
+  const TestSkipButton({super.key});
+
+  static const buttonKey = ValueKey('test-skip-button');
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: AppSpacing.md),
+    child: TestActionButton(
+      key: buttonKey,
+      label: DeviceTestsStrings.of(context).skipTest,
+      style: TestActionStyle.secondary,
+      onPressed: () => context.read<TestSessionBloc>().add(const TestSkipped()),
+    ),
+  );
 }

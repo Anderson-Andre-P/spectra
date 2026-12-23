@@ -437,6 +437,21 @@ void main() {
         expect(results.runs[DeviceTest.proximity]?.result, TestResult.passed);
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets(
+        '"Skip test" under the actions skips (${dark ? 'dark' : 'light'})',
+        (tester) async {
+          final (results, _) = await pump(tester, dark: dark);
+          await _tick(tester);
+          expect(find.text(_s.skipTest), findsOneWidget);
+          await _tap(tester, find.text(_s.skipTest));
+          await _tick(tester);
+          expect(
+            results.runs[DeviceTest.proximity]?.result,
+            TestResult.skipped,
+          );
+        },
+      );
     }
   });
 

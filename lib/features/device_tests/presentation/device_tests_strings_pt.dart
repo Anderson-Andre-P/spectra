@@ -54,6 +54,8 @@ class DeviceTestsStringsPt extends DeviceTestsStrings {
   @override
   String get skip => 'Pular';
   @override
+  String get skipTest => 'Pular teste';
+  @override
   String get retry => 'Repetir';
   @override
   String get nextTest => 'Próximo teste';

@@ -47,6 +47,8 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   @override
   String get skip => 'Skip';
   @override
+  String get skipTest => 'Skip test';
+  @override
   String get retry => 'Retry';
   @override
   String get nextTest => 'Next test';

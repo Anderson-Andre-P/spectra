@@ -99,6 +99,7 @@ class RotationTestPage extends StatelessWidget {
                 ),
                 onRepeat: () => bloc.add(const OrientationReset()),
               ),
+              const TestSkipButton(),
             ],
           ),
           onLeave: onLeave,

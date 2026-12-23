@@ -36,6 +36,7 @@ import 'package:spectra/features/device_tests/presentation/pages/light_test_page
 import 'package:spectra/features/device_tests/presentation/pages/microphone_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/multitouch_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/proximity_test_page.dart';
+import 'package:spectra/features/device_tests/presentation/widgets/test_actions.dart';
 import 'package:spectra/features/device_tests/presentation/pages/tone_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/vibration_test_page.dart';
 import 'package:spectra/features/device_tests/presentation/pages/volume_test_page.dart';
@@ -198,6 +199,13 @@ void main() {
         await pages[name]!(t, dark);
         await t.pump(const Duration(milliseconds: 50));
         expect(t.takeException(), isNull);
+        // The auto-detect tests carry the design's outlined skip button.
+        expect(
+          find.byKey(TestSkipButton.buttonKey),
+          const ['light', 'proximity', 'charging', 'volume'].contains(name)
+              ? findsOneWidget
+              : findsNothing,
+        );
         await expectLater(t, meetsGuideline(androidTapTargetGuideline));
         await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
         handle.dispose();
