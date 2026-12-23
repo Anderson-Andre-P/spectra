@@ -4,36 +4,55 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/di/injection_container.dart';
 import '../../features/device_tests/application/bluetooth_bloc.dart';
+import '../../features/device_tests/application/camera_test_bloc.dart';
 import '../../features/device_tests/application/charging_bloc.dart';
+import '../../features/device_tests/application/compass_bloc.dart';
 import '../../features/device_tests/application/display_test_bloc.dart';
 import '../../features/device_tests/application/fingerprint_bloc.dart';
+import '../../features/device_tests/application/gps_bloc.dart';
+import '../../features/device_tests/application/gyroscope_bloc.dart';
+import '../../features/device_tests/application/haptics_bloc.dart';
 import '../../features/device_tests/application/microphone_bloc.dart';
 import '../../features/device_tests/application/multitouch_bloc.dart';
+import '../../features/device_tests/application/orientation_bloc.dart';
+import '../../features/device_tests/application/power_button_bloc.dart';
 import '../../features/device_tests/application/sensor_blocs.dart';
 import '../../features/device_tests/application/signal_access.dart';
+import '../../features/device_tests/application/sim_signal_bloc.dart';
 import '../../features/device_tests/application/test_session_bloc.dart';
 import '../../features/device_tests/application/tone_bloc.dart';
 import '../../features/device_tests/application/torch_bloc.dart';
 import '../../features/device_tests/application/touch_grid_bloc.dart';
 import '../../features/device_tests/application/vibration_bloc.dart';
 import '../../features/device_tests/application/volume_keys_bloc.dart';
+import '../../features/device_tests/application/wifi_scan_bloc.dart';
+import '../../features/device_tests/domain/entities/action_outcomes.dart';
 import '../../features/device_tests/domain/entities/device_test.dart';
 import '../../features/device_tests/domain/entities/hardware_readings.dart';
 import '../../features/device_tests/domain/entities/test_access.dart';
 import '../../features/device_tests/presentation/pages/accelerometer_test_page.dart';
 import '../../features/device_tests/presentation/pages/bluetooth_test_page.dart';
+import '../../features/device_tests/presentation/pages/camera_test_page.dart';
 import '../../features/device_tests/presentation/pages/charging_test_page.dart';
+import '../../features/device_tests/presentation/pages/compass_test_page.dart';
 import '../../features/device_tests/presentation/pages/display_test_page.dart';
 import '../../features/device_tests/presentation/pages/fingerprint_test_page.dart';
 import '../../features/device_tests/presentation/pages/flashlight_test_page.dart';
+import '../../features/device_tests/presentation/pages/gps_test_page.dart';
+import '../../features/device_tests/presentation/pages/gyroscope_test_page.dart';
+import '../../features/device_tests/presentation/pages/haptics_test_page.dart';
 import '../../features/device_tests/presentation/pages/light_test_page.dart';
 import '../../features/device_tests/presentation/pages/microphone_test_page.dart';
 import '../../features/device_tests/presentation/pages/multitouch_test_page.dart';
+import '../../features/device_tests/presentation/pages/power_button_test_page.dart';
 import '../../features/device_tests/presentation/pages/proximity_test_page.dart';
+import '../../features/device_tests/presentation/pages/rotation_test_page.dart';
+import '../../features/device_tests/presentation/pages/sim_test_page.dart';
 import '../../features/device_tests/presentation/pages/tone_test_page.dart';
 import '../../features/device_tests/presentation/pages/touchscreen_test_page.dart';
 import '../../features/device_tests/presentation/pages/vibration_test_page.dart';
 import '../../features/device_tests/presentation/pages/volume_test_page.dart';
+import '../../features/device_tests/presentation/pages/wifi_test_page.dart';
 import 'app_routes.dart';
 
 /// The screen of each device test, built for [AppRoutes.deviceTestPattern].
@@ -158,6 +177,106 @@ deviceTestPages = {
     test,
     BlocProvider<FingerprintBloc>(create: (_) => FingerprintBloc(sl())),
     (context) => FingerprintTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  // Radios, motion, cameras and haptics: each bloc comes from the DI, which
+  // gives the permission gates their usecases.
+  DeviceTest.wifi: (context, test) => _session(
+    test,
+    BlocProvider<WifiScanBloc>(
+      create: (_) => sl<WifiScanBloc>()..add(const WifiScanStarted()),
+    ),
+    (context) => WifiTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.gps: (context, test) => _session(
+    test,
+    BlocProvider<GpsBloc>(
+      create: (_) => sl<GpsBloc>()..add(const GpsStarted()),
+    ),
+    (context) => GpsTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.sim: (context, test) => _session(
+    test,
+    BlocProvider<SimSignalBloc>(
+      create: (_) => sl<SimSignalBloc>()..add(const SimSignalStarted()),
+    ),
+    (context) => SimTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.compass: (context, test) => _session(
+    test,
+    BlocProvider<CompassBloc>(
+      create: (_) => sl<CompassBloc>()..add(const CompassStarted()),
+    ),
+    (context) => CompassTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.gyroscope: (context, test) => _session(
+    test,
+    BlocProvider<GyroscopeBloc>(
+      create: (_) => sl<GyroscopeBloc>()..add(const GyroscopeStarted()),
+    ),
+    (context) => GyroscopeTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.rotation: (context, test) => _session(
+    test,
+    BlocProvider<OrientationBloc>(
+      create: (_) => sl<OrientationBloc>()..add(const OrientationStarted()),
+    ),
+    (context) => RotationTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.powerButton: (context, test) => _session(
+    test,
+    BlocProvider<PowerButtonBloc>(
+      create: (_) => sl<PowerButtonBloc>()..add(const PowerButtonStarted()),
+    ),
+    (context) => PowerButtonTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.rearCamera: (context, test) => _session(
+    test,
+    BlocProvider<CameraTestBloc>(
+      create: (_) => sl<CameraTestBloc>(param1: CameraFacing.rear),
+    ),
+    (context) => CameraTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.frontCamera: (context, test) => _session(
+    test,
+    BlocProvider<CameraTestBloc>(
+      create: (_) => sl<CameraTestBloc>(param1: CameraFacing.front),
+    ),
+    (context) => CameraTestPage(
+      onLeave: (next) => leaveTest(context, next),
+      onClose: () => closeTest(context),
+    ),
+  ),
+  DeviceTest.haptics: (context, test) => _session(
+    test,
+    BlocProvider<HapticsBloc>(create: (_) => sl<HapticsBloc>()),
+    (context) => HapticsTestPage(
       onLeave: (next) => leaveTest(context, next),
       onClose: () => closeTest(context),
     ),
