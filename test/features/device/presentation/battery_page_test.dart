@@ -120,7 +120,7 @@ void main() {
     expect(find.textContaining(s.discharging), findsOneWidget);
     expect(find.textContaining('2 h 49 min'), findsOneWidget);
     expect(find.text('31,4 °C'), findsOneWidget);
-    expect(find.text('Boa · 94%'), findsOneWidget);
+    expect(find.text('Boa'), findsOneWidget);
     expect(find.text('4,12 V'), findsOneWidget);
     expect(find.text('5,1 W'), findsOneWidget);
     expect(find.text('4.747 mAh'), findsOneWidget);
@@ -163,5 +163,20 @@ void main() {
     );
     expect(find.byType(AppRingGauge), findsNothing);
     expect(find.text('—'), findsWidgets);
+  });
+
+  test('while charging the platform estimate to full wins', () {
+    expect(
+      BatteryPage.timeLeft(
+        const BatteryInfo(status: 'charging', chargeTimeRemainingMs: 5400000),
+      ),
+      const Duration(minutes: 90),
+    );
+    expect(
+      BatteryPage.timeLeft(
+        const BatteryInfo(status: 'charging', chargeTimeRemainingMs: 999999999),
+      ),
+      isNull,
+    );
   });
 }

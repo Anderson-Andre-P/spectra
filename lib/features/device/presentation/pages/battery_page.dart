@@ -6,7 +6,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/widgets/app_dot_legend.dart';
 import '../../../../core/widgets/app_delta_bars.dart';
 import '../../../../core/widgets/app_hero_card.dart';
 import '../../../../core/widgets/app_ring_gauge.dart';
@@ -56,9 +56,17 @@ class BatteryPage extends StatelessWidget {
       };
 
   /// Time to empty (discharging) or to full (charging), from the charge
-  /// left and the current now; `null` when the phone gives neither, the
+  /// left and the current now (or the platform's estimate to full); `null` when the phone gives neither, the
   /// current is nil or it is idle. Nothing past a day is believable.
   static Duration? timeLeft(BatteryInfo b) {
+    // While charging the platform's own estimate beats ours.
+    final platformMs = b.chargeTimeRemainingMs;
+    if (b.status == 'charging' && platformMs != null) {
+      final hours = platformMs / Duration.millisecondsPerHour;
+      return hours > 0 && hours <= 24
+          ? Duration(milliseconds: platformMs)
+          : null;
+    }
     final (counter, current) = (b.chargeCounterUah, b.currentUa);
     if (counter == null || current == null || current == 0) return null;
     final microamps = current.abs();
@@ -76,6 +84,9 @@ class BatteryPage extends StatelessWidget {
     if (!hours.isFinite || hours <= 0 || hours > 24) return null;
     return Duration(minutes: (hours * 60).round());
   }
+
+  /// The current a full half of the plot stands for at least, in µA: 2 A.
+  static const _fullScaleMicroamps = 2000000.0;
 
   static String _milliamps(int? microamps) => microamps == null
       ? DeviceStrings.unavailable
@@ -113,15 +124,15 @@ class BatteryPage extends StatelessWidget {
                 : formatDecimal(level, digits: 0),
             unit: level == null ? null : '%',
             detail: [
-              [
-                statusLabel(s, b.status),
-                if (power != null) '${formatDecimal(power)} W',
-              ].join(' · '),
-              if (left != null)
-                b.status == 'charging'
-                    ? s.timeToFull(formatUptime(left))
-                    : s.timeRemaining(formatUptime(left)),
-            ].join('\n'),
+              statusLabel(s, b.status),
+              if (power != null) '${formatDecimal(power)} W',
+            ].join(' · '),
+            detailStrong: left == null
+                ? null
+                : b.status == 'charging'
+                ? s.timeToFull(formatUptime(left))
+                : s.timeRemaining(formatUptime(left)),
+            large: true,
             tone: AppHeroTone.emerald,
             trailing: BatteryGlyph(level: level),
           ),
@@ -132,24 +143,21 @@ class BatteryPage extends StatelessWidget {
               children: [
                 AppDeltaBars(
                   values: current,
+                  minScale: _fullScaleMicroamps,
+                  height: AppSizes.chartDelta,
                   semanticLabel: '${s.current} ${_milliamps(b.currentUa)}',
                 ),
-                AppChipWrap(
-                  chips: [
-                    AppChip(label: s.discharging, accent: AppAccent.amber),
-                    AppChip(label: s.charging, accent: AppAccent.green),
+                AppDotLegend(
+                  entries: [
+                    (AppAccent.amber, s.dischargeLegend),
+                    (AppAccent.green, s.chargeLegend),
                   ],
                 ),
               ],
             ),
           AppSectionCard(
-            title: s.health,
-            trailing: s.healthValue(
-              healthLabel(s, b.health),
-              healthPercent == null
-                  ? null
-                  : DeviceFormat.percent(healthPercent),
-            ),
+            title: s.healthShort,
+            trailing: healthLabel(s, b.health),
             children: [
               Row(
                 children: [
@@ -158,6 +166,9 @@ class BatteryPage extends StatelessWidget {
                       value: healthPercent / 100,
                       label: DeviceFormat.percent(healthPercent),
                       accent: AppAccent.green,
+                      size: AppSizes.ringGaugeLarge,
+                      strokeWidth: AppSizes.ringGaugeLargeStroke,
+                      roundCap: false,
                     ),
                     SizedBox(width: AppSpacing.lg),
                   ],
@@ -167,16 +178,16 @@ class BatteryPage extends StatelessWidget {
                         Row(
                           children: [
                             _Mini(
-                              s.currentCapacity,
+                              s.capacityShort,
                               _milliampHours(b.currentCapacityMah),
                             ),
                             _Mini(
-                              s.designCapacity,
+                              s.designShort,
                               _milliampHours(b.designCapacityMah),
                             ),
                           ],
                         ),
-                        SizedBox(height: AppSpacing.md),
+                        SizedBox(height: AppSpacing.mdPlus),
                         Row(
                           children: [
                             _Mini(
@@ -202,7 +213,13 @@ class BatteryPage extends StatelessWidget {
           AppSpecGrid(
             specs: [
               (s.technology, DeviceFormat.text(b.technology)),
-              (s.temperature, DeviceFormat.celsius(temp, digits: 1)),
+              (
+                s.temperature,
+                DeviceFormat.celsius(
+                  temp,
+                  digits: temp != null && temp % 1 == 0 ? 0 : 1,
+                ),
+              ),
               (s.charger, pluggedLabel(s, b.plugged)),
               (
                 s.power,
@@ -236,14 +253,14 @@ class _Mini extends StatelessWidget {
             label.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.chartMicro.copyWith(color: c.textMuted),
+            style: AppTypography.miniLabel.copyWith(color: c.textMuted),
           ),
           SizedBox(height: AppSpacing.xxs),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelMedium.copyWith(color: c.textPrimary),
+            style: AppTypography.specValue.copyWith(color: c.textPrimary),
           ),
         ],
       ),

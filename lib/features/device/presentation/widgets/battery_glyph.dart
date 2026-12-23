@@ -26,8 +26,8 @@ class BatteryGlyph extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: AppHeroInk.muted,
-              borderRadius: AppRadius.brSm,
+              color: AppHeroInk.terminal,
+              borderRadius: AppRadius.brBar,
             ),
             child: SizedBox(
               width: AppSizes.batteryTerminalWidth,
@@ -35,17 +35,17 @@ class BatteryGlyph extends StatelessWidget {
             ),
           ),
           SizedBox(height: AppSpacing.xxs),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppHeroInk.pill,
-              borderRadius: AppRadius.brXl,
-              border: Border.all(color: AppHeroInk.muted, width: wall),
-            ),
-            child: SizedBox(
-              width: AppSizes.batteryWidth,
-              height: AppSizes.batteryHeight,
+          SizedBox(
+            width: AppSizes.batteryWidth,
+            height: AppSizes.batteryHeight,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppHeroInk.pill,
+                borderRadius: AppRadius.brXl,
+                border: Border.all(color: AppHeroInk.outline, width: wall),
+              ),
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.xs),
+                padding: EdgeInsets.all(AppSizes.batteryInset - wall),
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: FractionallySizedBox(
@@ -54,8 +54,15 @@ class BatteryGlyph extends StatelessWidget {
                     widthFactor: 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppHeroInk.strong,
-                        borderRadius: AppRadius.brLg,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AppHeroInk.batteryTop,
+                            AppHeroInk.batteryBottom,
+                          ],
+                        ),
+                        borderRadius: AppRadius.brMdPlus,
                       ),
                     ),
                   ),
