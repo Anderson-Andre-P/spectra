@@ -64,7 +64,10 @@ class ViewfinderPainter extends CustomPainter {
     const h = AppStageSizes.designFrameHeight;
     const frame = Rect.fromLTWH(0, 0, w, h);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(frame, const Radius.circular(18)),
+      RRect.fromRectAndRadius(
+        frame,
+        const Radius.circular(AppStageSizes.designFrameRadius),
+      ),
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
@@ -110,7 +113,7 @@ class ViewfinderPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromCenter(center: centre, width: 53, height: 53),
-          const Radius.circular(6),
+          const Radius.circular(AppStageSizes.designFocusRadius),
         ),
         Paint()
           ..style = PaintingStyle.stroke
@@ -121,7 +124,7 @@ class ViewfinderPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(130, 150, 40, 26),
-        const Radius.circular(13),
+        const Radius.circular(AppStageSizes.designZoomRadius),
       ),
       Paint()..color = AppStageInk.zoomPill,
     );
