@@ -2,29 +2,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spectra/features/device/domain/entities/wireless_info.dart';
 import 'package:spectra/features/device/presentation/device_strings.dart';
+import 'package:spectra/core/widgets/app_tone.dart';
 import 'package:spectra/features/device/presentation/device_strings_pt.dart';
+import 'package:spectra/features/device/presentation/system_strings_pt.dart';
 import 'package:spectra/features/device/presentation/pages/wireless_tab.dart';
 
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/pump_section.dart';
 
 void main() {
-  test('words a radio as enabled, supported or not', () {
-    expect(
-      WirelessTab.radio(const DeviceStringsPt(), true, true),
-      const DeviceStringsPt().enabled,
-    );
-    expect(
-      WirelessTab.radio(const DeviceStringsPt(), true, false),
-      const DeviceStringsPt().supported,
-    );
-    expect(
-      WirelessTab.radio(const DeviceStringsPt(), false, null),
-      const DeviceStringsPt().notSupported,
-    );
-    expect(
-      WirelessTab.radio(const DeviceStringsPt(), null, null),
+  test('words a switchable radio and a capability', () {
+    const s = DeviceStringsPt();
+    const t = SystemStringsPt();
+    expect(WirelessTab.switchState(s, t, true, true), (
+      t.radioOn,
+      AppTone.success,
+    ));
+    expect(WirelessTab.switchState(s, t, true, false), (
+      t.radioOff,
+      AppTone.neutral,
+    ));
+    expect(WirelessTab.switchState(s, t, false, null), (
+      s.no,
+      AppTone.neutral,
+    ));
+    expect(WirelessTab.switchState(s, t, null, null), (
       DeviceStrings.unavailable,
+      AppTone.neutral,
+    ));
+    expect(WirelessTab.capability(s, true), (s.yes, AppTone.success));
+    expect(WirelessTab.capability(s, null).$1, DeviceStrings.unavailable);
+  });
+
+  test('counts the radios that are switched on', () {
+    expect(
+      WirelessTab.active(
+        const WirelessInfo(
+          bluetoothEnabled: true,
+          wifiEnabled: true,
+          nfcEnabled: false,
+          locationEnabled: null,
+        ),
+      ),
+      2,
     );
   });
 
@@ -46,20 +66,25 @@ void main() {
         usbHost: true,
         simSlots: 1,
         hasEsim: true,
+        wifiSupported: true,
+        wifiEnabled: true,
+        locationEnabled: true,
         gnss: ['GPS'],
       ),
       const Scaffold(body: WirelessTab()),
       dark: dark,
     );
-    expect(
-      find.text('5.0 · ${const DeviceStringsPt().enabled}'),
-      findsOneWidget,
-    );
-    expect(find.text(const DeviceStringsPt().supported), findsNWidgets(3));
-    expect(find.text('GPS'), findsOneWidget);
-    expect(find.text(const DeviceStringsPt().usbHost), findsOneWidget);
+    const pt = DeviceStringsPt();
+    const sys = SystemStringsPt();
+    expect(find.text('5.0'), findsOneWidget);
+    expect(find.text(sys.radioOn), findsNWidgets(3)); // Bluetooth, Wi-Fi, GPS
+    expect(find.text(sys.radioOff), findsOneWidget); // NFC
+    expect(find.text('GPS'), findsNWidgets(2));
+    expect(find.text(pt.usbHost), findsOneWidget);
     expect(find.text('1 chip + eSIM'), findsOneWidget);
-    expect(find.text(const DeviceStringsPt().notSupported), findsOneWidget);
+    expect(find.text(sys.simCount(1)), findsOneWidget);
+    expect(find.text(pt.no), findsOneWidget); // infrared
+    expect(find.text('3'), findsOneWidget); // radios on: BT, Wi-Fi, GPS
   });
 
   testBothThemes('a phone that reports nothing shows dashes', (
