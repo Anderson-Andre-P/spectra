@@ -1,6 +1,7 @@
 package app.spectra
 
 import android.app.Activity
+import android.os.Build
 import app.spectra.device.safe
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -9,8 +10,10 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Registers the channels of the radio and screen tests: the
- * `app.spectra/signals` method channel (`wifiScan`, `captureImage`) and the
- * `app.spectra/gps`, `app.spectra/sim` and `app.spectra/power` streams. See
+ * `app.spectra/signals` method channel (`wifiScan`, `captureImage`,
+ * `bluetoothNeedsLocation`) and the
+ * `app.spectra/gps`, `app.spectra/sim`, `app.spectra/bluetooth` and
+ * `app.spectra/power` streams. See
  * `docs/native-contract.md`. Calls arrive and answer on the main thread.
  *
  * [release] (Activity destroy, engine detach) stops the streams and answers
@@ -24,6 +27,7 @@ class SignalChannels(private val activity: Activity) : MethodChannel.MethodCallH
     private val camera = CameraCapture(activity)
     private val gps = GpsStream(activity)
     private val sim = SimSignalStream(activity)
+    private val bluetooth = BluetoothScanner(activity)
     private val power = PowerButtonStream(activity)
 
     private var channel: MethodChannel? = null
@@ -34,6 +38,7 @@ class SignalChannels(private val activity: Activity) : MethodChannel.MethodCallH
         channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(this) }
         streams += EventChannel(messenger, GPS_CHANNEL).also { it.setStreamHandler(gps) }
         streams += EventChannel(messenger, SIM_CHANNEL).also { it.setStreamHandler(sim) }
+        streams += EventChannel(messenger, BLUETOOTH_CHANNEL).also { it.setStreamHandler(bluetooth) }
         streams += EventChannel(messenger, POWER_CHANNEL).also { it.setStreamHandler(power) }
     }
 
@@ -56,6 +61,9 @@ class SignalChannels(private val activity: Activity) : MethodChannel.MethodCallH
                         ?: return result.error("unavailable", "captureImage needs {facing}", null)
                     camera.capture(facing, result)
                 }
+                // Before Android 12 a Bluetooth scan is a location permission.
+                "bluetoothNeedsLocation" ->
+                    result.success(Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
                 else -> result.notImplemented()
             }
         } catch (e: Throwable) {
@@ -73,6 +81,7 @@ class SignalChannels(private val activity: Activity) : MethodChannel.MethodCallH
         safe { camera.cancel() }
         safe { gps.release() }
         safe { sim.release() }
+        safe { bluetooth.release() }
         safe { power.release() }
     }
 
@@ -80,6 +89,7 @@ class SignalChannels(private val activity: Activity) : MethodChannel.MethodCallH
         const val CHANNEL = "app.spectra/signals"
         const val GPS_CHANNEL = "app.spectra/gps"
         const val SIM_CHANNEL = "app.spectra/sim"
+        const val BLUETOOTH_CHANNEL = "app.spectra/bluetooth"
         const val POWER_CHANNEL = "app.spectra/power"
     }
 }
