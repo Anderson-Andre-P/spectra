@@ -71,7 +71,7 @@ void main() {
     expect(find.text('Desempenho · 1'), findsOneWidget);
     expect(find.text('Eficiência · 2'), findsOneWidget);
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, 'Uso da CPU');
+    expect(chart.title, 'Uso da CPU · 60 s');
     expect(chart.series.single.shade, AppChartShade.primary);
     expect(find.text('mín. 38 % · máx. 38 % · últimos 60 s'), findsOneWidget);
     expect(
@@ -158,7 +158,7 @@ void main() {
       sample: (c) => c.usagePercent,
     );
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, const DeviceStringsPt().cpuLoadChart);
+    expect(chart.title, '${const DeviceStringsPt().cpuLoadChart} · 60 s');
     expect(chart.semanticLabel, startsWith('Carga da CPU'));
   });
 
@@ -174,7 +174,7 @@ void main() {
       sample: (c) => c.usagePercent,
     );
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, const DeviceStringsPt().cpuUsageChart);
+    expect(chart.title, '${const DeviceStringsPt().cpuUsageChart} · 60 s');
   });
 
   group('a cpu the platform gives no usage for', () {
@@ -243,7 +243,7 @@ void main() {
     // One read: the usage card stands in for the clusters.
     expect(
       tester.widget<AppPlotCard>(find.byType(AppPlotCard)).title,
-      'Uso da CPU',
+      'Uso da CPU · 60 s',
     );
     tester
         .element(find.byType(CpuPage))
@@ -252,7 +252,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, const DeviceStringsPt().loadByCluster);
+    expect(chart.title, '${const DeviceStringsPt().loadByCluster} · 60 s');
     expect(chart.series.map((s) => s.accent), [
       AppAccent.blue,
       AppAccent.green,

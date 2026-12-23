@@ -84,7 +84,7 @@ void main() {
     expect(find.text('41 °C'), findsOneWidget);
     expect(find.text('31,4 °C'), findsOneWidget);
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, 'Temperatura da CPU');
+    expect(chart.title, 'Temperatura da CPU · 10 min');
     expect(chart.series.single.accent, AppAccent.orange);
     expect(find.text('°C'), findsWidgets);
     expect(

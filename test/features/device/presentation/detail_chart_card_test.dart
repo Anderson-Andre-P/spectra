@@ -23,7 +23,7 @@ void main() {
       dark: dark,
     );
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, 'Uso da GPU');
+    expect(chart.title, 'Uso da GPU · 60 s');
     expect(chart.notice, 'Coletando dados…');
     expect(find.text('últimos 60 s'), findsOneWidget);
     expect(find.text('%'), findsOneWidget);

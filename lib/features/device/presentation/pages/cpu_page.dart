@@ -140,7 +140,7 @@ class CpuPage extends StatelessWidget {
             ),
           if (clusters.length > 1 && _hasPlot(lanes))
             AppPlotCard(
-              title: s.loadByCluster,
+              title: DetailChartWindow.minute.titled(s.loadByCluster),
               trailing: AppPlotCard.unit(context, '%'),
               minY: 0,
               maxY: 100,

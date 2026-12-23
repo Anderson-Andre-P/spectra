@@ -41,7 +41,7 @@ void main() {
     expect(find.text('24', findRichText: true), findsOneWidget);
     expect(find.text('848 MHz'), findsOneWidget);
     final chart = tester.widget<AppPlotCard>(find.byType(AppPlotCard));
-    expect(chart.title, 'Uso da GPU');
+    expect(chart.title, 'Uso da GPU · 60 s');
     expect(chart.series.single.accent, AppAccent.sky);
     expect(chart.fill, isTrue);
     expect(find.text('mín. 24 % · máx. 24 % · últimos 60 s'), findsOneWidget);
@@ -72,7 +72,9 @@ void main() {
     );
     expect(
       find.byWidgetPredicate(
-        (w) => w is AppPlotCard && w.title == const DeviceStringsPt().gpuClock,
+        (w) =>
+            w is AppPlotCard &&
+            w.title == '${const DeviceStringsPt().gpuClock} · 60 s',
       ),
       findsNothing,
     );
@@ -84,7 +86,9 @@ void main() {
     await tester.pump();
     final clock = tester
         .widgetList<AppPlotCard>(find.byType(AppPlotCard))
-        .firstWhere((c) => c.title == const DeviceStringsPt().gpuClock);
+        .firstWhere(
+          (c) => c.title == '${const DeviceStringsPt().gpuClock} · 60 s',
+        );
     expect(clock.series.single.stepped, isTrue);
     expect(clock.series.single.accent, AppAccent.indigo);
     expect(clock.fill, isTrue);

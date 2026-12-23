@@ -73,7 +73,7 @@ class GpuPage extends StatelessWidget {
             ),
           if (_hasPlot(clock))
             AppPlotCard(
-              title: s.gpuClock,
+              title: DetailChartWindow.minute.titled(s.gpuClock),
               trailing: mhz == null
                   ? null
                   : Text(

@@ -11,7 +11,19 @@ import '../../../../core/widgets/app_plot_card.dart';
 import '../device_strings.dart';
 
 /// How much time a detail chart covers: the history the bloc keeps.
-enum DetailChartWindow { minute, tenMinutes }
+enum DetailChartWindow {
+  minute('60 s'),
+  tenMinutes('10 min');
+
+  const DetailChartWindow(this.label);
+
+  /// The span in the same words in every language, for a plot's title:
+  /// `USO · 10 MIN`.
+  final String label;
+
+  /// [title] with the span after it.
+  String titled(String title) => '$title · $label';
+}
 
 /// The plot card of a detail screen: one series of [history] (oldest
 /// first) over three hairlines, the unit at the end of the title row and the
@@ -75,7 +87,7 @@ class DetailChartCard extends StatelessWidget {
         ? DeviceStrings.unavailable
         : formatDecimal(now, digits: 0);
     return AppPlotCard(
-      title: title,
+      title: window.titled(title),
       trailing: AppPlotCard.unit(context, unit),
       series: [AppChartSeries(points: history, accent: accent)],
       fill: fill != AppChartFill.none,
