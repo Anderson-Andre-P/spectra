@@ -71,6 +71,7 @@ class WirelessTab extends StatelessWidget {
         final tiles = [
           RadioTile(
             name: s.bluetooth,
+            icon: Icons.bluetooth,
             state: bt.$1,
             tone: bt.$2,
             detail: w.bluetoothSupported == true
@@ -83,6 +84,7 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: s.wifi,
+            icon: Icons.wifi,
             state: wifi.$1,
             tone: wifi.$2,
             detail: w.wifiMaxStandard == null
@@ -92,6 +94,7 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: t.gps,
+            icon: Icons.gps_fixed,
             state: gps.$1,
             tone: gps.$2,
             detail: w.gnss.isEmpty ? null : w.gnss.join(' + '),
@@ -99,6 +102,7 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: s.nfc,
+            icon: Icons.nfc,
             state: nfc.$1,
             tone: nfc.$2,
             detail: w.nfcSupported == true
@@ -108,6 +112,7 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: s.uwb,
+            icon: Icons.sensors,
             state: capability(s, w.uwb).$1,
             tone: capability(s, w.uwb).$2,
             detail: t.uwbName,
@@ -115,6 +120,7 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: s.sim,
+            icon: Icons.sim_card,
             state: slots == null
                 ? DeviceStrings.unavailable
                 : t.simCount(slots),
@@ -128,6 +134,7 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: s.usb,
+            icon: Icons.usb,
             state: usbState.$1,
             tone: usbState.$2,
             detail: usb.isEmpty ? null : usb.join(', '),
@@ -135,12 +142,14 @@ class WirelessTab extends StatelessWidget {
           ),
           RadioTile(
             name: s.infrared,
+            icon: Icons.settings_remote,
             state: capability(s, w.infrared).$1,
             tone: capability(s, w.infrared).$2,
             accent: AppAccent.orange,
           ),
           RadioTile(
             name: s.wifiDirect,
+            icon: Icons.wifi_tethering,
             state: capability(s, w.wifiDirect).$1,
             tone: capability(s, w.wifiDirect).$2,
             accent: AppAccent.green,

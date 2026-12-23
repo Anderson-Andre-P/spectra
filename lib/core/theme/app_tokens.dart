@@ -542,6 +542,7 @@ abstract final class AppSizes {
   /// The icon square of a radio tile and the dot in it.
   static double get radioIcon => 36.r;
   static double get radioDot => 11.r;
+  static double get radioGlyph => 20.r;
 
   /// The donut of the Apps tab.
   static double get donutApps => 150.r;

@@ -8,13 +8,14 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_pill.dart';
 import '../../../../core/widgets/app_tone.dart';
 
-/// Half-width tile of the wireless tab: a square with a dot in the
-/// [accent] colour and the status pill ([state], in [tone]) on one line,
+/// Half-width tile of the wireless tab: a square with the radio's [icon] in
+/// the [accent] colour and the status pill ([state], in [tone]) on one line,
 /// then the radio's [name] and an optional [detail].
 class RadioTile extends StatelessWidget {
   const RadioTile({
     super.key,
     required this.name,
+    required this.icon,
     required this.state,
     this.detail,
     this.accent = AppAccent.blue,
@@ -22,12 +23,13 @@ class RadioTile extends StatelessWidget {
   });
 
   final String name;
+  final IconData icon;
   final String state;
   final String? detail;
   final AppAccent accent;
   final AppTone tone;
 
-  static const dotKey = ValueKey('radio-tile-dot');
+  static const iconKey = ValueKey('radio-tile-icon');
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +60,11 @@ class RadioTile extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: AppSizes.radioIcon,
                       child: Center(
-                        child: DecoratedBox(
-                          key: dotKey,
-                          decoration: BoxDecoration(
-                            color: c.accent(accent),
-                            shape: BoxShape.circle,
-                          ),
-                          child: SizedBox.square(dimension: AppSizes.radioDot),
+                        child: Icon(
+                          icon,
+                          key: iconKey,
+                          size: AppSizes.radioGlyph,
+                          color: c.accent(accent),
                         ),
                       ),
                     ),

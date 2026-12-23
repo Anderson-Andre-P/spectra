@@ -96,13 +96,18 @@ void main() {
   ) async {
     await pumpApp(
       tester,
-      const RadioTile(name: 'NFC', state: 'On', detail: 'Reader'),
+      const RadioTile(
+        name: 'NFC',
+        icon: Icons.nfc,
+        state: 'On',
+        detail: 'Reader',
+      ),
       dark: dark,
     );
     expect(find.text('NFC'), findsOneWidget);
     expect(find.text('On'), findsOneWidget);
     expect(find.text('Reader'), findsOneWidget);
-    expect(find.byKey(RadioTile.dotKey), findsOneWidget);
+    expect(find.byKey(RadioTile.iconKey), findsOneWidget);
   });
 
   testBothThemes('WifiCard plots only from two readings on', (
@@ -163,6 +168,7 @@ void main() {
                   Expanded(
                     child: RadioTile(
                       name: 'Wi-Fi Direct',
+                      icon: Icons.wifi_tethering,
                       state: 'Not supported',
                       detail: 'Wi-Fi 6E (802.11ax)',
                     ),
@@ -170,6 +176,7 @@ void main() {
                   Expanded(
                     child: RadioTile(
                       name: 'NFC',
+                      icon: Icons.nfc,
                       state: 'On',
                       detail: 'Reader',
                     ),
@@ -192,7 +199,12 @@ void main() {
       const Column(
         children: [
           AppSignalBars(level: 3, semanticLabel: 'Signal Excellent'),
-          RadioTile(name: 'NFC', state: 'On', detail: 'Reader'),
+          RadioTile(
+            name: 'NFC',
+            icon: Icons.nfc,
+            state: 'On',
+            detail: 'Reader',
+          ),
         ],
       ),
       dark: dark,
