@@ -576,4 +576,156 @@ void main() {
       expect(find.byKey(bar), findsOneWidget);
     });
   });
+
+  group('multi-series, area, stepped and threshold', () {
+    testBothThemes('a series accent colours its line and legend', (
+      tester,
+      dark,
+    ) async {
+      final c = dark ? AppColors.dark : AppColors.light;
+      await _pump(
+        tester,
+        const AppChartCard(
+          title: 'CPU',
+          icon: Icons.memory,
+          value: '37',
+          semanticLabel: 'cpu',
+          series: [
+            AppChartSeries(
+              points: [1, 2, 3],
+              accent: AppAccent.violet,
+              legend: 'big',
+            ),
+            AppChartSeries(
+              points: [3, 2, 1],
+              accent: AppAccent.green,
+              legend: 'little',
+            ),
+          ],
+        ),
+        dark: dark,
+      );
+      final bars = _bars(tester);
+      expect(bars.map((b) => b.color), [
+        c.accent(AppAccent.violet),
+        c.accent(AppAccent.green),
+      ]);
+      expect(find.byKey(AppChartCard.legendKey), findsOneWidget);
+      expect(find.text('little'), findsOneWidget);
+    });
+
+    testBothThemes('the area chart fades every series', (tester, dark) async {
+      final c = dark ? AppColors.dark : AppColors.light;
+      await _pump(
+        tester,
+        const AppChartCard(
+          title: 'RAM',
+          icon: Icons.memory,
+          value: '5',
+          semanticLabel: 'ram',
+          fill: AppChartFill.all,
+          series: [
+            AppChartSeries(points: [1, 2, 3], accent: AppAccent.sky),
+            AppChartSeries(points: [3, 2, 1], accent: AppAccent.amber),
+          ],
+        ),
+        dark: dark,
+      );
+      final areas = _area(tester).lineBarsData;
+      expect(areas, hasLength(2));
+      final gradient = areas.first.belowBarData.gradient! as LinearGradient;
+      expect(gradient.colors.first.a, closeTo(AppOpacity.areaTop, .01));
+      expect(
+        gradient.colors.first.withValues(alpha: 1),
+        c.accent(AppAccent.sky),
+      );
+      expect(gradient.colors.last.a, 0);
+    });
+
+    testWidgets('fill none draws no area', (tester) async {
+      await _pump(
+        tester,
+        const AppChartCard(
+          title: 'CPU',
+          icon: Icons.memory,
+          value: '1',
+          semanticLabel: 'cpu',
+          fill: AppChartFill.none,
+          series: [
+            AppChartSeries(points: [1, 2]),
+          ],
+        ),
+      );
+      expect(_area(tester).lineBarsData, isEmpty);
+    });
+
+    testWidgets('a stepped series is a step line, not a curve', (tester) async {
+      await _pump(
+        tester,
+        const AppChartCard(
+          title: 'Freq',
+          icon: Icons.memory,
+          value: '1',
+          semanticLabel: 'freq',
+          series: [
+            AppChartSeries(points: [1, 2, 1], stepped: true),
+            AppChartSeries(points: [1, 2, 1]),
+          ],
+        ),
+      );
+      final bars = _bars(tester);
+      expect(bars[0].isStepLineChart, isTrue);
+      expect(bars[0].isCurved, isFalse);
+      expect(bars[1].isStepLineChart, isFalse);
+      expect(bars[1].isCurved, isTrue);
+    });
+
+    testBothThemes('a threshold is a dashed line in its accent', (
+      tester,
+      dark,
+    ) async {
+      final c = dark ? AppColors.dark : AppColors.light;
+      await _pump(
+        tester,
+        const AppChartCard(
+          title: 'Temp',
+          icon: Icons.memory,
+          value: '41',
+          semanticLabel: 'temp',
+          threshold: 80,
+          series: [
+            AppChartSeries(points: [30, 41, 38]),
+          ],
+        ),
+        dark: dark,
+      );
+      final line = _lines(tester).extraLinesData.horizontalLines.single;
+      expect(line.y, 80);
+      expect(line.color, c.accent(AppAccent.red));
+      expect(line.dashArray, isNotEmpty);
+      // The scale follows the data and the threshold.
+      expect(_lines(tester).maxY, 80);
+      expect(_area(tester).extraLinesData.horizontalLines, isEmpty);
+    });
+
+    testWidgets('plotHeight sets the plot height', (tester) async {
+      await _pump(
+        tester,
+        AppChartCard(
+          title: 'CPU',
+          icon: Icons.memory,
+          value: '1',
+          semanticLabel: 'cpu',
+          plotHeight: AppSizes.chartTall,
+          series: [
+            AppChartSeries(points: [1, 2]),
+          ],
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(AppChartCard.plotKey)).height,
+        AppSizes.chartTall,
+      );
+    });
+  });
 }

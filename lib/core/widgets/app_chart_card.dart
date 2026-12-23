@@ -18,29 +18,42 @@ enum AppChartSize { half, full }
 /// a second line on the same card takes the lighter one.
 enum AppChartShade { primary, secondary }
 
+/// Which series of an [AppChartCard] fill the area under their line:
+/// none, only the first (the default, a flat subtle blue) or all of them
+/// (the area chart, a fade of each series' colour).
+enum AppChartFill { none, first, all }
+
 /// One line of an [AppChartCard]: readings oldest first, one per time slot;
 /// `null` is a slot with no reading, which breaks the line instead of
-/// drawing a zero.
+/// drawing a zero. An [accent] colours the line from the accent palette
+/// instead of the blue [shade]; a [stepped] line holds each reading until
+/// the next (a frequency, a state) instead of curving between them.
 @immutable
 class AppChartSeries {
   const AppChartSeries({
     required this.points,
     this.shade = AppChartShade.primary,
     this.legend,
+    this.accent,
+    this.stepped = false,
   });
 
   final List<double?> points;
   final AppChartShade shade;
+  final AppAccent? accent;
+  final bool stepped;
 
   /// Name in the legend row, shown when the card has two or more series.
   final String? legend;
 }
 
-/// Colour of a line of [shade].
-Color _lineColor(AppColors c, AppChartShade shade) => switch (shade) {
-  AppChartShade.primary => c.primary,
-  AppChartShade.secondary => c.chartSecondary,
-};
+/// Colour of a line of [series].
+Color _lineColor(AppColors c, AppChartSeries series) =>
+    switch ((series.accent, series.shade)) {
+      (final accent?, _) => c.accent(accent),
+      (_, AppChartShade.primary) => c.primary,
+      (_, AppChartShade.secondary) => c.chartSecondary,
+    };
 
 /// The "Cartão de gráfico", always blue: a solid primary badge with a white
 /// icon and the [title] in caps,
@@ -77,6 +90,10 @@ class AppChartCard extends StatelessWidget {
     this.startLabel,
     this.endLabel,
     this.compact = false,
+    this.fill = AppChartFill.first,
+    this.threshold,
+    this.thresholdAccent = AppAccent.red,
+    this.plotHeight,
   }) : assert(!compact || body != null, 'A compact card shows a body.');
 
   final String title;
@@ -106,6 +123,17 @@ class AppChartCard extends StatelessWidget {
   /// beside it, then the caption; no plot, legend or axis.
   final bool compact;
 
+  /// Which series fill the area under their line.
+  final AppChartFill fill;
+
+  /// Value of a dashed horizontal line (a temperature limit); none when
+  /// `null`. Drawn in [thresholdAccent].
+  final double? threshold;
+  final AppAccent thresholdAccent;
+
+  /// Height of the plot; defaults to the compact [AppSizes.chartPlot].
+  final double? plotHeight;
+
   static const plotKey = ValueKey('app-chart-card-plot');
   static const legendKey = ValueKey('app-chart-card-legend');
   static const axisKey = ValueKey('app-chart-card-axis');
@@ -120,7 +148,7 @@ class AppChartCard extends StatelessWidget {
     final gap = SizedBox(height: AppSpacing.xsPlus);
     final legend = [
       for (final s in series)
-        if (s.legend case final name?) (name, _lineColor(c, s.shade)),
+        if (s.legend case final name?) (name, _lineColor(c, s)),
     ];
     final start = startLabel;
     final end = endLabel;
@@ -162,9 +190,16 @@ class AppChartCard extends StatelessWidget {
                 else
                   SizedBox(
                     key: plotKey,
-                    height: AppSizes.chartPlot,
+                    height: plotHeight ?? AppSizes.chartPlot,
                     child: collecting == null
-                        ? _Plot(series: series, minY: minY, maxY: maxY)
+                        ? _Plot(
+                            series: series,
+                            minY: minY,
+                            maxY: maxY,
+                            fill: fill,
+                            threshold: threshold,
+                            thresholdAccent: thresholdAccent,
+                          )
                         : _Collecting(label: collecting),
                   ),
                 if (body == null && legend.length > 1) ...[
@@ -385,11 +420,21 @@ class _Collecting extends StatelessWidget {
 }
 
 class _Plot extends StatelessWidget {
-  const _Plot({required this.series, required this.minY, required this.maxY});
+  const _Plot({
+    required this.series,
+    required this.minY,
+    required this.maxY,
+    required this.fill,
+    required this.threshold,
+    required this.thresholdAccent,
+  });
 
   final List<AppChartSeries> series;
   final double? minY;
   final double? maxY;
+  final AppChartFill fill;
+  final double? threshold;
+  final AppAccent thresholdAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -399,7 +444,12 @@ class _Plot extends StatelessWidget {
       0,
       (n, s) => s.points.length > n ? s.points.length : n,
     );
-    LineChart chart(Key key, List<LineChartBarData> bars) => LineChart(
+    final limit = threshold;
+    LineChart chart(
+      Key key,
+      List<LineChartBarData> bars, {
+      bool withThreshold = false,
+    }) => LineChart(
       key: key,
       duration: Duration.zero,
       LineChartData(
@@ -413,6 +463,20 @@ class _Plot extends StatelessWidget {
         gridData: const FlGridData(show: false),
         lineTouchData: const LineTouchData(enabled: false),
         lineBarsData: bars,
+        extraLinesData: ExtraLinesData(
+          horizontalLines: [
+            if (withThreshold && limit != null)
+              HorizontalLine(
+                y: limit,
+                color: c.accent(thresholdAccent),
+                strokeWidth: AppSizes.chartLine,
+                dashArray: [
+                  AppSizes.thresholdDash.round(),
+                  AppSizes.thresholdGap.round(),
+                ],
+              ),
+          ],
+        ),
       ),
     );
     // Painted as the frame stacks it: the first series' area, the grid
@@ -421,36 +485,67 @@ class _Plot extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         chart(AppChartCard.areaKey, [
-          if (series.firstOrNull case final first?)
-            for (final segment in _segments(first.points)) _area(c, segment),
+          for (final s in switch (fill) {
+            AppChartFill.none => const <AppChartSeries>[],
+            AppChartFill.first => series.take(1),
+            AppChartFill.all => series,
+          })
+            for (final segment in _segments(s.points))
+              _area(c, s, segment, flat: fill == AppChartFill.first),
         ]),
         const _Grid(key: AppChartCard.gridKey),
         chart(AppChartCard.linesKey, [
           for (final s in series)
             for (final segment in _segments(s.points))
-              _bar(_lineColor(c, s.shade), segment),
-        ]),
+              _bar(_lineColor(c, s), segment, stepped: s.stepped),
+        ], withThreshold: true),
       ],
     );
   }
 
   /// The fill under a run, without a stroke.
-  LineChartBarData _area(AppColors c, List<FlSpot> spots) => LineChartBarData(
-    spots: spots,
-    color: Colors.transparent,
-    barWidth: 0,
-    isCurved: true,
-    preventCurveOverShooting: true,
-    dotData: const FlDotData(show: false),
-    belowBarData: BarAreaData(show: true, color: c.primarySubtle),
-  );
+  LineChartBarData _area(
+    AppColors c,
+    AppChartSeries series,
+    List<FlSpot> spots, {
+    required bool flat,
+  }) {
+    final color = _lineColor(c, series);
+    return LineChartBarData(
+      spots: spots,
+      color: Colors.transparent,
+      barWidth: 0,
+      isCurved: !series.stepped,
+      isStepLineChart: series.stepped,
+      preventCurveOverShooting: true,
+      dotData: const FlDotData(show: false),
+      belowBarData: flat
+          ? BarAreaData(show: true, color: c.primarySubtle)
+          : BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  color.withValues(alpha: AppOpacity.areaTop),
+                  color.withValues(alpha: 0),
+                ],
+              ),
+            ),
+    );
+  }
 
-  LineChartBarData _bar(Color color, List<FlSpot> spots) {
+  LineChartBarData _bar(
+    Color color,
+    List<FlSpot> spots, {
+    required bool stepped,
+  }) {
     return LineChartBarData(
       spots: spots,
       color: color,
       barWidth: AppSizes.chartLine,
-      isCurved: true,
+      isCurved: !stepped,
+      isStepLineChart: stepped,
       preventCurveOverShooting: true,
       isStrokeCapRound: true,
       isStrokeJoinRound: true,
@@ -490,6 +585,8 @@ class _Plot extends StatelessWidget {
       for (final s in series)
         for (final y in s.points)
           if (y != null && y.isFinite) y,
+      // The threshold stays inside a scale that follows the data.
+      if (threshold case final limit? when limit.isFinite) limit,
     ];
     var lo = minY ?? (values.isEmpty ? 0.0 : values.reduce(_min));
     var hi = maxY ?? (values.isEmpty ? 1.0 : values.reduce(_max));
