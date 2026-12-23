@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/l10n/app_language.dart';
+import '../domain/entities/action_outcomes.dart';
 import '../domain/entities/device_test.dart';
+import '../domain/entities/motion_readings.dart';
 import '../domain/entities/test_run.dart';
 import 'device_tests_strings_en.dart';
 import 'device_tests_strings_es.dart';
@@ -360,4 +362,115 @@ abstract class DeviceTestsStrings {
 
   /// Detection card: key not pressed yet.
   String get volumeWaiting;
+
+  // ---- Permissions of the signal tests ---------------------------------
+
+  String get permissionNeededTitle;
+  String get permissionAllow;
+  String get permissionNotNow;
+  String get permissionOpenSettings;
+  String get locationPermissionTitle;
+  String get locationPermissionBody;
+  String get phonePermissionTitle;
+  String get phonePermissionBody;
+  String get permissionBlockedBody;
+
+  // ---- Wi-Fi ------------------------------------------------------------
+
+  String get wifiScanning;
+  String get wifiNone;
+  String get wifiFailed;
+  String wifiFound(int count);
+
+  /// "Home-5G · conectado".
+  String wifiConnectedTo(String ssid);
+  String get wifiResults;
+  String get wifiScanAgain;
+  String get wifiConnected;
+  String get wifiSeen;
+  String get wifiSecured;
+  String get wifiOpenNetwork;
+  String get wifiHidden;
+
+  // ---- GPS --------------------------------------------------------------
+
+  String get gpsSearching;
+  String get gpsFailed;
+  String gpsSatellites(int count);
+
+  /// "Posição fixada · 14 satélites".
+  String gpsFixed(int count);
+  String get gpsFixedNoCount;
+
+  /// "8 em uso".
+  String gpsSatellitesUsed(int used);
+  String get gpsRestart;
+
+  // ---- SIM --------------------------------------------------------------
+
+  String get simWaiting;
+  String get simNone;
+  String get simNoSignal;
+  String get simCards;
+
+  /// "Chip 1" ([slot] from 1).
+  String simSlot(int slot);
+  String get simRoaming;
+  String get simOn;
+  String get simOff;
+  String get simEsim;
+  String get simFailed;
+
+  // ---- Compass ----------------------------------------------------------
+
+  String get compassNorth;
+  String get compassEast;
+  String get compassSouth;
+  String get compassWest;
+  String get compassWaiting;
+
+  /// "Rumo NE · 32°".
+  String compassHeading(String cardinal, int degrees);
+  String compassAccuracy(CompassAccuracy accuracy);
+
+  // ---- Gyroscope ----------------------------------------------------------
+
+  String get gyroIdle;
+  String get gyroDone;
+  String gyroValue(double value);
+
+  // ---- Screen rotation ----------------------------------------------------
+
+  String get rotationPortrait;
+  String get rotationLandscape;
+  String get rotationReverse;
+  String get rotationTurn;
+  String get rotationDone;
+
+  // ---- Power button -------------------------------------------------------
+
+  String get powerPress;
+  String get powerWake;
+  String get powerDone;
+  String get powerScreenOff;
+  String get powerScreenOn;
+
+  // ---- Cameras ------------------------------------------------------------
+
+  String get cameraOpen;
+  String get cameraTake;
+  String get cameraAgain;
+  String get cameraOpening;
+  String get cameraRearReady;
+  String get cameraFrontReady;
+  String get cameraTaken;
+  String get cameraCancelled;
+
+  // ---- Haptics ------------------------------------------------------------
+
+  String hapticLabel(HapticEffect effect);
+  String get hapticsIdle;
+  String hapticsPlayed(HapticEffect effect);
+  String get hapticsPlay;
+  String get hapticsFailed;
 }

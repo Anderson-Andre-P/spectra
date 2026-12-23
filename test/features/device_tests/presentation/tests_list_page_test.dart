@@ -51,7 +51,7 @@ class _Capabilities implements TestCapabilitiesRepository {
   Future<TestCapabilities> read() async => value;
 }
 
-/// The runs of frame 36: 10 passed and 2 failed out of 15 available
+/// The runs of frame 36: 10 passed and 2 failed out of 25 available
 /// (Digital is unavailable).
 Map<DeviceTest, TestRun> _frameRuns() {
   TestRun run(DeviceTest t, TestResult r, [DateTime? at]) =>
@@ -150,7 +150,7 @@ void main() {
       'renders the hero, the groups and a tile per test (${dark ? 'dark' : 'light'})',
       (tester) async {
         // Tall enough for every row to be built.
-        await _pump(tester, dark: dark, size: const Size(390, 1600));
+        await _pump(tester, dark: dark, size: const Size(390, 2400));
 
         expect(find.text(_s.testAll), findsOneWidget);
         expect(find.text(_s.testsOverline.toUpperCase()), findsOneWidget);
@@ -161,7 +161,7 @@ void main() {
           for (final o in overlines) tester.getTopLeft(find.text(o)).dy,
         ];
         expect(tops, orderedEquals([...tops]..sort()));
-        expect(find.byType(TestTile), findsNWidgets(16));
+        expect(find.byType(TestTile), findsNWidgets(DeviceTest.values.length));
         for (final t in DeviceTest.values) {
           expect(_row(t), findsOneWidget, reason: '$t');
         }
@@ -198,24 +198,24 @@ void main() {
 
   testWidgets('the summary counts the available tests', (tester) async {
     await _pump(tester);
-    expect(find.text('10 de 15 passaram'), findsOneWidget);
+    expect(find.text('10 de 25 passaram'), findsOneWidget);
     expect(find.text('2 falharam · último teste hoje, 14:35'), findsOneWidget);
     final bar = tester.widget<FractionallySizedBox>(
       find.byKey(TestsSummaryHero.progressKey),
     );
-    expect(bar.widthFactor, closeTo(10 / 15, .001));
+    expect(bar.widthFactor, closeTo(10 / 25, .001));
   });
 
   testWidgets('without a run the summary reads 0 passed', (tester) async {
     await _pump(tester, runs: const {});
-    expect(find.text('0 de 15 passaram'), findsOneWidget);
+    expect(find.text('0 de 25 passaram'), findsOneWidget);
   });
 
   testWidgets('tapping an available row opens it; a disabled one does not', (
     tester,
   ) async {
     final opened = <DeviceTest>[];
-    await _pump(tester, size: const Size(390, 1600), onOpen: opened.add);
+    await _pump(tester, size: const Size(390, 2400), onOpen: opened.add);
     await tester.tap(_row(DeviceTest.touchscreen));
     await tester.tap(_row(DeviceTest.fingerprint), warnIfMissed: false);
     await tester.pump();
@@ -280,7 +280,7 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await _pump(tester, size: const Size(390, 1600));
+    await _pump(tester, size: const Size(390, 2400));
     expect(
       tester.getSemantics(_row(DeviceTest.display)),
       isSemantics(isButton: true, hasEnabledState: true, isEnabled: true),

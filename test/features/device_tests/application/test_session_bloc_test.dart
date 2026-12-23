@@ -82,7 +82,7 @@ void main() {
             passed: 1,
             failed: 0,
             tested: 1,
-            available: 16,
+            available: 26,
             last: _earlier,
           ),
         ),
@@ -124,7 +124,7 @@ void main() {
             passed: 1,
             failed: 0,
             tested: 1,
-            available: 16,
+            available: 26,
             last: _at,
           ),
         ),
@@ -146,7 +146,7 @@ void main() {
         expect(b.state.phase, TestPhase.result);
         expect(b.state.summary?.failed, 2);
         // The proximity test comes after volume down.
-        expect(b.state.next, DeviceTest.proximity);
+        expect(b.state.next, DeviceTest.powerButton);
       },
     );
 
@@ -168,7 +168,7 @@ void main() {
             passed: 1,
             failed: 0,
             tested: 1,
-            available: 16,
+            available: 26,
             last: _at,
           ),
         ),

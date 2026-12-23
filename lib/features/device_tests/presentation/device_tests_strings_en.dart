@@ -1,4 +1,6 @@
+import '../domain/entities/action_outcomes.dart';
 import '../domain/entities/device_test.dart';
+import '../domain/entities/motion_readings.dart';
 import '../domain/entities/test_run.dart';
 import 'device_tests_strings.dart';
 
@@ -88,6 +90,16 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
     DeviceTest.fingerprint => 'Fingerprint',
     DeviceTest.volumeUp => 'Volume +',
     DeviceTest.volumeDown => 'Volume −',
+    DeviceTest.haptics => 'Haptics',
+    DeviceTest.powerButton => 'Power button',
+    DeviceTest.compass => 'Compass',
+    DeviceTest.gyroscope => 'Gyroscope',
+    DeviceTest.rotation => 'Screen rotation',
+    DeviceTest.wifi => 'Wi-Fi',
+    DeviceTest.gps => 'GPS',
+    DeviceTest.sim => 'SIM signal',
+    DeviceTest.rearCamera => 'Rear camera',
+    DeviceTest.frontCamera => 'Front camera',
   };
 
   @override
@@ -114,6 +126,23 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
     DeviceTest.fingerprint => 'Use a finger already enrolled on the device.',
     DeviceTest.volumeUp || DeviceTest.volumeDown =>
       'Press the volume up button, then the volume down button.',
+    DeviceTest.haptics =>
+      'Play each effect and compare how strong each one is.',
+    DeviceTest.powerButton =>
+      'Press the power button: the screen turns off and on again.',
+    DeviceTest.compass =>
+      'Rotate the phone. The needle should keep pointing north.',
+    DeviceTest.gyroscope =>
+      'Turn the phone around each axis. The rings react to the speed.',
+    DeviceTest.rotation => 'Turn the phone sideways. The screen should follow.',
+    DeviceTest.wifi =>
+      'Check that the phone sees nearby networks and keeps a stable signal.',
+    DeviceTest.gps =>
+      'Go near a window or outdoors. The test passes when a position is fixed.',
+    DeviceTest.sim => 'Check the carrier name and signal strength of each SIM.',
+    DeviceTest.rearCamera => 'Take a photo and check the focus and the color.',
+    DeviceTest.frontCamera =>
+      'Frame your face and take a photo. Check focus and exposure.',
   };
 
   @override
@@ -135,6 +164,14 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
     DeviceTest.microphone => 'Did you hear the recording?',
     DeviceTest.vibration => 'Did you feel the phone vibrate?',
     DeviceTest.flashlight => 'Did the flashlight turn on?',
+    DeviceTest.haptics => 'Did you feel the difference between the effects?',
+    DeviceTest.compass => 'Does the needle point north?',
+    DeviceTest.gyroscope => 'Did the rings react to the rotation?',
+    DeviceTest.wifi => 'Did the phone find the right networks?',
+    DeviceTest.gps => 'Was a position fixed?',
+    DeviceTest.sim => 'Does the SIM show its carrier and signal?',
+    DeviceTest.rearCamera => 'Is the photo sharp, with the right color?',
+    DeviceTest.frontCamera => 'Is the photo sharp and well exposed?',
     _ => '',
   };
 
@@ -442,4 +479,194 @@ class DeviceTestsStringsEn extends DeviceTestsStrings {
   String get volumePress => 'Press the volume buttons';
   @override
   String get volumeWaiting => 'Waiting…';
+
+  // ---- Permissions of the signal tests ---------------------------------
+
+  @override
+  String get permissionNeededTitle => 'Permission needed';
+  @override
+  String get permissionAllow => 'Allow';
+  @override
+  String get permissionNotNow => 'Not now';
+  @override
+  String get permissionOpenSettings => 'Open settings';
+  @override
+  String get locationPermissionTitle => 'Allow location';
+  @override
+  String get locationPermissionBody =>
+      'Android requires the location permission to list Wi-Fi networks and '
+      'read the GPS. Spectra neither stores nor sends your position.';
+  @override
+  String get phonePermissionTitle => 'Allow phone';
+  @override
+  String get phonePermissionBody =>
+      'Android requires the phone permission to read the signal and carrier '
+      'of the SIM. Spectra does not read calls or contacts.';
+  @override
+  String get permissionBlockedBody =>
+      'The permission was refused. Open the app settings to allow it.';
+
+  // ---- Wi-Fi ------------------------------------------------------------
+
+  @override
+  String get wifiScanning => 'Looking for networks…';
+  @override
+  String get wifiNone => 'No network found';
+  @override
+  String get wifiFailed => 'Could not scan. Turn Wi-Fi on.';
+  @override
+  String wifiFound(int count) =>
+      count == 1 ? '1 network found' : '$count networks found';
+  @override
+  String wifiConnectedTo(String ssid) => '$ssid · connected';
+  @override
+  String get wifiResults => 'Results';
+  @override
+  String get wifiScanAgain => 'Scan again';
+  @override
+  String get wifiConnected => 'Connected';
+  @override
+  String get wifiSeen => 'Seen';
+  @override
+  String get wifiSecured => 'Secured';
+  @override
+  String get wifiOpenNetwork => 'Open';
+  @override
+  String get wifiHidden => 'Hidden network';
+
+  // ---- GPS --------------------------------------------------------------
+
+  @override
+  String get gpsSearching => 'Looking for satellites…';
+  @override
+  String get gpsFailed => 'Could not read the GPS. Turn location on.';
+  @override
+  String gpsSatellites(int count) =>
+      count == 1 ? '1 satellite' : '$count satellites';
+  @override
+  String gpsFixed(int count) => 'Position fixed · ${gpsSatellites(count)}';
+  @override
+  String get gpsFixedNoCount => 'Position fixed';
+  @override
+  String gpsSatellitesUsed(int used) => '$used in use';
+  @override
+  String get gpsRestart => 'Restart search';
+
+  // ---- SIM --------------------------------------------------------------
+
+  @override
+  String get simWaiting => 'Reading the SIM signal…';
+  @override
+  String get simNone => 'No SIM found';
+  @override
+  String get simNoSignal => 'No signal';
+  @override
+  String get simCards => 'SIM cards';
+  @override
+  String simSlot(int slot) => 'SIM $slot';
+  @override
+  String get simRoaming => 'Roaming';
+  @override
+  String get simOn => 'On';
+  @override
+  String get simOff => 'Off';
+  @override
+  String get simEsim => 'eSIM';
+  @override
+  String get simFailed => 'Could not read the SIM signal.';
+
+  // ---- Compass ----------------------------------------------------------
+
+  @override
+  String get compassNorth => 'N';
+  @override
+  String get compassEast => 'E';
+  @override
+  String get compassSouth => 'S';
+  @override
+  String get compassWest => 'W';
+  @override
+  String get compassWaiting => 'Looking for the magnetic field…';
+  @override
+  String compassHeading(String cardinal, int degrees) =>
+      'Heading $cardinal · $degrees°';
+  @override
+  String compassAccuracy(CompassAccuracy accuracy) => switch (accuracy) {
+    CompassAccuracy.high => 'Accuracy: high',
+    CompassAccuracy.medium => 'Accuracy: medium',
+    CompassAccuracy.low => 'Accuracy: low',
+  };
+
+  // ---- Gyroscope ----------------------------------------------------------
+
+  @override
+  String get gyroIdle => 'Rotate the phone';
+  @override
+  String get gyroDone => 'Rotation detected';
+  @override
+  String gyroValue(double value) => '${_decimal(value)} rad/s';
+
+  // ---- Screen rotation ----------------------------------------------------
+
+  @override
+  String get rotationPortrait => 'Portrait';
+  @override
+  String get rotationLandscape => 'Landscape';
+  @override
+  String get rotationReverse => 'Upside down';
+  @override
+  String get rotationTurn => 'Rotate to landscape';
+  @override
+  String get rotationDone => 'Portrait and landscape detected';
+
+  // ---- Power button -------------------------------------------------------
+
+  @override
+  String get powerPress => 'Press the power button';
+  @override
+  String get powerWake => 'Turn the screen on again';
+  @override
+  String get powerDone => 'Power button works';
+  @override
+  String get powerScreenOff => 'Screen off';
+  @override
+  String get powerScreenOn => 'Screen on';
+
+  // ---- Cameras ------------------------------------------------------------
+
+  @override
+  String get cameraOpen => 'Open the camera';
+  @override
+  String get cameraTake => 'Take photo';
+  @override
+  String get cameraAgain => 'Take another photo';
+  @override
+  String get cameraOpening => 'Opening the camera…';
+  @override
+  String get cameraRearReady => 'Rear camera ready';
+  @override
+  String get cameraFrontReady => 'Front camera ready';
+  @override
+  String get cameraTaken => 'Photo taken';
+  @override
+  String get cameraCancelled => 'No photo taken';
+
+  // ---- Haptics ------------------------------------------------------------
+
+  @override
+  String hapticLabel(HapticEffect effect) => switch (effect) {
+    HapticEffect.tick => 'Tick',
+    HapticEffect.light => 'Light',
+    HapticEffect.medium => 'Medium',
+    HapticEffect.strong => 'Strong',
+    HapticEffect.doubleTick => 'Double',
+  };
+  @override
+  String get hapticsIdle => 'Feel each intensity';
+  @override
+  String hapticsPlayed(HapticEffect effect) => hapticLabel(effect);
+  @override
+  String get hapticsPlay => 'Play effect';
+  @override
+  String get hapticsFailed => 'This phone cannot vibrate at several strengths';
 }

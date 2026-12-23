@@ -48,6 +48,35 @@ void main() {
     expect(c.unavailable, {DeviceTest.volumeUp, DeviceTest.volumeDown});
   });
 
+  test('the sensor, radio, camera and haptics keys decide their tests', () {
+    final c = testCapabilitiesFromMap({
+      'accelerometer': false,
+      'compass': false,
+      'gyroscope': false,
+      'wifi': false,
+      'gps': false,
+      'sim': false,
+      'rearCamera': false,
+      'frontCamera': false,
+      'haptics': false,
+      'powerButton': null,
+    });
+
+    expect(c.unavailable, {
+      DeviceTest.accelerometer,
+      DeviceTest.rotation,
+      DeviceTest.compass,
+      DeviceTest.gyroscope,
+      DeviceTest.wifi,
+      DeviceTest.gps,
+      DeviceTest.sim,
+      DeviceTest.rearCamera,
+      DeviceTest.frontCamera,
+      DeviceTest.haptics,
+    });
+    expect(c.isAvailable(DeviceTest.powerButton), isTrue);
+  });
+
   test('an empty map leaves every test available', () {
     final c = testCapabilitiesFromMap({});
 

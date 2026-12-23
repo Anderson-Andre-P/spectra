@@ -252,7 +252,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(_s.resultHeading), findsOneWidget);
-        expect(find.text(_s.testedChip(_at, _at, 1, 16)), findsOneWidget);
+        expect(find.text(_s.testedChip(_at, _at, 1, 26)), findsOneWidget);
         expect(find.text(_s.nextTest), findsOneWidget);
         // The live area, its bar and Pular make way for the result.
         expect(find.byKey(_liveKey), findsNothing);

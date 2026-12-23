@@ -18,13 +18,23 @@ void main() {
         DeviceTest.earpiece: ('alto-falante-chamada', TestGroup.sound),
         DeviceTest.microphone: ('microfone', TestGroup.sound),
         DeviceTest.vibration: ('vibracao', TestGroup.sound),
+        DeviceTest.haptics: ('haptica', TestGroup.sound),
         DeviceTest.volumeUp: ('volume-mais', TestGroup.buttons),
         DeviceTest.volumeDown: ('volume-menos', TestGroup.buttons),
+        DeviceTest.powerButton: ('botao-power', TestGroup.buttons),
         DeviceTest.proximity: ('proximidade', TestGroup.sensors),
         DeviceTest.lightSensor: ('sensor-de-luz', TestGroup.sensors),
         DeviceTest.accelerometer: ('acelerometro', TestGroup.sensors),
+        DeviceTest.compass: ('bussola', TestGroup.sensors),
+        DeviceTest.gyroscope: ('giroscopio', TestGroup.sensors),
+        DeviceTest.rotation: ('rotacao', TestGroup.sensors),
+        DeviceTest.wifi: ('wifi', TestGroup.connectivity),
+        DeviceTest.gps: ('gps', TestGroup.connectivity),
         DeviceTest.bluetooth: ('bluetooth', TestGroup.connectivity),
+        DeviceTest.sim: ('sim', TestGroup.connectivity),
         DeviceTest.flashlight: ('lanterna', TestGroup.camera),
+        DeviceTest.rearCamera: ('camera-traseira', TestGroup.camera),
+        DeviceTest.frontCamera: ('camera-frontal', TestGroup.camera),
         DeviceTest.fingerprint: ('digital', TestGroup.security),
         DeviceTest.charging: ('carregamento', TestGroup.security),
       };
@@ -54,7 +64,15 @@ void main() {
         DeviceTest.loudspeaker,
         DeviceTest.earpiece,
         DeviceTest.vibration,
+        DeviceTest.haptics,
+        DeviceTest.compass,
+        DeviceTest.gyroscope,
+        DeviceTest.wifi,
+        DeviceTest.gps,
+        DeviceTest.sim,
         DeviceTest.flashlight,
+        DeviceTest.rearCamera,
+        DeviceTest.frontCamera,
       ]);
       expect(DeviceTest.fingerprint.group, TestGroup.security);
     });
@@ -104,8 +122,8 @@ void main() {
 
     test('volume shares one screen', () {
       const o = TestsOverview(runs: {}, capabilities: TestCapabilities());
-      expect(o.nextAvailable(DeviceTest.vibration), DeviceTest.volumeUp);
-      expect(o.nextAvailable(DeviceTest.volumeUp), DeviceTest.proximity);
+      expect(o.nextAvailable(DeviceTest.haptics), DeviceTest.volumeUp);
+      expect(o.nextAvailable(DeviceTest.volumeUp), DeviceTest.powerButton);
     });
 
     test('volume down is reachable when volume up is missing', () {
@@ -113,8 +131,8 @@ void main() {
         runs: {},
         capabilities: TestCapabilities(unavailable: {DeviceTest.volumeUp}),
       );
-      expect(o.nextAvailable(DeviceTest.vibration), DeviceTest.volumeDown);
-      expect(o.nextAvailable(DeviceTest.volumeDown), DeviceTest.proximity);
+      expect(o.nextAvailable(DeviceTest.haptics), DeviceTest.volumeDown);
+      expect(o.nextAvailable(DeviceTest.volumeDown), DeviceTest.powerButton);
     });
 
     test('summary counts only available tests', () {
@@ -137,7 +155,7 @@ void main() {
         ),
       );
       final s = o.summary;
-      expect(s.available, 15);
+      expect(s.available, 25);
       expect(s.passed, 1);
       expect(s.failed, 1);
       expect(s.tested, 2);

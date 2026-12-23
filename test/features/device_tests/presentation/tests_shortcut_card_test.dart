@@ -112,12 +112,12 @@ void main() {
         '(${dark ? 'dark' : 'light'})', (tester) async {
       await _pump(tester, dark: dark, state: _ready);
       expect(find.text(_s.shortcutOverline.toUpperCase()), findsOneWidget);
-      expect(find.text('7 de 16 passaram'), findsOneWidget);
+      expect(find.text('7 de 26 passaram'), findsOneWidget);
       expect(find.text(_s.testAll), findsOneWidget);
       final bar = tester.widget<FractionallySizedBox>(
         find.byKey(TestsShortcutCard.progressKey),
       );
-      expect(bar.widthFactor, closeTo(7 / 16, .001));
+      expect(bar.widthFactor, closeTo(7 / 26, .001));
       expect(find.byKey(TestsShortcutCard.outlineKey), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -136,7 +136,7 @@ void main() {
     final bloc = await _pump(tester);
     bloc.emit(_ready);
     await tester.pump();
-    expect(find.text('7 de 16 passaram'), findsOneWidget);
+    expect(find.text('7 de 26 passaram'), findsOneWidget);
   });
 
   testWidgets('tapping it calls onTap', (tester) async {
@@ -154,7 +154,7 @@ void main() {
       isSemantics(
         label:
             '${_s.shortcutOverline.toUpperCase()}\n'
-            '7 de 16 passaram',
+            '7 de 26 passaram',
         isButton: true,
         hasTapAction: true,
         isFocusable: true,
