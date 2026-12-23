@@ -83,7 +83,13 @@ void registerDeviceFeature(GetIt sl) {
     ..registerLazySingleton(() => DeclinePermission(sl()))
     ..registerLazySingleton(() => OpenPermissionSettings(sl()));
 
-  _live<DeviceOverview>(sl, (_) => sl<ReadOverview>(), interval: _fast);
+  _live<DeviceOverview>(
+    sl,
+    (_) => sl<ReadOverview>(),
+    interval: _fast,
+    // The GPU's load, for the hardware list's mini chart.
+    sample: (o) => o.gpu?.usagePercent,
+  );
   _live<CpuInfo>(
     sl,
     (r) => ReadSection(r.cpu),

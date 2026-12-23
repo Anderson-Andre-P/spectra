@@ -3,13 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_icon_box.dart';
-import '../../../../core/widgets/app_list_tile.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/units.dart';
+import '../../../../core/widgets/app_bar_meter.dart';
+import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/widgets/app_gradient_scale.dart';
+import '../../../../core/widgets/app_metric_tile.dart';
+import '../../../../core/widgets/app_range_bar.dart';
+import '../../../../core/widgets/app_segment_bar.dart';
+import '../../../../core/widgets/app_sparkline.dart';
 import '../../domain/entities/device_overview.dart';
 import '../device_strings.dart';
 import '../hardware_summaries.dart';
 import '../widgets/section_view.dart';
+import '../widgets/stat_row.dart';
 
 /// The parts of the phone the hardware tab opens.
 enum HardwarePart {
@@ -25,6 +32,18 @@ enum HardwarePart {
   const HardwarePart(this.icon);
 
   final IconData icon;
+
+  /// The colour of the part's tile, dot and mini chart.
+  AppAccent get accent => switch (this) {
+    cpu => AppAccent.blue,
+    gpu => AppAccent.sky,
+    memory => AppAccent.indigo,
+    storage => AppAccent.slate,
+    battery => AppAccent.emerald,
+    display => AppAccent.amber,
+    camera => AppAccent.violet,
+    thermal => AppAccent.orange,
+  };
 
   String title(DeviceStrings s) => switch (this) {
     cpu => s.cpu,
@@ -49,11 +68,141 @@ enum HardwarePart {
   };
 }
 
-/// Hardware tab: every part of the phone, with a line of what it reports.
+/// Hardware tab: every part of the phone as a tile with its main reading
+/// and a small chart of it.
 class HardwarePage extends StatelessWidget {
   const HardwarePage({super.key, required this.onOpen});
 
   final ValueChanged<HardwarePart> onOpen;
+
+  /// The hottest and coolest temperatures the thermal scale spans.
+  static const scaleMinC = 20.0;
+  static const scaleMaxC = 80.0;
+
+  /// A tile's number and unit, `—` when the phone gives none.
+  static (String, String?) _number(num? v, [String? unit]) => v == null
+      ? (DeviceStrings.unavailable, null)
+      : (formatDecimal(v, digits: 0), unit);
+
+  static (String, String?) _bytes(int? bytes) => switch (bytes) {
+    final b? => splitBytes(b),
+    null => (DeviceStrings.unavailable, null),
+  };
+
+  /// The reading and the mini chart of [part].
+  static (String, String?, Widget?) tileOf(
+    HardwarePart part,
+    DeviceStrings s,
+    DeviceOverview o,
+    List<double> history,
+  ) {
+    final accent = part.accent;
+    switch (part) {
+      case HardwarePart.cpu:
+        final cpu = o.cpu;
+        final (v, u) = _number(cpu?.usagePercent, '%');
+        return (
+          v,
+          u,
+          cpu == null || cpu.cores.isEmpty
+              ? null
+              : AppBarMeter(
+                  accent: accent,
+                  height: AppSizes.sparkline,
+                  values: [
+                    for (final c in cpu.cores) c.online == false ? 0 : c.load,
+                  ],
+                ),
+        );
+      case HardwarePart.gpu:
+        final (v, u) = _number(o.gpu?.usagePercent, '%');
+        return (
+          v,
+          u,
+          history.length < 2
+              ? null
+              : AppSparkline(
+                  points: history,
+                  accent: accent,
+                  minY: 0,
+                  maxY: 100,
+                  width: double.infinity,
+                ),
+        );
+      case HardwarePart.memory:
+        final (v, u) = _bytes(o.memory?.usedBytes);
+        return (v, u, AppRangeBar(value: o.memory?.usedRatio, accent: accent));
+      case HardwarePart.storage:
+        final st = o.storage;
+        final (v, u) = _bytes(st?.usedBytes);
+        final (used, total) = (st?.usedBytes, st?.totalBytes);
+        return (
+          v,
+          u,
+          used == null || total == null
+              ? AppRangeBar(value: null, accent: accent)
+              : AppSegmentBar(
+                  total: total.toDouble(),
+                  segments: [
+                    AppSegment(value: used.toDouble(), accent: AppAccent.blue),
+                  ],
+                ),
+        );
+      case HardwarePart.battery:
+        final level = o.battery?.levelPercent;
+        final (v, u) = _number(level, '%');
+        return (
+          v,
+          u,
+          AppRangeBar(
+            value: level == null ? null : level / 100,
+            accent: accent,
+          ),
+        );
+      case HardwarePart.display:
+        final d = o.display;
+        final (v, u) = _number(d?.refreshRateHz, 'Hz');
+        final brightness = d?.brightnessPercent;
+        return (
+          v,
+          u,
+          AppRangeBar(
+            value: brightness == null ? null : brightness / 100,
+            accent: accent,
+          ),
+        );
+      case HardwarePart.camera:
+        final cameras = o.camera?.cameras ?? const [];
+        final mp = o.camera?.main?.megapixels;
+        final (v, u) = _number(mp, 'MP');
+        final rear = cameras.where((c) => c.facing == 'back').length;
+        final front = cameras.where((c) => c.facing == 'front').length;
+        return (
+          v,
+          u,
+          rear + front == 0
+              ? null
+              : AppChipWrap(
+                  chips: [
+                    if (rear > 0) AppChip(label: s.back(rear), accent: accent),
+                    if (front > 0) AppChip(label: s.front, accent: accent),
+                  ],
+                ),
+        );
+      case HardwarePart.thermal:
+        final t = o.thermal?.cpuTemperatureC;
+        final (v, u) = _number(t, '°C');
+        return (
+          v,
+          u,
+          AppGradientScale(
+            position: t == null
+                ? null
+                : (t - scaleMinC) / (scaleMaxC - scaleMinC),
+          ),
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,30 +230,51 @@ class HardwarePage extends StatelessWidget {
             Expanded(
               child: SectionView<DeviceOverview>(
                 pausable: false,
-                builder: (context, overview, _) => ListView.separated(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.xs,
-                    AppSpacing.xl,
-                    AppSpacing.x2l,
-                  ),
-                  itemCount: HardwarePart.values.length,
-                  separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
-                  itemBuilder: (context, i) {
-                    final part = HardwarePart.values[i];
-                    return AppCard(
-                      key: ValueKey(part),
-                      padding: EdgeInsets.zero,
-                      child: AppListTile(
-                        leading: AppIconBox(icon: part.icon),
-                        title: part.title(s),
-                        subtitle: part.summary(s, overview),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => onOpen(part),
-                      ),
+                builder: (context, overview, history) {
+                  Widget tile(HardwarePart part) {
+                    final (value, unit, visual) = tileOf(
+                      part,
+                      s,
+                      overview,
+                      history,
                     );
-                  },
-                ),
+                    return AppMetricTile(
+                      key: ValueKey(part),
+                      label: part.title(s),
+                      value: value,
+                      unit: unit,
+                      accent: part.accent,
+                      visual: visual,
+                      caption: part.summary(s, overview),
+                      onTap: () => onOpen(part),
+                    );
+                  }
+
+                  // The CPU and the camera take the row; the rest pair up.
+                  const pairs = [
+                    (HardwarePart.gpu, HardwarePart.memory),
+                    (HardwarePart.storage, HardwarePart.battery),
+                    (HardwarePart.display, HardwarePart.thermal),
+                  ];
+                  final gap = SizedBox(height: AppSpacing.md);
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.xs,
+                      AppSpacing.xl,
+                      AppSpacing.x2l,
+                    ),
+                    children: [
+                      tile(HardwarePart.cpu),
+                      for (final (a, b) in pairs) ...[
+                        gap,
+                        StatRow(children: [tile(a), tile(b)]),
+                      ],
+                      gap,
+                      tile(HardwarePart.camera),
+                    ],
+                  );
+                },
               ),
             ),
           ],
