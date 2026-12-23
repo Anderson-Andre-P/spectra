@@ -17,7 +17,6 @@ BatteryInfo batteryFromMap(Map<String, Object?> raw) {
     designCapacityMah: m.integer('designCapacityMah'),
     cycleCount: m.integer('cycleCount'),
     chargeFullUah: m.integer('chargeFullUah'),
-    stateOfHealthPercent: m.integer('stateOfHealthPercent'),
     chargeTimeRemainingMs: m.integer('chargeTimeRemainingMs'),
   );
 }

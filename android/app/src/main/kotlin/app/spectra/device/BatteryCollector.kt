@@ -39,12 +39,6 @@ class BatteryCollector(private val context: Context) {
             },
             "chargeFullUah" to (readLong("/sys/class/power_supply/battery/charge_full")?.takeIf { it > 0 }
                 ?: estimatedFullCharge(bm, level, scale)),
-            "stateOfHealthPercent" to safe {
-                if (Build.VERSION.SDK_INT >= 34) {
-                    bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATE_OF_HEALTH)
-                        ?.takeIf { it in 1..100 }
-                } else null
-            },
             "chargeTimeRemainingMs" to safe {
                 if (Build.VERSION.SDK_INT >= 28) bm?.computeChargeTimeRemaining()?.takeIf { it > 0 } else null
             },

@@ -82,8 +82,7 @@ over_voltage|failure|cold|unknown`), `voltageMv`, `currentUa`
 reflection), `cycleCount` (`EXTRA_CYCLE_COUNT`, API 34+),
 `chargeFullUah` (`/sys/class/power_supply/battery/charge_full` when an app may
 read it, else `chargeCounterUah * scale / level` once the level is 20% or more,
-null below), `stateOfHealthPercent` (`BATTERY_PROPERTY_STATE_OF_HEALTH`, API 34+,
-1 to 100, null when unsupported), `chargeTimeRemainingMs`
+null below), `chargeTimeRemainingMs`
 (`BatteryManager.computeChargeTimeRemaining`, API 28+, null unless charging and
 the platform has an estimate).
 

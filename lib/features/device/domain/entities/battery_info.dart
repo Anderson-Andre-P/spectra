@@ -15,7 +15,6 @@ final class BatteryInfo extends Equatable {
     this.designCapacityMah,
     this.cycleCount,
     this.chargeFullUah,
-    this.stateOfHealthPercent,
     this.chargeTimeRemainingMs,
   });
 
@@ -36,9 +35,6 @@ final class BatteryInfo extends Equatable {
   final int? cycleCount;
   final int? chargeFullUah;
 
-  /// The health the battery reports itself, 1 to 100 (API 34+).
-  final int? stateOfHealthPercent;
-
   /// Time until full while charging, as the platform estimates it.
   final int? chargeTimeRemainingMs;
 
@@ -54,10 +50,8 @@ final class BatteryInfo extends Equatable {
     return full == null ? null : (full / 1000).round();
   }
 
-  /// What the battery reports itself, else its full-charge capacity against
-  /// the design capacity, 0 to 100.
+  /// Full-charge capacity against the design capacity, 0 to 100.
   double? get healthPercent {
-    if (stateOfHealthPercent case final reported?) return reported.toDouble();
     final (cur, design) = (currentCapacityMah, designCapacityMah);
     return cur == null || design == null || design <= 0
         ? null
@@ -78,7 +72,6 @@ final class BatteryInfo extends Equatable {
     designCapacityMah,
     cycleCount,
     chargeFullUah,
-    stateOfHealthPercent,
     chargeTimeRemainingMs,
   ];
 }
