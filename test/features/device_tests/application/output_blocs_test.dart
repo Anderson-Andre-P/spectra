@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectra/features/device_tests/application/bluetooth_bloc.dart';
@@ -274,6 +272,18 @@ void main() {
         verify: (_) => expect(hw.prompt, _prompt),
       );
     }
+
+    blocTest<FingerprintBloc, FingerprintState>(
+      'Repetir goes back to the start',
+      build: build,
+      act: (b) async {
+        b.add(const FingerprintScanRequested(_prompt));
+        await Future<void>.delayed(Duration.zero);
+        b.add(const FingerprintReset());
+      },
+      skip: 2,
+      expect: () => [const FingerprintState()],
+    );
 
     blocTest<FingerprintBloc, FingerprintState>(
       'a failure reads as unavailable',

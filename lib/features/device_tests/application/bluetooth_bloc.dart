@@ -62,6 +62,8 @@ class BluetoothBloc extends Bloc<BluetoothEvent, BluetoothState> {
     BluetoothStarted event,
     Emitter<BluetoothState> emit,
   ) async {
+    // Forget an earlier "on": "Repetir" must notice it turning on again.
+    if (state.on != null || state.unavailable) emit(const BluetoothState());
     while (!emit.isDone) {
       final result = await _read(const NoParams());
       if (emit.isDone) return;

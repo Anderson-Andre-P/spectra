@@ -23,6 +23,11 @@ final class FingerprintScanRequested extends FingerprintEvent {
   List<Object?> get props => [prompt];
 }
 
+/// "Repetir" on the result: back to the start, nothing scanned.
+final class FingerprintReset extends FingerprintEvent {
+  const FingerprintReset();
+}
+
 enum FingerprintPhase {
   idle,
   scanning,
@@ -48,6 +53,7 @@ final class FingerprintState extends Equatable {
 class FingerprintBloc extends Bloc<FingerprintEvent, FingerprintState> {
   FingerprintBloc(this._authenticate) : super(const FingerprintState()) {
     on<FingerprintScanRequested>(_onScan, transformer: droppable());
+    on<FingerprintReset>((event, emit) => emit(const FingerprintState()));
   }
 
   final AuthenticateFingerprint _authenticate;
