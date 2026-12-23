@@ -8,6 +8,7 @@ import '../../domain/entities/wireless_info.dart';
 import '../device_strings.dart';
 import '../system_strings.dart';
 import '../widgets/radio_tile.dart';
+import 'network_tab.dart';
 import '../widgets/section_view.dart';
 import '../widgets/tab_list.dart';
 
@@ -23,18 +24,18 @@ class WirelessTab extends StatelessWidget {
     bool? supported,
     bool? enabled,
   ) => switch ((supported, enabled)) {
-    (false, _) => (s.no, AppTone.neutral),
+    (false, _) => (s.notSupported, AppTone.neutral),
     (_, true) => (t.radioOn, AppTone.success),
     (_, false) => (t.radioOff, AppTone.neutral),
-    (true, null) => (s.yes, AppTone.success),
+    (true, null) => (s.supported, AppTone.success),
     (null, null) => (DeviceStrings.unavailable, AppTone.neutral),
   };
 
   /// The pill of a capability the phone has ("Yes") or has not.
   static (String, AppTone) capability(DeviceStrings s, bool? has) =>
       switch (has) {
-        true => (s.yes, AppTone.success),
-        false => (s.no, AppTone.neutral),
+        true => (s.supported, AppTone.success),
+        false => (s.notSupported, AppTone.neutral),
         null => (DeviceStrings.unavailable, AppTone.neutral),
       };
 
@@ -72,13 +73,21 @@ class WirelessTab extends StatelessWidget {
             name: s.bluetooth,
             state: bt.$1,
             tone: bt.$2,
-            detail: w.bluetoothSupported == true ? w.bluetoothVersion : null,
+            detail: w.bluetoothSupported == true
+                ? [
+                    ?w.bluetoothVersion,
+                    if (w.bluetoothLeAudio ?? false) t.leAudio,
+                  ].join(' · ')
+                : null,
             accent: AppAccent.blue,
           ),
           RadioTile(
             name: s.wifi,
             state: wifi.$1,
             tone: wifi.$2,
+            detail: w.wifiMaxStandard == null
+                ? null
+                : NetworkTab.standardLabel(w.wifiMaxStandard),
             accent: AppAccent.sky,
           ),
           RadioTile(
@@ -92,6 +101,7 @@ class WirelessTab extends StatelessWidget {
             name: s.nfc,
             state: nfc.$1,
             tone: nfc.$2,
+            detail: w.nfcSupported == true ? t.nfcDetail(w.nfcHce ?? false) : null,
             accent: AppAccent.violet,
           ),
           RadioTile(

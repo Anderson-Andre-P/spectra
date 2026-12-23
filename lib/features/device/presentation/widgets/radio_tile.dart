@@ -40,33 +40,35 @@ class RadioTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.accentTint(accent),
-                    borderRadius: AppRadius.brMdPlus,
-                  ),
-                  child: SizedBox.square(
-                    dimension: AppSizes.radioIcon,
-                    child: Center(
-                      child: DecoratedBox(
-                        key: dotKey,
-                        decoration: BoxDecoration(
-                          color: c.accent(accent),
-                          shape: BoxShape.circle,
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.accentTint(accent),
+                      borderRadius: AppRadius.brMdPlus,
+                    ),
+                    child: SizedBox.square(
+                      dimension: AppSizes.radioIcon,
+                      child: Center(
+                        child: DecoratedBox(
+                          key: dotKey,
+                          decoration: BoxDecoration(
+                            color: c.accent(accent),
+                            shape: BoxShape.circle,
+                          ),
+                          child: SizedBox.square(dimension: AppSizes.radioDot),
                         ),
-                        child: SizedBox.square(dimension: AppSizes.radioDot),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: AppStatusPill(label: state, tone: tone),
-                ),
-              ],
+                  AppStatusPill(label: state, tone: tone),
+                ],
+              ),
             ),
             SizedBox(height: AppSpacing.sm),
             Text(

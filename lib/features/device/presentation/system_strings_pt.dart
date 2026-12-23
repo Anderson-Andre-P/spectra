@@ -81,6 +81,20 @@ class SystemStringsPt extends SystemStrings {
     'dez',
   ];
   @override
+  String get playServicesShort => 'Play Services';
+  @override
+  String get ipv4 => 'IPv4';
+  @override
+  String get ipv6 => 'IPv6';
+  @override
+  String get gateway => 'Gateway';
+  @override
+  String get leAudio => 'LE Audio';
+  @override
+  String nfcDetail(bool hce) => hce ? 'Leitor · HCE' : 'Leitor';
+  @override
+  String channel(int n) => 'Canal $n';
+  @override
   String mbps(int speed) => '$speed Mbps';
   @override
   String apiLine(int api, String? name) =>

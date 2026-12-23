@@ -31,11 +31,8 @@ void main() {
             ),
           ),
         );
-        // The title and the first tab share the word "Sistema", as designed.
-        expect(
-          find.text(const DeviceStringsPt().systemTitle),
-          findsNWidgets(2),
-        );
+        // The title is the selected tab's name, as designed.
+        expect(find.text(const DeviceStringsPt().tabSystemInfo), findsNWidgets(2));
         for (final tab in SystemTab.values.skip(1)) {
           expect(find.text(tab.label(const DeviceStringsPt())), findsOneWidget);
         }
@@ -45,6 +42,7 @@ void main() {
         await tester.pump();
         expect(find.text('tab network'), findsOneWidget);
         expect(find.text('tab system'), findsNothing);
+        expect(find.text(const DeviceStringsPt().tabNetwork), findsNWidgets(2));
         expect(provided, contains(SystemTab.network));
       },
     );

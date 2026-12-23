@@ -52,6 +52,13 @@ abstract class SystemStrings {
 
   /// Abbreviated month names, January first.
   List<String> get monthsShort;
+  String get playServicesShort;
+  String get ipv4;
+  String get ipv6;
+  String get gateway;
+  String get leAudio;
+  String nfcDetail(bool hce);
+  String channel(int n);
   String mbps(int speed);
   String apiLine(int api, String? name);
   String simCount(int n);

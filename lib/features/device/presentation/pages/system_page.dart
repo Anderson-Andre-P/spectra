@@ -67,24 +67,27 @@ class SystemPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.xl,
-                AppSpacing.md,
-              ),
-              child: Text(
-                s.systemTitle,
-                style: AppTypography.heading.copyWith(
-                  color: context.colors.textPrimary,
-                ),
-              ),
-            ),
             BlocBuilder<TabBloc, int>(
               builder: (context, selected) => Expanded(
                 child: Column(
                   children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.xl,
+                        AppSpacing.lg,
+                        AppSpacing.xl,
+                        AppSpacing.md,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          SystemTab.values[selected].label(s),
+                          style: AppTypography.heading.copyWith(
+                            color: context.colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
                     Padding(
                       padding: AppSpacing.screen,
                       child: AppSectionTabs(

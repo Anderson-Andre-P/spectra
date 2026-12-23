@@ -161,6 +161,8 @@ void main() {
           channel: 36,
           standard: 'wifi7',
           localIp: '192.168.0.24',
+          ipv6: 'fe80::1',
+          gateway: '192.168.0.1',
         ),
         cellular: CellularLink(carrier: 'T-Mobile', technology: '5g'),
       ),
@@ -168,12 +170,15 @@ void main() {
       dark: dark,
     );
     expect(find.text('Home 5G'), findsOneWidget);
-    expect(find.text('-52 dBm · Excelente'), findsOneWidget);
+    expect(find.text('-52 dBm'), findsOneWidget);
+    expect(find.text('Canal 36 · Excelente'), findsOneWidget);
+    expect(find.text('Wi-Fi 7'), findsOneWidget);
     expect(find.text('866 Mbps'), findsOneWidget);
-    expect(find.text('5 GHz · canal 36'), findsOneWidget);
+    expect(find.text('5 GHz'), findsOneWidget);
     expect(find.text('192.168.0.24'), findsOneWidget);
-    expect(find.text('T-Mobile'), findsOneWidget);
-    expect(find.text('5G'), findsOneWidget);
+    expect(find.text('T-Mobile · 5G'), findsOneWidget);
+    expect(find.text('fe80::1'), findsOneWidget);
+    expect(find.text('192.168.0.1'), findsOneWidget);
   });
 
   testBothThemes('says so when there is no wifi', (tester, dark) async {

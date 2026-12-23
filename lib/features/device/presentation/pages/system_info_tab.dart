@@ -137,7 +137,7 @@ class SystemInfoTab extends StatelessWidget {
               (s.kernel, DeviceFormat.text(info.kernel)),
               (s.build, DeviceFormat.text(info.buildId)),
               (s.bootloader, bootloader(s, info.bootloader)),
-              (s.playServices, DeviceFormat.text(info.playServicesVersion)),
+              (t.playServicesShort, DeviceFormat.text(info.playServicesVersion)),
               (s.webView, DeviceFormat.text(info.webViewVersion)),
               (s.apiLevel, api?.toString() ?? DeviceStrings.unavailable),
             ],

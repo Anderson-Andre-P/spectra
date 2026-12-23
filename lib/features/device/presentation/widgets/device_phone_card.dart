@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_illustration.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/theme_context.dart';
@@ -47,13 +47,10 @@ class DevicePhoneCard extends StatelessWidget {
               padding: EdgeInsets.all(AppSpacing.sm),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      c.accent(AppAccent.indigo),
-                      c.accent(AppAccent.violet),
-                    ],
+                    colors: [AppIllustration.phoneTop, AppIllustration.phoneBottom],
                   ),
                   borderRadius: AppRadius.brMd,
                 ),

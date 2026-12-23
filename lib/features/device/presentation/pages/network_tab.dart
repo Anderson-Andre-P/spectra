@@ -129,18 +129,17 @@ class NetworkTab extends StatelessWidget {
               level: signalBars(wifi.signalLevel),
               history: history,
               action: wifiAction == null ? null : _linkFor(wifiAction),
+              quality: _detail(s, t, wifi),
               chips: [
-                if (_band(s, wifi) case final band?) AppChip(label: band),
+                if (wifi.frequencyMhz case final f?)
+                  AppChip(label: '${formatDecimal(f / 1000, digits: 0)} GHz'),
                 if (wifi.linkSpeedMbps != null)
                   AppChip(label: t.mbps(wifi.linkSpeedMbps!)),
                 if (wifi.rssiDbm != null)
-                  AppChip(
-                    label:
-                        '${_dbm(wifi.rssiDbm)} · ${signalLabel(s, wifi.signalLevel)}',
-                  ),
+                  AppChip(label: _dbm(wifi.rssiDbm)),
                 if (wifi.standard != null)
                   AppChip(
-                    label: standardLabel(wifi.standard),
+                    label: _generation(wifi.standard),
                     accent: AppAccent.green,
                   ),
               ],
@@ -153,10 +152,14 @@ class NetworkTab extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      DeviceFormat.text(cell?.carrier),
+                      [?cell?.carrier, ?tech].join(' · ').ifEmpty(
+                        DeviceStrings.unavailable,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title.copyWith(color: c.textPrimary),
+                      style: AppTypography.title.copyWith(
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
                   SizedBox(width: AppSpacing.sm),
@@ -164,22 +167,7 @@ class NetworkTab extends StatelessWidget {
                     AppStatusPill(label: t.connected, tone: AppTone.success),
                 ],
               ),
-              Row(
-                children: [
-                  Text(
-                    s.technology,
-                    style: AppTypography.caption.copyWith(color: c.textMuted),
-                  ),
-                  SizedBox(width: AppSpacing.sm),
-                  Text(
-                    DeviceFormat.text(tech),
-                    style: AppTypography.rowTitle.copyWith(
-                      color: c.textPrimary,
-                    ),
-                  ),
-                  if (techAction != null) _linkFor(techAction),
-                ],
-              ),
+              ?(techAction == null ? null : _linkFor(techAction)),
               if (dbm != null)
                 AppProgressBar(
                   value: SystemFormat.signalShare(dbm),
@@ -197,7 +185,9 @@ class NetworkTab extends StatelessWidget {
             KvCard(
               title: t.addresses,
               rows: [
-                AppInfoRow(s.localIp, DeviceFormat.text(wifi.localIp)),
+                AppInfoRow(t.ipv4, DeviceFormat.text(wifi.localIp)),
+                AppInfoRow(t.ipv6, DeviceFormat.text(wifi.ipv6)),
+                AppInfoRow(t.gateway, DeviceFormat.text(wifi.gateway)),
                 AppInfoRow(s.dns, DeviceFormat.text(wifi.dns)),
               ],
             ),
@@ -218,13 +208,20 @@ class NetworkTab extends StatelessWidget {
   /// The lit bars of a signal level: poor 1, fair 2, good 3, excellent 4.
   static int signalBars(int? level) => level == null ? 0 : level + 1;
 
-  /// The band, with the channel when known (`5 GHz · canal 36`).
-  static String? _band(DeviceStrings s, WifiLink wifi) {
-    final freq = wifi.frequencyMhz;
-    if (freq == null) return null;
-    final ghz = '${formatDecimal(freq / 1000, digits: 0)} GHz';
-    final channel = wifi.channel;
-    return channel == null ? ghz : s.channelOf(ghz, channel);
+  /// "Wi-Fi 6" for `wifi6` (the standard's name without its 802.11 letters).
+  static String _generation(String? v) => standardLabel(v).split(' (').first;
+
+  /// The channel and the signal quality under the network name.
+  static String? _detail(
+    DeviceStrings s,
+    SystemStrings t,
+    WifiLink wifi,
+  ) {
+    final parts = [
+      if (wifi.channel case final ch?) t.channel(ch),
+      if (wifi.rssiDbm != null) signalLabel(s, wifi.signalLevel),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 }
 
@@ -254,4 +251,8 @@ class _RowAction {
   final VoidCallback onTap;
 
   (String, VoidCallback) get record => (label, onTap);
+}
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
 }

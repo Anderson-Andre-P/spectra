@@ -81,6 +81,20 @@ class SystemStringsEs extends SystemStrings {
     'dic',
   ];
   @override
+  String get playServicesShort => 'Play Services';
+  @override
+  String get ipv4 => 'IPv4';
+  @override
+  String get ipv6 => 'IPv6';
+  @override
+  String get gateway => 'Puerta de enlace';
+  @override
+  String get leAudio => 'LE Audio';
+  @override
+  String nfcDetail(bool hce) => hce ? 'Lector · HCE' : 'Lector';
+  @override
+  String channel(int n) => 'Canal $n';
+  @override
   String mbps(int speed) => '$speed Mbps';
   @override
   String apiLine(int api, String? name) =>

@@ -58,7 +58,7 @@ class _Row extends StatelessWidget {
         Expanded(
           flex: 2,
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.smPlus),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Text(
               row.label,
               style: AppTypography.rowTitle.copyWith(
@@ -76,7 +76,7 @@ class _Row extends StatelessWidget {
             children: [
               Flexible(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.smPlus),
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
                   child: Text(
                     row.value,
                     textAlign: TextAlign.end,

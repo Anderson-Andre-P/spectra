@@ -22,15 +22,12 @@ void main() {
       t.radioOff,
       AppTone.neutral,
     ));
-    expect(WirelessTab.switchState(s, t, false, null), (
-      s.no,
-      AppTone.neutral,
-    ));
+    expect(WirelessTab.switchState(s, t, false, null), (s.notSupported, AppTone.neutral));
     expect(WirelessTab.switchState(s, t, null, null), (
       DeviceStrings.unavailable,
       AppTone.neutral,
     ));
-    expect(WirelessTab.capability(s, true), (s.yes, AppTone.success));
+    expect(WirelessTab.capability(s, true), (s.supported, AppTone.success));
     expect(WirelessTab.capability(s, null).$1, DeviceStrings.unavailable);
   });
 
@@ -83,7 +80,7 @@ void main() {
     expect(find.text(pt.usbHost), findsOneWidget);
     expect(find.text('1 chip + eSIM'), findsOneWidget);
     expect(find.text(sys.simCount(1)), findsOneWidget);
-    expect(find.text(pt.no), findsOneWidget); // infrared
+    expect(find.text(pt.notSupported), findsOneWidget); // infrared
     expect(find.text('3'), findsOneWidget); // radios on: BT, Wi-Fi, GPS
   });
 
@@ -98,5 +95,25 @@ void main() {
       dark: dark,
     );
     expect(find.text(DeviceStrings.unavailable), findsWidgets);
+  });
+
+  testBothThemes('shows what each radio can do', (tester, dark) async {
+    await pumpSection<WirelessInfo>(
+      tester,
+      const WirelessInfo(
+        bluetoothSupported: true,
+        bluetoothVersion: '5.3',
+        bluetoothLeAudio: true,
+        nfcSupported: true,
+        nfcHce: true,
+        wifiSupported: true,
+        wifiMaxStandard: 'wifi6e',
+      ),
+      const Scaffold(body: WirelessTab()),
+      dark: dark,
+    );
+    expect(find.text('5.3 · LE Audio'), findsOneWidget);
+    expect(find.text('Leitor · HCE'), findsOneWidget);
+    expect(find.text('Wi-Fi 6E (802.11ax)'), findsOneWidget);
   });
 }

@@ -95,7 +95,13 @@ class WifiCard extends StatelessWidget {
             SizedBox(height: AppSpacing.mdPlus),
             SizedBox(
               height: AppSizes.signalChart,
-              child: _Plot(key: chartKey, history: history),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const _Grid(),
+                  _Plot(key: chartKey, history: history),
+                ],
+              ),
             ),
           ],
           if (chips.isNotEmpty) ...[
@@ -132,12 +138,7 @@ class _Plot extends StatelessWidget {
         titlesData: const FlTitlesData(show: false),
         borderData: FlBorderData(show: false),
         lineTouchData: const LineTouchData(enabled: false),
-        gridData: FlGridData(
-          drawVerticalLine: false,
-          horizontalInterval: (hi - lo + 2 * pad) / 2,
-          getDrawingHorizontalLine: (_) =>
-              FlLine(color: c.grid, strokeWidth: AppSizes.hairline),
-        ),
+        gridData: const FlGridData(show: false),
         lineBarsData: [
           LineChartBarData(
             spots: [
@@ -162,6 +163,27 @@ class _Plot extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Three hairlines, the first and last inset from the plot's edges.
+class _Grid extends StatelessWidget {
+  const _Grid();
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Divider(
+      height: AppSizes.hairline,
+      thickness: AppSizes.hairline,
+      color: context.colors.grid,
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [line, line, line],
       ),
     );
   }

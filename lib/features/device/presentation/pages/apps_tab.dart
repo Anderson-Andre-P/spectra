@@ -7,7 +7,6 @@ import '../../../../core/theme/theme_context.dart';
 import '../../../../core/utils/units.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_donut_chart.dart';
-import '../../../../core/widgets/app_icon_box.dart';
 import '../../../../core/widgets/app_list_tile.dart';
 import '../../../../core/widgets/app_progress_bar.dart';
 import '../../../../core/widgets/app_section_card.dart';
@@ -117,6 +116,8 @@ class _Summary extends StatelessWidget {
         Row(
           children: [
             AppDonutChart(
+              size: AppSizes.donutApps,
+              strokeWidth: AppSizes.donutAppsStroke,
               segments: [
                 AppSegment(value: user.toDouble(), accent: AppAccent.blue),
                 AppSegment(value: system.toDouble(), accent: AppAccent.slate),
@@ -198,7 +199,7 @@ class _LargestRow extends StatelessWidget {
     final c = context.colors;
     return Row(
       children: [
-        _AppIcon(app),
+        _AppIcon(app, accent: accent),
         SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
@@ -238,14 +239,35 @@ class _LargestRow extends StatelessWidget {
 }
 
 class _AppIcon extends StatelessWidget {
-  const _AppIcon(this.app);
+  const _AppIcon(this.app, {this.accent = AppAccent.blue});
 
   final InstalledApp app;
+  final AppAccent accent;
 
   @override
   Widget build(BuildContext context) {
     final png = app.iconPng;
-    if (png == null) return const AppIconBox(icon: Icons.apps);
+    if (png == null) {
+      final c = context.colors;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.accentTint(accent),
+          borderRadius: AppRadius.brMdPlus,
+        ),
+        child: SizedBox.square(
+          dimension: AppSizes.iconBox,
+          child: Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.accent(accent),
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox.square(dimension: AppSizes.radioDot),
+            ),
+          ),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: AppRadius.brMd,
       child: Image.memory(
