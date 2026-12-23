@@ -52,7 +52,7 @@ class CpuCoresPage extends StatelessWidget {
             overline: s.cores(cpu.cores.length),
             value: '${clusters.length}',
             unit: clusters.isEmpty ? null : s.clusterUnit(clusters.length),
-            detail: clusters.isEmpty
+            detail: clusters.length < 2
                 ? null
                 : clusters.map((c) => c.cores.length).join(' + '),
             liveLabel: s.live,
@@ -69,7 +69,8 @@ class CpuCoresPage extends StatelessWidget {
               (s.governor, DeviceFormat.text(cpu.governor)),
               if (cpu.cores.isNotEmpty)
                 (s.onlineCores, s.onlineOf(online, cpu.cores.length)),
-              (s.scaling, scalingRange(cpu)),
+              if (cpu.minFrequencyKhz != null && cpu.maxFrequencyKhz != null)
+                (s.scaling, scalingRange(cpu)),
             ],
           ),
         ];

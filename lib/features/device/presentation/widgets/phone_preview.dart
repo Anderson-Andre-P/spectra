@@ -120,6 +120,9 @@ class RatePills extends StatelessWidget {
 
   static const selectedKey = ValueKey('rate-pills-selected');
 
+  /// The pills share the row as if there were at least this many.
+  static const _minSlots = 4;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -159,6 +162,8 @@ class RatePills extends StatelessWidget {
             ),
           ),
         ],
+        // A screen with one or two rates does not stretch them over the row.
+        if (sorted.length < _minSlots) Spacer(flex: _minSlots - sorted.length),
       ],
     );
   }

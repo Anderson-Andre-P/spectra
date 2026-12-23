@@ -128,15 +128,19 @@ class CpuPage extends StatelessWidget {
               title: s.coresLive,
               trailing: s.loadAndClock,
               children: [
-                _CoreBars(clusters: clusters),
-                Wrap(
-                  spacing: AppSpacing.mdPlus,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    for (final c in clusters)
-                      _ClusterKey(label: clusterTitle(s, c), kind: c.kind),
-                  ],
-                ),
+                if (!cpu.cores.any((c) => c.load != null || c.curKhz != null))
+                  _Notice(DashboardStrings.of(context).unavailableHere)
+                else ...[
+                  _CoreBars(clusters: clusters),
+                  Wrap(
+                    spacing: AppSpacing.mdPlus,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final c in clusters)
+                        _ClusterKey(label: clusterTitle(s, c), kind: c.kind),
+                    ],
+                  ),
+                ],
               ],
             ),
           if (clusters.length > 1 && _hasPlot(lanes))
@@ -256,6 +260,27 @@ class _CoreBars extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The card's body when the phone gives neither a load nor a clock per core.
+class _Notice extends StatelessWidget {
+  const _Notice(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+    child: Center(
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: AppTypography.chartCaption.copyWith(
+          color: context.colors.textMuted,
+        ),
+      ),
+    ),
+  );
 }
 
 class _ClusterKey extends StatelessWidget {

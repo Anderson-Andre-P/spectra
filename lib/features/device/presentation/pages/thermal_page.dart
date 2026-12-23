@@ -97,24 +97,27 @@ class ThermalPage extends StatelessWidget {
       onBack: onBack,
       builder: (context, t, history) {
         final cpu = t.cpuTemperatureC;
+        // Most phones hide the CPU sensor: the hero falls back to the battery.
+        final fromBattery = cpu == null && t.batteryTemperatureC != null;
+        final lead = cpu ?? t.batteryTemperatureC;
         final zones = zoneRows(s, t);
         final count = t.zoneCount;
         final throttling = t.isThrottling;
         return [
           AppHeroCard(
-            overline: s.cpu,
+            overline: fromBattery ? s.battery : s.cpu,
             liveLabel: s.live,
-            value: cpu == null
+            value: lead == null
                 ? DeviceStrings.unavailable
-                : formatDecimal(cpu, digits: 0),
-            unit: cpu == null ? null : '°C',
+                : formatDecimal(lead, digits: 0),
+            unit: lead == null ? null : '°C',
             detail: [
               if (t.status != null) statusLabel(s, t.status),
               if (throttling == true) s.throttling,
               if (throttling == false) s.noThrottling,
             ].join(' · '),
             tone: AppHeroTone.orange,
-            trailing: count == null
+            trailing: count == null || count == 0
                 ? null
                 : AppHeroStatBox(label: s.zonesShort, value: '$count'),
           ),
@@ -158,7 +161,7 @@ class ThermalPage extends StatelessWidget {
                   s.heatLoad,
                   s.heatLoadValue(DeviceFormat.percent(headroom * 100)),
                 ),
-              if (count != null) (s.zonesShort, '$count'),
+              if (count != null && count > 0) (s.zonesShort, '$count'),
             ],
           ),
         ];

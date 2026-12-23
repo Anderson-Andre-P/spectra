@@ -112,9 +112,12 @@ class StoragePage extends StatelessWidget {
             ),
           AppSpecGrid(
             specs: [
-              (s.type, DeviceFormat.text(info.type)),
-              (s.fileSystem, DeviceFormat.text(info.fileSystem)),
-              (s.encryption, DeviceFormat.text(info.encryption)),
+              // A tile the phone cannot fill would only read "—".
+              if (info.type != null) (s.type, DeviceFormat.text(info.type)),
+              if (info.fileSystem != null)
+                (s.fileSystem, DeviceFormat.text(info.fileSystem)),
+              if (info.encryption != null)
+                (s.encryption, DeviceFormat.text(info.encryption)),
               (
                 s.sdCard,
                 switch (info.hasSdCard) {

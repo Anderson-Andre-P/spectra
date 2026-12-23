@@ -147,11 +147,10 @@ class MemoryPage extends StatelessWidget {
             ),
           AppSpecGrid(
             specs: [
-              (s.type, DeviceFormat.text(mem.type)),
-              (
-                s.speed,
-                speed == null ? DeviceStrings.unavailable : '$speed MHz',
-              ),
+              // The phone's own RAM type and speed are not in any public API:
+              // a tile that would read "—" is left out.
+              if (mem.type != null) (s.type, DeviceFormat.text(mem.type)),
+              if (speed != null) (s.speed, '$speed MHz'),
               (s.perAppLimit, DeviceFormat.megabytes(mem.perAppLimitMb)),
               (s.jvmHeap, DeviceFormat.megabytes(mem.largeHeapMb)),
             ],
