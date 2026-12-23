@@ -15,11 +15,19 @@ class AppSectionCard extends StatelessWidget {
     required this.title,
     this.trailing,
     required this.children,
+    this.gap,
+    this.strongTrailing = false,
   });
 
   final String title;
   final String? trailing;
   final List<Widget> children;
+
+  /// Space between the children; defaults to [AppSpacing.md].
+  final double? gap;
+
+  /// Writes [trailing] as a reading (dark, bold) instead of a muted unit.
+  final bool strongTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +55,17 @@ class AppSectionCard extends StatelessWidget {
                 Text(
                   trailing,
                   maxLines: 1,
-                  style: AppTypography.tileUnitSmall.copyWith(
-                    color: c.textMuted,
-                  ),
+                  style: strongTrailing
+                      ? AppTypography.rowTitle.copyWith(color: c.textPrimary)
+                      : AppTypography.tileUnitSmall.copyWith(
+                          color: c.textMuted,
+                        ),
                 ),
               ],
             ],
           ),
           for (final child in children) ...[
-            SizedBox(height: AppSpacing.md),
+            SizedBox(height: gap ?? AppSpacing.md),
             child,
           ],
         ],

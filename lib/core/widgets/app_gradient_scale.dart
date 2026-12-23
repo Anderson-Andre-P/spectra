@@ -16,11 +16,16 @@ class AppGradientScale extends StatelessWidget {
     required this.position,
     this.accents,
     this.semanticLabel,
+    this.overflow = false,
   });
 
   final double? position;
   final List<AppAccent>? accents;
   final String? semanticLabel;
+
+  /// Lets the marker stand out of the bar instead of making room for it:
+  /// the widget is as tall as the bar.
+  final bool overflow;
 
   /// The default stops, and where the middle one sits (the design's 0.55).
   static const defaultColors = [
@@ -43,7 +48,7 @@ class AppGradientScale extends StatelessWidget {
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: SizedBox(
-        height: marker,
+        height: overflow ? AppSizes.gradientScale : marker,
         child: LayoutBuilder(
           builder: (context, box) => Stack(
             clipBehavior: Clip.none,
@@ -69,7 +74,11 @@ class AppGradientScale extends StatelessWidget {
               ),
               if (at != null)
                 Positioned(
-                  left: (box.maxWidth - marker) * at,
+                  top: overflow ? (AppSizes.gradientScale - marker) / 2 : null,
+                  left: (box.maxWidth * at - marker / 2).clamp(
+                    0.0,
+                    box.maxWidth - marker,
+                  ),
                   child: DecoratedBox(
                     key: markerKey,
                     decoration: BoxDecoration(
@@ -77,7 +86,7 @@ class AppGradientScale extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: c.textPrimary,
-                        width: AppSizes.gradientMarkerBorder,
+                        width: AppSizes.scaleMarkerBorder,
                       ),
                     ),
                     child: SizedBox.square(dimension: marker),

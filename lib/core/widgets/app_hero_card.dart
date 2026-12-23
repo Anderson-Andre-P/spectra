@@ -20,6 +20,8 @@ class AppHeroCard extends StatelessWidget {
     this.tone = AppHeroTone.blue,
     this.trailing,
     this.semanticLabel,
+    this.detailStrong,
+    this.large = false,
   });
 
   final String overline;
@@ -32,6 +34,12 @@ class AppHeroCard extends StatelessWidget {
   final AppHeroTone tone;
   final Widget? trailing;
 
+  /// A last line in bold white under [detail] (the time left).
+  final String? detailStrong;
+
+  /// The taller hero with the bigger number (the battery) and its padding.
+  final bool large;
+
   /// Read instead of the texts; defaults to them.
   final String? semanticLabel;
 
@@ -43,6 +51,7 @@ class AppHeroCard extends StatelessWidget {
     final detail = this.detail;
     final live = liveLabel;
     final trailing = this.trailing;
+    final strong = detailStrong;
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -75,9 +84,11 @@ class AppHeroCard extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: AppTypography.heroValue.copyWith(
-                  color: AppHeroInk.strong,
-                ),
+                style:
+                    (large
+                            ? AppTypography.heroValueLarge
+                            : AppTypography.heroValue)
+                        .copyWith(color: AppHeroInk.strong),
               ),
               if (unit != null) ...[
                 SizedBox(width: AppSpacing.xxsPlus),
@@ -100,6 +111,18 @@ class AppHeroCard extends StatelessWidget {
             style: AppTypography.heroDetail.copyWith(color: AppHeroInk.detail),
           ),
         ],
+        if (strong != null) ...[
+          SizedBox(height: AppSpacing.xs),
+          Text(
+            strong,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.heroDetail.copyWith(
+              color: AppHeroInk.strong,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ],
     );
     return Semantics(
@@ -114,7 +137,7 @@ class AppHeroCard extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: AppSizes.heroMin),
           child: Padding(
-            padding: AppSpacing.hero,
+            padding: large ? AppSpacing.heroRoomy : AppSpacing.hero,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -194,7 +217,10 @@ class AppHeroStatBox extends StatelessWidget {
           Text(
             label.toUpperCase(),
             maxLines: 1,
-            style: AppTypography.livePill.copyWith(color: AppHeroInk.muted),
+            style: AppTypography.livePill.copyWith(
+              color: AppHeroInk.muted,
+              letterSpacing: 1,
+            ),
           ),
           SizedBox(height: AppSpacing.xxs),
           Text(

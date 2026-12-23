@@ -24,6 +24,7 @@ class AppRingGauge extends StatelessWidget {
     this.color,
     this.trackColor,
     this.labelColor,
+    this.roundCap = true,
   });
 
   final double? value;
@@ -44,6 +45,9 @@ class AppRingGauge extends StatelessWidget {
   final Color? color;
   final Color? trackColor;
   final Color? labelColor;
+
+  /// Whether the arc ends in a round cap (the default) or a flat cut.
+  final bool roundCap;
 
   static const paintKey = ValueKey('app-ring-gauge-paint');
 
@@ -73,6 +77,7 @@ class AppRingGauge extends StatelessWidget {
               color: color,
               track: trackColor ?? c.track,
               strokeWidth: stroke,
+              roundCap: roundCap,
             ),
             child: Center(
               child: Padding(
@@ -117,12 +122,14 @@ class RingGaugePainter extends CustomPainter {
     required this.color,
     required this.track,
     required this.strokeWidth,
+    this.roundCap = true,
   });
 
   final double fraction;
   final Color color;
   final Color track;
   final double strokeWidth;
+  final bool roundCap;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -131,7 +138,7 @@ class RingGaugePainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = roundCap ? StrokeCap.round : StrokeCap.butt;
     canvas.drawArc(arc, 0, 2 * math.pi, false, paint..color = track);
     if (fraction > 0) {
       canvas.drawArc(
@@ -149,5 +156,6 @@ class RingGaugePainter extends CustomPainter {
       old.fraction != fraction ||
       old.color != color ||
       old.track != track ||
-      old.strokeWidth != strokeWidth;
+      old.strokeWidth != strokeWidth ||
+      old.roundCap != roundCap;
 }
