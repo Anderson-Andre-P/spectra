@@ -52,6 +52,19 @@ const _full = DeviceOverview(
   thermal: ThermalInfo(zones: [ThermalZone(name: 'cpu', temperatureC: 50)]),
 );
 
+const _clustered = DeviceOverview(
+  cpu: CpuInfo(
+    chipset: 'Tensor G3',
+    coreCount: 4,
+    cores: [
+      CpuCore(index: 0, maxKhz: 1700000, curKhz: 850000),
+      CpuCore(index: 1, maxKhz: 2370000, curKhz: 2370000),
+      CpuCore(index: 2, maxKhz: 2370000, online: false),
+      CpuCore(index: 3, maxKhz: 2910000, curKhz: 291000),
+    ],
+  ),
+);
+
 AppMetricTile _tile(WidgetTester tester, HardwarePart part) =>
     tester.widget(find.byKey(ValueKey(part)));
 
@@ -162,5 +175,37 @@ void main() {
     );
     expect(scale.position, .5);
     expect(HardwarePart.thermal.accent, AppAccent.orange);
+  });
+
+  testBothThemes('the CPU is a wide tile of slim bars, one per core, in the '
+      'colour of its cluster', (tester, dark) async {
+    await pumpSection<DeviceOverview>(
+      tester,
+      _clustered,
+      HardwarePage(onOpen: (_) {}),
+      dark: dark,
+    );
+    final tile = _tile(tester, HardwarePart.cpu);
+    expect(tile.style, AppMetricTileStyle.wide);
+    expect(tile.headline, 'Tensor G3 · 4 núcleos · 2,91 GHz');
+    expect(tile.caption, isNull);
+    final meter = tester.widget<AppBarMeter>(
+      find.descendant(
+        of: find.byKey(const ValueKey(HardwarePart.cpu)),
+        matching: find.byType(AppBarMeter),
+      ),
+    );
+    // Fastest cluster first: prime (violet), performance (blue, one of
+    // them offline: empty), efficiency (green).
+    expect(meter.values, [.1, 1, 0, .5]);
+    expect(meter.accents, [
+      AppAccent.violet,
+      AppAccent.blue,
+      AppAccent.blue,
+      AppAccent.green,
+    ]);
+    expect(meter.barWidth, lessThan(20));
+    // Every other tile is the hardware list's own.
+    expect(_tile(tester, HardwarePart.gpu).style, AppMetricTileStyle.list);
   });
 }

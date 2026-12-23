@@ -12,7 +12,9 @@ import '../../../../core/widgets/app_metric_tile.dart';
 import '../../../../core/widgets/app_range_bar.dart';
 import '../../../../core/widgets/app_segment_bar.dart';
 import '../../../../core/widgets/app_sparkline.dart';
+import '../../domain/entities/cpu_info.dart';
 import '../../domain/entities/device_overview.dart';
+import '../cpu_clusters.dart';
 import '../device_strings.dart';
 import '../hardware_summaries.dart';
 import '../widgets/section_view.dart';
@@ -89,6 +91,28 @@ class HardwarePage extends StatelessWidget {
     null => (DeviceStrings.unavailable, null),
   };
 
+  /// One slim bar per core, the cores of a cluster in the cluster's colour,
+  /// fastest cluster first.
+  static Widget _coreBars(CpuInfo cpu, AppAccent fallback) {
+    final cores = <CpuCore>[];
+    final accents = <AppAccent>[];
+    for (final cluster in CpuCluster.group(cpu)) {
+      for (final core in cluster.cores) {
+        cores.add(core);
+        accents.add(cluster.kind.accent);
+      }
+    }
+    return AppBarMeter(
+      accent: fallback,
+      accents: accents,
+      height: AppSizes.barMeterSlimHeight,
+      barWidth: AppSizes.barMeterSlim,
+      borderRadius: AppRadius.brSlimBar,
+      minFill: AppSizes.barMeterMinFill,
+      values: [for (final c in cores) c.online == false ? 0 : c.load],
+    );
+  }
+
   /// The reading and the mini chart of [part].
   static (String, String?, Widget?) tileOf(
     HardwarePart part,
@@ -104,15 +128,7 @@ class HardwarePage extends StatelessWidget {
         return (
           v,
           u,
-          cpu == null || cpu.cores.isEmpty
-              ? null
-              : AppBarMeter(
-                  accent: accent,
-                  height: AppSizes.sparkline,
-                  values: [
-                    for (final c in cpu.cores) c.online == false ? 0 : c.load,
-                  ],
-                ),
+          cpu == null || cpu.cores.isEmpty ? null : _coreBars(cpu, accent),
         );
       case HardwarePart.gpu:
         final (v, u) = _number(o.gpu?.usagePercent, '%');
@@ -238,14 +254,20 @@ class HardwarePage extends StatelessWidget {
                       overview,
                       history,
                     );
+                    final summary = part.summary(s, overview);
+                    final wide = part == HardwarePart.cpu;
                     return AppMetricTile(
                       key: ValueKey(part),
+                      style: wide
+                          ? AppMetricTileStyle.wide
+                          : AppMetricTileStyle.list,
                       label: part.title(s),
                       value: value,
                       unit: unit,
                       accent: part.accent,
                       visual: visual,
-                      caption: part.summary(s, overview),
+                      headline: wide ? summary : null,
+                      caption: wide ? null : summary,
                       onTap: () => onOpen(part),
                     );
                   }
