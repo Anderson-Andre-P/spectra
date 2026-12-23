@@ -46,7 +46,7 @@ class HapticPillsVisual extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: i == selected ? c.accents.violet.solid : c.track,
                   borderRadius: BorderRadius.circular(
-                    AppStageSizes.hapticHeight / 2,
+                    AppStageSizes.hapticRadius,
                   ),
                 ),
                 child: Center(
