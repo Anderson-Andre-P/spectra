@@ -4,7 +4,7 @@ import '../../../../../core/theme/app_stage_tokens.dart';
 import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../core/theme/theme_context.dart';
 
-/// Stage of the haptics test: one pill per intensity, wrapped and centred,
+/// Stage of the haptics test: one pill per intensity, wrapped from the start edge,
 /// the [selected] one filled violet. Tapping a pill calls [onSelected] with
 /// its index (pills are plain when it is `null`).
 class HapticPillsVisual extends StatelessWidget {
@@ -23,7 +23,7 @@ class HapticPillsVisual extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Wrap(
-      alignment: WrapAlignment.center,
+      alignment: WrapAlignment.start,
       spacing: AppStageSizes.hapticGap,
       runSpacing: AppStageSizes.hapticGap,
       children: [
