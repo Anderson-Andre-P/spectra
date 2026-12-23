@@ -1,13 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/utils/units.dart';
-import '../../../../core/widgets/app_info_rows.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_chip.dart';
+import '../../../../core/widgets/app_range_bar.dart';
+import '../../../../core/widgets/app_section_card.dart';
 import '../../domain/entities/display_info.dart';
 import '../device_format.dart';
 import '../device_strings.dart';
 import '../widgets/detail_page.dart';
+import '../widgets/phone_preview.dart';
 
-/// The screen: size, density, refresh rate and colour.
+/// The screen: a drawing of the phone, its brightness, the refresh rates it
+/// supports and its colour.
 class DisplayPage extends StatelessWidget {
   const DisplayPage({super.key, required this.onBack});
 
@@ -42,43 +47,93 @@ class DisplayPage extends StatelessWidget {
       builder: (context, d, history) {
         final (w, h) = (d.widthPx, d.heightPx);
         final diagonal = d.diagonalInches;
+        final brightness = d.brightnessPercent;
+        final rate = d.refreshRateHz;
+        final rates = {...d.supportedRefreshRatesHz, ?rate}.toList();
+        final gamut = d.isWideColorGamut;
         return [
-          AppInfoRows(
-            rows: [
-              AppInfoRow(
+          AppSectionCard(
+            title: s.display,
+            trailing: diagonal == null
+                ? null
+                : s.inches(formatDecimal(diagonal)),
+            children: [
+              if (w != null && h != null)
+                PhonePreview(
+                  widthPx: w,
+                  heightPx: h,
+                  widthLabel: s.pixels(w),
+                  heightLabel: s.pixels(h),
+                  label: rate == null
+                      ? null
+                      : '${formatDecimal(rate, digits: 0)} Hz',
+                ),
+            ],
+          ),
+          if (brightness != null)
+            AppSectionCard(
+              title: s.brightness,
+              trailing: DeviceFormat.percent(brightness),
+              children: [
+                AppRangeBar(
+                  value: brightness / 100,
+                  accent: AppAccent.amber,
+                  marker: true,
+                ),
+              ],
+            ),
+          if (rates.isNotEmpty)
+            AppSectionCard(
+              title: s.refreshRate,
+              trailing: refreshLabel(d),
+              children: [
+                RatePills(
+                  rates: rates,
+                  current: rate,
+                  format: (r) => formatDecimal(r, digits: 0),
+                ),
+              ],
+            ),
+          AppSectionCard(
+            title: s.colorGamut,
+            children: [
+              AppChipWrap(
+                chips: [
+                  if (gamut != null)
+                    AppChip(
+                      label: gamut ? s.wideGamut : s.standardGamut,
+                      accent: AppAccent.violet,
+                    ),
+                  if (d.hdrTypes.isEmpty)
+                    AppChip(label: s.noHdr)
+                  else
+                    for (final type in d.hdrTypes)
+                      AppChip(label: hdrLabel(type), accent: AppAccent.sky),
+                ],
+              ),
+            ],
+          ),
+          AppSpecGrid(
+            specs: [
+              (
                 s.resolution,
                 w == null || h == null ? DeviceStrings.unavailable : '$w × $h',
               ),
-              AppInfoRow(
-                s.density,
-                d.densityDpi == null
-                    ? DeviceStrings.unavailable
-                    : '${d.densityDpi} dpi · ${d.densityBucket}',
-              ),
-              AppInfoRow(s.refreshRate, refreshLabel(d)),
-              AppInfoRow(
-                s.hdr,
-                d.hdrTypes.isEmpty
-                    ? s.noHdr
-                    : d.hdrTypes.map(hdrLabel).join(' · '),
-              ),
-              AppInfoRow(
+              (
                 s.size,
                 diagonal == null
                     ? DeviceStrings.unavailable
                     : s.inches(formatDecimal(diagonal)),
               ),
-              AppInfoRow(s.aspectRatio, DeviceFormat.text(d.aspectRatio)),
-              AppInfoRow(s.colorGamut, switch (d.isWideColorGamut) {
-                true => s.wideGamut,
-                false => s.standardGamut,
-                null => DeviceStrings.unavailable,
-              }),
-              AppInfoRow(
-                s.brightness,
-                DeviceFormat.percent(d.brightnessPercent),
+              (
+                s.density,
+                d.densityDpi == null
+                    ? DeviceStrings.unavailable
+                    : '${d.densityDpi} dpi · ${d.densityBucket}',
               ),
-              AppInfoRow(
+              (s.aspectRatio, DeviceFormat.text(d.aspectRatio)),
+              (s.refreshRate, refreshLabel(d)),
+              (
                 s.screenTimeout,
                 d.screenTimeoutMs == null
                     ? DeviceStrings.unavailable
