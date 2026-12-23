@@ -95,6 +95,8 @@ class SystemStringsPt extends SystemStrings {
   @override
   String channel(int n) => 'Canal $n';
   @override
+  String ghz(String value) => '$value GHz';
+  @override
   String mbps(int speed) => '$speed Mbps';
   @override
   String apiLine(int api, String? name) =>

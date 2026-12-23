@@ -132,7 +132,7 @@ class NetworkTab extends StatelessWidget {
               quality: _detail(s, t, wifi),
               chips: [
                 if (wifi.frequencyMhz case final f?)
-                  AppChip(label: '${formatDecimal(f / 1000, digits: 0)} GHz'),
+                  AppChip(label: t.ghz(formatDecimal(f / 1000, digits: 0))),
                 if (wifi.linkSpeedMbps != null)
                   AppChip(label: t.mbps(wifi.linkSpeedMbps!)),
                 if (wifi.rssiDbm != null)

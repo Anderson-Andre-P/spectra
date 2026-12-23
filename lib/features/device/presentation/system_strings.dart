@@ -59,6 +59,7 @@ abstract class SystemStrings {
   String get leAudio;
   String nfcDetail(bool hce);
   String channel(int n);
+  String ghz(String value);
   String mbps(int speed);
   String apiLine(int api, String? name);
   String simCount(int n);
