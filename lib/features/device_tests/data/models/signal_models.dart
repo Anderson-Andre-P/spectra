@@ -60,5 +60,5 @@ String hapticName(HapticEffect effect) => switch (effect) {
 };
 
 /// A power event from the native `power` stream; unknown reads as `null`.
-PowerButtonEvent? powerEventFrom(String code) =>
-    PowerButtonEvent.values.asNameMap()[code];
+ScreenPowerEvent? powerEventFrom(String code) =>
+    ScreenPowerEvent.values.asNameMap()[code];

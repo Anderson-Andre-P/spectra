@@ -255,8 +255,8 @@ void main() {
     test('the power button maps the screen events', () async {
       channel.powerStream = Stream.fromIterable(['screenOff', 'x', 'screenOn']);
       expect(await repo.powerButton().toList(), [
-        PowerButtonEvent.screenOff,
-        PowerButtonEvent.screenOn,
+        ScreenPowerEvent.screenOff,
+        ScreenPowerEvent.screenOn,
       ]);
     });
   });

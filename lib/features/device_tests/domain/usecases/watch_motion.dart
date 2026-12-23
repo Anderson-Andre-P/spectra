@@ -36,5 +36,5 @@ final class WatchPowerButton {
 
   final TestMotionRepository _repository;
 
-  Stream<PowerButtonEvent> call() => _repository.powerButton();
+  Stream<ScreenPowerEvent> call() => _repository.powerButton();
 }

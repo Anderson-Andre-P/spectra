@@ -71,7 +71,7 @@ enum ScreenOrientation {
 }
 
 /// The screen turned on or off, e.g. by the power button.
-enum PowerButtonEvent { screenOff, screenOn }
+enum ScreenPowerEvent { screenOff, screenOn }
 
 const _minField = 10.0;
 

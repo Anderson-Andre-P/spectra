@@ -65,9 +65,9 @@ final class TestMotionRepositoryImpl implements TestMotionRepository {
   ).distinct();
 
   @override
-  Stream<PowerButtonEvent> powerButton() => _signals
+  Stream<ScreenPowerEvent> powerButton() => _signals
       .power()
       .map(powerEventFrom)
       .where((e) => e != null)
-      .cast<PowerButtonEvent>();
+      .cast<ScreenPowerEvent>();
 }

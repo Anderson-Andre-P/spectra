@@ -9,5 +9,5 @@ abstract interface class TestMotionRepository {
 
   Stream<ScreenOrientation> orientation();
 
-  Stream<PowerButtonEvent> powerButton();
+  Stream<ScreenPowerEvent> powerButton();
 }
