@@ -367,11 +367,33 @@ reads, and answers `permission` when one is missing.
 - `EventChannel('app.spectra/gps')`: while listened,
   `LocationManager.requestLocationUpdates(GPS_PROVIDER, 1 s)` and a
   `GnssStatus.Callback`; an event
-  `{latitude, longitude, accuracyM, satellitesVisible, satellitesUsed}` on
-  each location and each satellite report (the position stays `null` before
-  the first fix, the counts already move; `accuracyM` is `null` when the fix
-  has none). GPS provider off: error `unavailable` and the stream ends;
+  `{latitude, longitude, accuracyM, satellitesVisible, satellitesUsed,
+  satellites: [{azimuth, elevation, used}]}` on each location and each
+  satellite report (the position stays `null` before the first fix, the
+  counts already move; `accuracyM` is `null` when the fix has none).
+  `satellites` has one entry per `GnssStatus` satellite (`azimuth` and
+  `elevation` in degrees from `getAzimuthDegrees` / `getElevationDegrees`,
+  `used` from `usedInFix`); the radar draws them there. A phone whose GNSS
+  does not flag satellites as used (the emulator) reports
+  `satellitesUsed: 0` next to a fix: the app then hides the "in use" chip. GPS provider off: error `unavailable` and the stream ends;
   `ACCESS_FINE_LOCATION` missing: error `permission`.
+- `EventChannel('app.spectra/bluetooth')`: while listened, a
+  `BluetoothLeScanner` scan and a classic `startDiscovery()` run together for
+  12 s. It sends a list `[{name: String?, address: String, rssi: int?, kind}]`,
+  strongest first, on each change (at most every 400 ms), then once more and
+  `endOfStream` when the time is up (`cancel` stops both scans at once).
+  `address` is masked on the native side (`••:••:••:DD:EE:FF`, only the last
+  three bytes); `name` comes from the advertisement (`scanRecord.deviceName`)
+  or the discovery broadcast (`EXTRA_NAME`), so `BLUETOOTH_CONNECT` is not
+  needed; `kind` is `audio`, `speaker`, `wearable`, `phone`, `computer`,
+  `peripheral`, `health` (from the `EXTRA_CLASS` major/minor device class),
+  `lowEnergy` (seen only by the LE scan, which has no class) or `other`.
+  Needs `BLUETOOTH_SCAN` on Android 12+, `ACCESS_FINE_LOCATION` before it;
+  every call is guarded by `checkSelfPermission` and a missing one errors
+  with `permission`. Adapter off or absent: error `unavailable`. The method
+  `bluetoothNeedsLocation` on `app.spectra/signals` answers `true` before
+  Android 12, so Dart asks the location permission instead of
+  `BLUETOOTH_SCAN` (the plugin reads it as granted there).
 - `EventChannel('app.spectra/sim')`: while listened, every 2 s a list with
   one `{slot: int, carrier: String?, technology: '2G'|'3G'|'4G'|'5G'?,
   dbm: int?, roaming: bool?, esim: bool?}` per active subscription
@@ -397,7 +419,7 @@ reads, and answers `permission` when one is missing.
 ## Android manifest
 
 Normal permissions: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
-`BLUETOOTH` (maxSdk 30), `CHANGE_WIFI_STATE`, `NFC`, `VIBRATE`, `USE_BIOMETRIC`, `MODIFY_AUDIO_SETTINGS`, plus `<queries>` for the launcher intent.
+`BLUETOOTH` and `BLUETOOTH_ADMIN` (maxSdk 30), `CHANGE_WIFI_STATE`, `NFC`, `VIBRATE`, `USE_BIOMETRIC`, `MODIFY_AUDIO_SETTINGS`, plus `<queries>` for the launcher intent.
 Runtime permissions, asked in context on the Network tab and never at launch:
 `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` (Wi-Fi name) and
 `READ_PHONE_STATE` (network type, SIM signal). Until granted, those fields stay null.
@@ -430,12 +452,13 @@ re-checks. Native only reads and answers `permission` when one is missing.
 | Wi-Fi, GPS tests | `ACCESS_FINE_LOCATION` | before the test runs | blocked state with the action |
 | SIM test | `READ_PHONE_STATE` | before the test runs | blocked state with the action |
 | Microphone test | `RECORD_AUDIO` | on "Gravar" | blocked state with the action |
-| Bluetooth tile and test | none: `BluetoothAdapter.isEnabled` needs no permission on any API, and the app opens the system settings to turn it on | | |
+| Bluetooth tile | none: `BluetoothAdapter.isEnabled` needs no permission on any API, and the app opens the system settings to turn it on | | |
+| Bluetooth test (scan) | `BLUETOOTH_SCAN` (31+, declared `neverForLocation`); `ACCESS_FINE_LOCATION` before it | before the scan runs | blocked state with the action |
 | Camera test | none: `ACTION_IMAGE_CAPTURE` runs in the camera app | | |
 | Torch, vibration, fingerprint, NFC, Apps list | normal permissions only (`VIBRATE`, `USE_BIOMETRIC`, `NFC`; the launcher `<queries>` entry lists apps) | | |
 
-`BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN` and `NEARBY_WIFI_DEVICES` are not
-declared: nothing reads the adapter name, bonded devices or scans Bluetooth,
-and the Wi-Fi name and scan results are already covered by the location
+`BLUETOOTH_CONNECT` and `NEARBY_WIFI_DEVICES` are not declared: nothing
+reads the adapter name or bonded devices (the scan takes names from the
+advertisement), and the Wi-Fi name and scan results are already covered by the location
 permission (declaring them would add a prompt with no extra data). Add
 `BLUETOOTH_CONNECT` the day the app reads the adapter name or bonded devices.
