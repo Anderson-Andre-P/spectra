@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_accents.dart';
+
+export 'app_accents.dart';
+
 /// Semantic colour tokens of the design system, one instance per theme
 /// mode. Names describe the role, never the hue: widgets read
 /// `context.colors.primary`, so switching light/dark never touches a screen.
@@ -42,6 +46,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.inverse,
     required this.onInverse,
     required this.inverseLink,
+    required this.track,
+    required this.grid,
+    required this.divider,
+    required this.accents,
   });
 
   /// Solid blue fill: the main button, the selected segment, the hero
@@ -171,6 +179,24 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The colours the display test shows, in order: red, green, blue,
   /// white, black. Pure colours, the same in both themes, so a dead or
   /// stuck pixel shows.
+  /// Empty part of a ring, bar or gauge track.
+  final Color track;
+
+  /// Hairlines across a chart plot.
+  final Color grid;
+
+  /// Divider between rows inside a card.
+  final Color divider;
+
+  /// The accent palette (violet, blue, green...), see [AppAccents].
+  final AppAccents accents;
+
+  /// Solid colour of [accent] in this theme.
+  Color accent(AppAccent accent) => accents.of(accent).solid;
+
+  /// Soft background of [accent] in this theme.
+  Color accentTint(AppAccent accent) => accents.of(accent).tint;
+
   static const List<Color> testPattern = [
     Color(0xFFFF0000),
     Color(0xFF00FF00),
@@ -216,6 +242,10 @@ class AppColors extends ThemeExtension<AppColors> {
     inverse: Color(0xFF22304A),
     onInverse: Color(0xFFFFFFFF),
     inverseLink: Color(0xFF7FA6F2),
+    track: Color(0xFFF1F5F9),
+    grid: Color(0xFFE9EDF3),
+    divider: Color(0xFFEEF2F6),
+    accents: AppAccents.light,
   );
 
   static const dark = AppColors(
@@ -255,6 +285,10 @@ class AppColors extends ThemeExtension<AppColors> {
     inverse: Color(0xFF1C2432),
     onInverse: Color(0xFFFFFFFF),
     inverseLink: Color(0xFF7FA6F2),
+    track: Color(0xFF222C3A),
+    grid: Color(0xFF222C3A),
+    divider: Color(0xFF222C3A),
+    accents: AppAccents.dark,
   );
 
   @override
@@ -295,6 +329,10 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? inverse,
     Color? onInverse,
     Color? inverseLink,
+    Color? track,
+    Color? grid,
+    Color? divider,
+    AppAccents? accents,
   }) => AppColors(
     primary: primary ?? this.primary,
     primaryHover: primaryHover ?? this.primaryHover,
@@ -332,6 +370,10 @@ class AppColors extends ThemeExtension<AppColors> {
     inverse: inverse ?? this.inverse,
     onInverse: onInverse ?? this.onInverse,
     inverseLink: inverseLink ?? this.inverseLink,
+    track: track ?? this.track,
+    grid: grid ?? this.grid,
+    divider: divider ?? this.divider,
+    accents: accents ?? this.accents,
   );
 
   @override
@@ -378,6 +420,10 @@ class AppColors extends ThemeExtension<AppColors> {
       inverse: Color.lerp(inverse, other.inverse, t)!,
       onInverse: Color.lerp(onInverse, other.onInverse, t)!,
       inverseLink: Color.lerp(inverseLink, other.inverseLink, t)!,
+      track: Color.lerp(track, other.track, t)!,
+      grid: Color.lerp(grid, other.grid, t)!,
+      divider: Color.lerp(divider, other.divider, t)!,
+      accents: AppAccents.lerp(accents, other.accents, t),
     );
   }
 }

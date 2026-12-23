@@ -51,6 +51,9 @@ abstract final class AppSpacing {
   static double get x4l => 40.r;
 
   /// Horizontal margin of every screen.
+  /// Padding of a hero card (frame: 20 20 20 24).
+  static EdgeInsets get hero => EdgeInsets.fromLTRB(xl, xl, xl, x2l);
+
   static EdgeInsets get screen => EdgeInsets.symmetric(horizontal: xl);
 }
 
@@ -74,6 +77,10 @@ abstract final class AppRadius {
   /// 20, between [lg] and [xl]: the Home's hero card.
   static double get lgPlus => 20.r;
   static double get xl => 22.r;
+
+  /// Large card of the redesign (frames: cards 16 / 20 / 24, hero 28).
+  static double get x2l => 24.r;
+  static double get x3l => 28.r;
   static const double full = 999;
 
   static BorderRadius get brXs => BorderRadius.all(Radius.circular(xs));
@@ -83,6 +90,8 @@ abstract final class AppRadius {
   static BorderRadius get brMd => BorderRadius.all(Radius.circular(md));
   static BorderRadius get brLg => BorderRadius.all(Radius.circular(lg));
   static BorderRadius get brLgPlus => BorderRadius.all(Radius.circular(lgPlus));
+  static BorderRadius get brX2l => BorderRadius.all(Radius.circular(x2l));
+  static BorderRadius get brX3l => BorderRadius.all(Radius.circular(x3l));
   static BorderRadius get brXl => BorderRadius.all(Radius.circular(xl));
   static BorderRadius get brFull =>
       const BorderRadius.all(Radius.circular(full));
@@ -379,6 +388,58 @@ abstract final class AppSizes {
   static double get testFinger => 72.r;
   static const double testFingerRing = 2;
 
+  // Redesign: hero card, rings, bars and charts.
+
+  /// A ring gauge (Home rings, CPU load) and its stroke.
+  static double get ringGauge => 84.r;
+  static double get ringGaugeStroke => 8.r;
+
+  /// A donut chart and its stroke.
+  static double get donut => 140.r;
+  static double get donutStroke => 18.r;
+
+  /// Gap between two donut / segment slices, in degrees and in logical
+  /// pixels.
+  static const double donutGapDegrees = 3;
+  static double get segmentGap => 2.r;
+
+  /// Height of a segment bar and of a gradient scale.
+  static double get segmentBar => 10.r;
+  static double get gradientScale => 8.r;
+  static double get gradientMarker => 14.r;
+  static const double gradientMarkerBorder = 2;
+
+  /// A sparkline.
+  static double get sparkline => 28.r;
+  static double get sparklineWidth => 64.w;
+
+  /// Line charts of the redesign: the tall plot, the dashed threshold.
+  static double get chartTall => 96.r;
+  static double get chartHeroPlot => 120.r;
+  static double get thresholdDash => 4.r;
+  static double get thresholdGap => 3.r;
+
+  /// Vertical per-core bars.
+  static double get barMeter => 84.r;
+  static double get barMeterWidth => 24.r;
+
+  /// Equaliser bars.
+  static double get equalizer => 48.r;
+  static double get equalizerBar => 6.r;
+
+  /// Hero card: minimum height, LIVE pill and the value box.
+  static double get heroMin => 120.r;
+  static double get livePill => 18.r;
+  static double get liveDot => 6.r;
+
+  /// Status pill and chip heights.
+  static double get statusPill => 22.r;
+  static double get chipHeight => 26.r;
+  static double get sectionTab => 34.r;
+
+  /// Dot before a metric tile's label.
+  static double get tileDot => 8.r;
+
   static double get iconInline => 12.r;
   static double get iconChip => 15.r;
   static double get iconField => 17.r;
@@ -411,6 +472,9 @@ abstract final class AppDurations {
   static const Duration splash = Duration(milliseconds: 1200);
 
   /// One sweep of the skeleton shimmer, looped.
+  /// Fill animation of a ring, a bar or a gauge.
+  static const Duration gauge = Duration(milliseconds: 600);
+
   static const Duration shimmer = Duration(milliseconds: 1200);
 
   /// How long a toast stays on screen. Error toasts stay until dismissed.

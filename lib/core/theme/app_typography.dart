@@ -165,6 +165,57 @@ abstract final class AppTypography {
   /// The phone's name on the hero card ([title] on a 28 line).
   static TextStyle get heroModel => title.copyWith(height: 28 / 23);
 
+  // Redesign widgets (hero card, tiles, pills, chips).
+
+  /// Overline of a hero card and label of a metric tile — render in CAPS.
+  static TextStyle get tileLabel => _base.copyWith(
+    fontSize: 10.5.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.2,
+  );
+
+  /// The big number of a hero card.
+  static TextStyle get heroValue => _base.copyWith(
+    fontSize: 48.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -1.5,
+    height: 58 / 48,
+  );
+
+  /// The unit beside the big number of a hero card.
+  static TextStyle get heroUnit =>
+      _base.copyWith(fontSize: 20.sp, fontWeight: FontWeight.w700);
+
+  /// Detail line under the big number of a hero card.
+  static TextStyle get heroDetail =>
+      _base.copyWith(fontSize: 12.5.sp, fontWeight: FontWeight.w400);
+
+  /// "LIVE" pill text.
+  static TextStyle get livePill =>
+      _base.copyWith(fontSize: 9.5.sp, fontWeight: FontWeight.w700);
+
+  /// The number of a metric tile.
+  static TextStyle get tileValue => _base.copyWith(
+    fontSize: 26.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.6,
+  );
+
+  /// Unit and caption of a metric tile.
+  static TextStyle get tileUnit =>
+      _base.copyWith(fontSize: 13.sp, fontWeight: FontWeight.w700);
+
+  /// Status pill, chip and section tab text.
+  static TextStyle get pill =>
+      _base.copyWith(fontSize: 11.5.sp, fontWeight: FontWeight.w700);
+
+  /// Label in the middle of a ring gauge or donut.
+  static TextStyle get gaugeValue => _base.copyWith(
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.4,
+  );
+
   /// Title of a metric card, written in caps, without the chart card's
   /// tracking.
   static TextStyle get metricTitle => chartTitle.copyWith(letterSpacing: 0);
